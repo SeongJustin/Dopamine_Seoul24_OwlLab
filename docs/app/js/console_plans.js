@@ -14,7 +14,7 @@
   const COL = ['#d64262', '#cf7008', '#069174', '#7b4fc9', '#1d9bb3', '#5b6b80', '#6b9a1f', '#c43aa8', '#9a6a2f', '#8c1d40', '#2f6b3a', '#e57fa8', '#2b2b2b'];   // 노선마다 다른 색, 밝은 지도용(현행 N버스 파랑과 겹치지 않게)
   const FFC = '#007d70';                               // 반딧불이(firefly.js와 같은 청록)
   const LKC = '#cf7008', NLC = '#a5b1c1';              // 반딧불이 연계안: 연계 노선(주황), 연계 아님(회색)
-  // 반딧불이 연계안 칸: 다른 노선 후보(v1)로 셈한 +20대 비교라 새 노선(v2) 숫자와 맞지 않아 화면에서 뺌. 보이려면 true
+  // 반딧불이 연계안 칸: 다른 노선 후보로 셈한 값이라 새 노선 숫자와 맞지 않아 숨김
   const SHOW_F6 = false;
   const q = (s) => document.querySelector(s);
   let PD = null, loading = null;

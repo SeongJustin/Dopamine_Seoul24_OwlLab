@@ -15,8 +15,7 @@
   const FL = { approve: ['인가 대상 가능성', '#be324a'], check: ['신고 또는 인가', '#6f4bc4'], report: ['신고 대상 추정', '#cf7008'], none: ['현행과 같음', '#8999af'] };
   const dflag = (r, k) => (r.flag[k] === 'report' && (!(r.max[k] > 0) || r.moved > 0) ? 'check' : r.flag[k]);   // 출발 시각을 옮긴 운행이 있으면 증감 30% 이내여도 확인
   const R2C = FL.approve[1];   // 신설 노선도 판단 색(인가 대상 가능성)을 따름. 보라는 '신고 또는 인가'
-  // 화면의 검토 조항은 법률 검토에서 원문을 확인한 목만(제33조①2 마목 및 아목, 제12조③1 아목).
-  // 자료 P.law의 '가목'은 어느 규칙에 쓰였는지 확인되지 않아 화면에서 뺌(자료는 그대로)
+  // 화면에 보이는 검토 조항: 제33조①2 마목 및 아목, 제12조③1 아목(자료 P.law의 '가목'은 화면에 쓰지 않음)
   const BASIS = [['hour', '1시간 단위'], ['term', '기점별'], ['night', '하루 단위']];   // 기본은 1시간 단위
   const q = (s) => document.querySelector(s);
   let P = null, loading = null, R2 = null, r2loading = null, myLegend = null, LB = null, fitB = '', view0 = null;
