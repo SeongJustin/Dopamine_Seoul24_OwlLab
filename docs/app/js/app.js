@@ -409,7 +409,7 @@ function xdetails(c) {
       if (l.walkToSec >= 30) rows.push(stepRow((first ? hmD : hmA)(t), I.t('taxi_walk', { d: dur(l.walkToSec), first, from: nmE(l.fromName) })));
       const hold = l.waitBoundary ? I.t('taxi_holdb', { t: hmD(l.board) }) : '';   // 할증이 내려가는 때까지 기다려 타는 택시만 그 시각을 밝힘(요금과 도착이 그 시각 기준)
       rows.push(stepRow(hmD(first ? l.hail : Math.max(l.hail, t + (l.walkToSec || 0))), I.t('taxi_hail', { first, from: nmE(l.fromName), hold })));   // 내린 시각보다 앞서 보이지 않게
-      const f = l.fare, fast = '';   // '가장 빠른 길로 가면 …' 비교 글은 두지 않음
+      const f = l.fare, fast = '';   // fast와 아래 plan은 쓰지 않음(빈 글)
       const plan = '';
       rows.push(stepRow(hmA(l.arr), `${I.t('taxi_drop', { to: nmE(l.toName), km: km(l.lenM), w: wonR(f) })}${fast}${plan}`));
       t = l.arr;
@@ -438,7 +438,7 @@ function xCardHtml(c, key, x, door) {
   const ref = x.base || x.walkOnly, refName = I.t(x.base ? 'x_ref_transit' : 'x_ref_walk');
   let cmp = I.t('x_cmp_none');
   if (ref) cmp = I.t('x_cmp', { ref: refName, arr: hmA(ref.arrive), e: dur(ref.expo), dA: ref.arrive - c.arrive, dE: ref.expo - c.expo, sel });
-  const fb = '';   // '택시를 잡지 못하면 … 늦어져요' 안내는 두지 않음
+  const fb = '';   // 쓰지 않음(빈 글)
   return `<div class="card${sel ? ' sel' : ''}${door ? ' door' : ''}" data-x="${key}" tabindex="0" role="button" aria-expanded="${sel}">
     <div class="h"><span class="tt">${hmD(c.leave)} → ${hmA(c.arrive)}</span><span class="dur">${dur(c.arrive - c.leave)}${tags.map((t, k) => `<span class="tag${k === 0 && !door ? ' best' : ''}">${esc(t)}</span>`).join('')}</span></div>
     <div class="legs">${xBadges(c)}</div>
@@ -514,7 +514,7 @@ function renderExtra() {
   if (x) {
     h += taxiI.map((i) => xCardHtml(x.cards[i], `x${i}`, x, false)).join('');
     if (x.doorTaxi) h += xCardHtml(x.doorTaxi, 'xd', x, true);
-    // '따릉이로 더 나은 길이 없어요' 같은 안내 글(x.notes)은 보여 주지 않음
+    // x.notes는 화면에 쓰지 않음
     if (!bikeI.length) h += info;
   }
   if (!h) { hide(el); return; }

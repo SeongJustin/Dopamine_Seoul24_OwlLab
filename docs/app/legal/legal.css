@@ -42,7 +42,7 @@ b,strong{color:#fff}
 .note{background:var(--card);border:1px solid var(--edge);border-left:4px solid var(--warn);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
 .note b{color:var(--warn)}
 
-/* 채워 넣을 칸: 운영자가 출시 전에 채움 */
+/* 빈칸 표시(현재 문서에서는 쓰지 않음) */
 .blank{display:inline-block;padding:0 6px;border:1px dashed var(--warn);border-radius:6px;color:var(--warn);font-size:.95em;line-height:1.5;white-space:normal}
 
 /* 표: 좁은 화면에서는 옆으로 밀어 봄 */

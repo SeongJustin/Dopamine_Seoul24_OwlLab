@@ -10,7 +10,7 @@
   const G = L.layerGroup();
   const T = { plan: 'final', nt: 'wd', basis: 'hour', b: null, sel: null };
   const NTK = { wd: '평일', he: '휴일전날' };
-  // 법률 검토: 시간대별 운행횟수는 같고 출발 시각만 옮긴 노선은 신고 목록(제33조 ①2 나목 및 아목)에 근거가 없어
+  // 시간대별 운행횟수는 같고 출발 시각만 옮긴 노선은 신고 목록(제33조 ①2 나목 및 아목)에 근거가 없어
   // '확인 필요'(인가 사업계획의 기재 방식에 따름)로 화면에서만 나눔. 자료(console_permit.json)의 flag는 그대로 'report'
   const FL = { approve: ['인가 대상 가능성', '#be324a'], check: ['신고 또는 인가', '#6f4bc4'], report: ['신고 대상 추정', '#cf7008'], none: ['현행과 같음', '#8999af'] };
   const dflag = (r, k) => (r.flag[k] === 'report' && (!(r.max[k] > 0) || r.moved > 0) ? 'check' : r.flag[k]);   // 출발 시각을 옮긴 운행이 있으면 증감 30% 이내여도 확인
@@ -98,8 +98,8 @@
     el.dataset.done = '1';
     const phv = P && P.r2 && (Object.values(P.r2.budgets)[0] || {}).per_veh_h;
     const anyRep = !!P && Object.values(P.nt).some((N) => N.routes.some((r) => BASIS.some(([b]) => dflag(r, b) === 'report')));
-    // 판정 규칙만(아목 원문, 현행 시간표 만든 법, 검토하지 않은 유형은 사용설명서)
-    // 법률 검토: 출발 시각만 조정 → 확인 필요, 마목(연간 10%) 반영, 시간대 칸은 조문에 없는 계산 가정
+    // 판정 규칙만(아목 원문, 현행 시간표를 만든 방법, 검토하지 않은 유형은 사용설명서)
+    // 출발 시각만 조정한 노선은 확인 필요, 마목(연간 10%) 포함, 시간대 칸은 조문에 없는 계산 가정
     el.innerHTML = `<p>규칙을 일률 적용한 참고 추정이며 법률 해석이 아닙니다. 현행 = 버스 위치 기록으로 재구성한 시간표(인가 시간표 아님).</p>
       <ul class="pm-rule">
         <li>한 시간대 ${limTxt()} 초과(계산 가정), 시간대 신설, 노선 신설, 연간 10% 초과 증감 → ${flagTag('approve')} (여객자동차 운수사업법 시행규칙 제33조 제1항 제2호 마목 및 아목)</li>
@@ -222,7 +222,7 @@
           .bindTooltip(`<b>${esc(r.id)}</b>, ${FL[f][0]}`, { sticky: true, className: 'lbltip' })
           .on('click', () => { T.sel = T.sel === r.id ? null : r.id; mark(); drawMap(); }).addTo(G);
       }
-      setLegend(`<b>사업계획변경 (beta)</b>, ${esc(P.nt[T.nt].name)}<br><small>${esc(BASIS.find((b) => b[0] === k)[1])}</small>`
+      setLegend(`<b>사업계획변경 (시험판)</b>, ${esc(P.nt[T.nt].name)}<br><small>${esc(BASIS.find((b) => b[0] === k)[1])}</small>`
         + Object.keys(FL).filter((f) => Object.values(fl).includes(f)).map((f) => `<div><span class="sw" style="background:${FL[f][1]}"></span>${FL[f][0]}</div>`).join(''));
       // 휴대폰: 서울 기본 보기로는 노선 끝이 잘려 처음 한 번 14개 노선 전체에 맞춤
       if (!T.sel && !view0 && fitB !== 'final' && map.getSize().x < 560) {
@@ -241,7 +241,7 @@
           .bindTooltip(`<b>신설 노선 ${esc(rlab(x.cid))}</b><br>${esc(r2info(x.cid))}<br>차량 ${x.n}대, 인가 대상 가능성(노선 신설)`, { sticky: true, className: 'lbltip' })
           .on('click', () => { T.sel = T.sel === x.cid ? null : x.cid; mark(); drawMap(); }).addTo(G);
       }
-      setLegend(`<b>사업계획변경 (beta)</b>, 신설 노선안 +${esc(T.b)}대<br><small>${esc(P.nt[T.nt].name)}</small>`
+      setLegend(`<b>사업계획변경 (시험판)</b>, 신설 노선안 +${esc(T.b)}대<br><small>${esc(P.nt[T.nt].name)}</small>`
         + `<div><span class="sw" style="background:${R2C}"></span>신설 노선</div><div><span class="sw" style="background:#8999af"></span>현행 노선</div>`
         + (R2 ? '' : '<div><small>노선 경로를 불러오는 중…</small></div>'));
       if (R2 && fitB !== T.b) {

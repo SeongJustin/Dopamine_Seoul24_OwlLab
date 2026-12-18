@@ -144,7 +144,7 @@
 .pm-head .pm-est{margin-right:4px}
 #pmTbl td:last-child,#pmTbl th:last-child,#pmR2 td:last-child,#pmR2 th:last-child{text-align:left}
 #app #pmTbl tr.sub td{text-align:left}
-/* 사람 최종 결정 문장: 곳마다 짧게 한 줄 */
+/* 결정 안내 문장 칸(현재 화면에서는 쓰지 않음) */
 .qh-dec{margin:0;font-size:12.5px;color:#5b4a1e;line-height:1.55;padding-left:10px;border-left:3px solid #e8c35a}
 #cRunBox .qh-dec{margin-top:6px}
 .dectag{display:inline-flex;align-items:center;border:1px solid #ecd9a0;background:#fffaeb;color:#6b5414;border-radius:6px;padding:4px 9px;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:help}

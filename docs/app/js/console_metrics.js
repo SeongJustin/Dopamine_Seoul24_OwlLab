@@ -852,7 +852,7 @@
     const man = (x) => fmt(x / 1e4, 0);
     const fmtT = (x, d) => (x == null || !isFinite(x) ? '없음' : x.toLocaleString('ko-KR', { maximumFractionDigits: d }));   // 뒤 0은 쓰지 않음(144.0 → 144)
     const dW = dif(B.mean_wait, P.mean_wait, 2), d20 = dif(B.p_wait_gt20 * 100, P.p_wait_gt20 * 100, 1), dS = dif(B.stranded, P.stranded, 0);
-    // '오차 안'은 '허용 범위 안'으로 읽혀 '오차보다 작음', 대기 차이가 0.05분 미만이면 색 없음
+    // 차이가 추정 오차 이하이면 '(오차보다 작음)'을 붙이고, 대기 차이가 0.05분 미만이면 색 없음
     const inErr = (x, e) => apx && Math.abs(x) <= e, ER = '(오차보다 작음)', tinyW = (x) => Math.abs(x) < 0.05;
     const chg = !!(CS.cancel || CS.scale !== 1 || R.cond.month !== 'base'), HV = chg ? '같은 조건 현행' : '현행';
     const cards = [
@@ -883,12 +883,12 @@
         nd = need == null ? `<br><span class="bad">8~10월 수준: +${mx}시간/밤 넘게</span>` : need && need !== CS.add ? `<br><button type="button" class="btn ghost" id="cNeed" data-v="${need}" title="증편 ${esc(nTxt.replace('()', ''))}으로 맞춤">8~10월 수준: +${need}시간/밤</button>` : null;   // 더할 양이 아니라 슬라이더 값임을 밝힘
       }
     }
-    // 증편 몫(증편 0 대비): 차이에는 시간표 효과가 섞임
+    // 증편 효과(증편 0 대비): 차이에는 시간표 효과가 섞임
     if (CS.add) {
       const P0 = evalA({ ...cond, add: 0 }).plan, a0 = dif(P0.mean_wait, P.mean_wait, 2), s0 = dif(P0.stranded, P.stranded, 0);
       const nz = (x, e) => (apx && Math.abs(x) <= e ? ER : '');
       const nzT = (x) => (x > 0 ? ' title="증편해도 늘어난 값: 모의 운행 흔들림(오차 범위)"' : '');
-      cards[0][3] += `<br><small${nzT(a0)}>증편 효과 ${dd(a0, 2, '분')}${nz(a0, ew)}</small>`; cards[2][3] += `<br><small${nzT(s0)}>증편 효과 ${dd(s0, 0, '명')}${nz(s0, es)}</small>`;   // '몫'은 낯설어 '효과'
+      cards[0][3] += `<br><small${nzT(a0)}>증편 효과 ${dd(a0, 2, '분')}${nz(a0, ew)}</small>`; cards[2][3] += `<br><small${nzT(s0)}>증편 효과 ${dd(s0, 0, '명')}${nz(s0, es)}</small>`;
     }
     // 추정 오차가 값보다 크면 흐리게 하고 그 뜻을 밝힘
     if (dimS) { cards[2][4] = true; cards[2][5] = (cards[2][5] || '') + '<br><span title="추정 오차가 값보다 큼">참고용</span>'; }

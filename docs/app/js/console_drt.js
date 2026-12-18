@@ -119,7 +119,7 @@
       const V = g(r, 'V');
       // 접근성: 키보드와 화면 낭독기는 첫 칸 단추(눌림 상태), 줄 어디를 눌러도 같음
       return `<tr data-v="${V}"${V === T.V ? ' class="on"' : ''}><td><button type="button" class="pm-rb" aria-pressed="${String(V === T.V)}" aria-label="${V}대">${V}</button>${V === rc.V ? ' <span class="tag rec">권장</span>' : ''}</td>`
-        + `<td>${fmt(g(r, 'rate') * 100, 1)}</td><td>${fmt(g(r, 'wait'), 1)}</td>`   // 표는 평균만, 하위 10% 밤과 10명 중 9명은 위 카드(고른 대수): 글 줄이기
+        + `<td>${fmt(g(r, 'rate') * 100, 1)}</td><td>${fmt(g(r, 'wait'), 1)}</td>`   // 표는 평균만, 하위 10% 밤과 10명 중 9명 값은 위 카드(고른 대수)에
         + `<td>${fmt(g(r, 'cost_mid'))}</td><td>${fmt(g(r, 'night_mid') / 1e4)}</td></tr>`;
     }).join('');
   }
