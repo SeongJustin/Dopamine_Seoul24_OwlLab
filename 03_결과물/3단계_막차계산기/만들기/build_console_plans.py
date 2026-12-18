@@ -215,7 +215,7 @@ def route_info(rec, gains, n):
 
 EV2, EV1 = os.path.join(RRO, 'eval5_op_p2'), os.path.join(RRO, 'eval5_op')
 if open(os.path.join(EV2, 'pop_version.txt'), encoding='utf-8').read().strip() != 'pop=v2 pool=pool5_v2':
-    sys.exit('[ERROR] eval5_op_p2가 8~10월 91밤 생활인구(RR_POP v2) 결과가 아님')
+    sys.exit('[ERROR] eval5_op_p2가 pop=v2, pool=pool5_v2 결과가 아님')
 P2, P1 = load_pool(os.path.join(RRO, 'pool5_v2')), load_pool(os.path.join(RRO, 'pool5'))
 C2, C1 = cid_map(EV2, P2), cid_map(EV1, P1)
 DEC2 = json.load(open(src('decide_v2', os.path.join(EV2, 'sens', 'decide_final.json')), encoding='utf-8'))
