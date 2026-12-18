@@ -128,7 +128,7 @@ def main():
         md += ['', f'- **실패한 수요 {fails}개: 로그를 볼 것**']
     out = os.path.join(L, f'card_cross_{a.tag}' + (f'_{a.part}' if a.part else '') + ('_small' if a.small else '') + '.md')
     open(out, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print('저장:', out, ', 실패', fails, flush=True)
+    print('저장:', out, '/ 실패', fails, flush=True)
     return 1 if fails else 0
 
 

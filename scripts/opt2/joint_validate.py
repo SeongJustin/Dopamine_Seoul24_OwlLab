@@ -83,7 +83,7 @@ def _one(args):
     kk.update({'c_first': float(first.sum()), 'c_n20': int((first > 20).sum()), 'c_st': n_st - n_xst, 'c_xst': n_xst,
                'c_xlin': float(np.minimum(xw, X_CAP).sum() + n_xst * X_CAP), 'c_holdpax': float(kk['hold_pax_min']),
                **{f'c_x{int(t * 10)}': float(cx_t(xw, t).sum() + n_xst * float(cx_t(np.array([X_CAP]), t)[0])) for t in (7.5, 10.0, 15.0)}})
-    # 정류소 안전 무게를 준 처음 대기 성분(β 0.5 및 1.0): J_user_safe(β) = J_user − c_first − 20, c_n20 + c_first_sβ + 20 및 c_n20_sβ
+    # 정류소 안전 무게를 준 처음 대기 성분(β 0.5 및 1.0): J_user_safe(β) = J_user − c_first − 20 × c_n20 + c_first_sβ + 20 × c_n20_sβ
     if G.get('safe_w') is not None:
         fp = P.loc[ok & ~P['xfer'], ['route', 'stop', 'wait']]
         kk['c_nfirst'] = int(len(fp))                                           # 무게 나누기용: 나눈 성분 = c_first_sβ × c_nfirst / c_wsum_sβ

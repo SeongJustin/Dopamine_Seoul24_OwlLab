@@ -140,7 +140,7 @@ def main(nts):
     O = pd.DataFrame(out)
     for nt, g in O.groupby('night'):
         g.to_csv(f"{L}/firefly_xfer_{nt}.csv", index=False, encoding='utf-8-sig')
-        lines.append(f'\n[{nt}] 반딧불이에서 내려 N버스로 갈아탈 때 대기(분): 짝, 회차 모두, N버스가 이미 끊긴 경우는 따로')
+        lines.append(f'\n[{nt}] 반딧불이에서 내려 N버스로 갈아탈 때 대기(분): 짝과 회차 모두, N버스가 이미 끊긴 경우는 따로')
         for lab, h in g.groupby('scenario', sort=False):
             w = h['wait_min'].dropna()
             lines.append(f'  {lab}: 평균 {w.mean():.1f}, 중앙 {w.median():.1f}, 10분 이하 {(w <= 10).mean() * 100:.0f}%, '

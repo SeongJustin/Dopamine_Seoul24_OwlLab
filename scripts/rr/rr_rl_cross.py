@@ -106,7 +106,7 @@ def main():
     for nm in sets:
         f = os.path.join(S.D['sens'], f'cross_{nm}.json')
         if not os.path.exists(f):
-            log(f'[알림] {nm}: cross 파일 없음: 기존 계획 없이 RL끼리만')
+            log(f'[알림] {nm}: cross 파일 없음, 기존 계획 없이 RL끼리만')
             continue
         X = json.load(open(f, encoding='utf-8'))
         v0r = R.loc[R.eval_setting == nm, 'V0']
@@ -134,10 +134,10 @@ def main():
     nm_of = lambda c: f"{byc[c]['A_nm']}↔{byc[c]['B_nm']}"
     finf = os.path.join(S.D['sens'], 'decide_final.json')
     fin = json.load(open(finf, encoding='utf-8')) if os.path.exists(finf) else {}
-    L = [f'# R2 v2: RL, 진화 계획을 민감도 설정으로 다시 잼({time.strftime("%Y-%m-%d %H:%M")})', '',
+    L = [f'# R2 v2: RL 및 진화 계획을 민감도 설정으로 다시 잼({time.strftime("%Y-%m-%d %H:%M")})', '',
          f'- 설정 {len(sets)}개: {", ".join(sets)}. RL 폴더 `{a.pat}` 결과 {len(rows)}줄 → 서로 다른 계획 {len(plans)}개'
          + (f'(결과 없는 폴더 {len(skipped)}개: {", ".join(skipped[:8])}{" …" if len(skipped) > 8 else ""})' if skipped else '') + '.',
-         '- 후회 = 그 설정, 예산에서 모든 설정 배차 40분 이하인 계획(기존 cross 계획 + RL 계획) 가운데 가장 작은 V보다 큰 정도(%). '
+         '- 후회 = 그 설정과 예산에서 모든 설정 배차 40분 이하인 계획(기존 cross 계획 + RL 계획) 가운데 가장 작은 V보다 큰 정도(%). '
          '결정 규칙(decide)은 바꾸지 않음: 이 표는 RL 계획을 넣었다면 최대 후회 순위가 어떻게 되는지 보는 확인.',
          '- RL 득은 기본 설정, 같은 인구 표본점에서 찾은 값(표본 안)이라 기본 설정 이득은 위로 치우칠 수 있음.', '']
     for B in sorted(R.budget.unique()):
@@ -147,7 +147,7 @@ def main():
         mx['gain_base'] = mx.key.map(gb)
         mx = mx.sort_values('max_regret')
         fsrc = (fin.get(str(int(B))) or {}).get('src', '')
-        L += [f'## +{int(B)}대: 결정 규칙의 최종안: {fsrc or "?"}', '',
+        L += [f'## +{int(B)}대, 결정 규칙의 최종안: {fsrc or "?"}', '',
               '| 순위 | 계획 | 출처 | 최대 후회(%) | 기본 설정 이득(%) | 찾은 씨앗 | 노선 |', '|---|---|---|---|---|---|---|']
         for i, r in enumerate(mx.head(12).itertuples(), 1):
             if r.src == 'rl':

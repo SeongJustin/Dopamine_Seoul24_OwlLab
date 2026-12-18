@@ -3,10 +3,10 @@
 
 Shen 등(2026)은 통제 없이 달린 과거 궤적으로 오프라인 강화학습을 했다. N버스 기록이 4밤뿐이라 두 단계로 나눈다.
  ① 학습: 평가기(vec_joint와 같은 셈의 PyTorch판 vec_torch)에서 거점 30곳 × 시간대 7개(23~05시)의 최대 기다림 H(0~10분)를 내는
-    신경망 정책을 정책 경사(REINFORCE, 같은 난수 C개 후보 묶음, 기준선 = 묶음 평균)로 학습. 보상 = −J(바깥 대기 및 20분 넘음,
+    신경망 정책을 정책 경사(REINFORCE, 같은 난수 C개 후보 묶음, 기준선 = 묶음 평균)로 학습. 보상 = −J(바깥 대기, 20분 넘음,
     못 탐, 갈아타기 대기(10분부터 지수 벌점), 기다려서 생긴 차 안 지연 벌점 및 혼잡 …, 시간표 목적식과 같은 J)
  ② 확인 1: 따로 뽑은 난수 128벌에서 '기다리기 없음', '고정 H(공동 탐색 결과)' 및 '학습한 정책'을 같은 난수 짝으로 비교
- ③ 확인 2(오프라인, 실측): N버스 기록기의 실제 통과 시각(11/27~30 4밤)에 정책을 되짚어 적용: 앞 차에서 내려 걸어온 손님이
+ ③ 확인 2(오프라인, 실측): N버스 기록기의 실제 통과 시각(11/27~30 4밤)에 정책을 되짚어 적용. 앞 차에서 내려 걸어온 손님이
     받는 차가 떠난 뒤 H 안에 닿았으면 그 차가 기다렸다고 보고, 갈아타기 대기 비용과 기다림 비용(차 안 승객 × 지연 벌점)을 셈
 사용: python hold_rl.py <평일|휴일전날|he|wd> [시작 안=goal] [반복=300] [후보 C=48] [난수 S=8]
       [--seed K] [--confirm 128] [--confirm-base 9000000] [--load holds_rl_….json] [--tag 이름]   (모두 선택)
@@ -173,7 +173,7 @@ def main():
     nh = len(vn.hubs)
     if load_p:
         hj = json.load(open(load_p, encoding='utf-8'))
-        assert hj['hubs'] == [[vn.rts[kb], int(ib)] for kb, ib in vn.hubs], '불러온 정책의 거점이 이 밤 유형, 시작 안의 거점과 다름'
+        assert hj['hubs'] == [[vn.rts[kb], int(ib)] for kb, ib in vn.hubs], '불러온 정책의 거점이 이 밤 유형과 시작 안의 거점과 다름'
         Hpol = torch.as_tensor(np.asarray(hj['H_by_hour'], np.float32), device=DEV)
         if capped:
             Hpol = torch.clamp(Hpol, 0.0, H_MAX)
@@ -221,7 +221,7 @@ def main():
         Js.append(out['Js'] + out['Jdet'][:, None])
     Js = torch.cat(Js, 1).double().cpu().numpy()          # [3, 16 × 묶음 수]
     n_js = Js.shape[1]
-    names = ['기다리기 없음', '고정 H(12/2 공동 탐색)', '학습한 정책']
+    names = ['기다리기 없음', '고정 H(공동 탐색 결과)', '학습한 정책']
     conf = {}
     for i, j in ((1, 0), (2, 0), (2, 1)):
         d = Js[i] - Js[j]

@@ -6,10 +6,10 @@
   1위와 2위의 차이 ± se(같은 밤 짝, 1위가 확실한지), 8~10월 기준(ref_augoct)에서 1위였던 안이 그 달에도 1위인지.
 입력: <결과 폴더>/scen_grid_<꼬리표>_summary.csv 및 _nights.csv
         꼬리표 = m<YYYYMM>[b]_<wd|he>_n<N>(달별 수요, b = prep_month --rule opb 판) 또는 ref_augoct_<wd|he>_n<N>(8~10월 수요 그대로)
-        (wd = 평일, he = 휴일전날. 평일 및 휴일전날로 써도 읽음)
+        (wd = 평일, he = 휴일전날. 평일이나 휴일전날로 써도 읽음)
       <운행일 폴더>/od_m<YYYYMM>[b]_<밤 유형>_meta.json(그 달 수요의 밤 수 및 밤 승차 평균: 수요가 몇 밤에 기대는지)
       <운행일 폴더>/stop_hour_meta.json(8~10월 기준의 밤 수 및 밤 승차 평균)
-출력: <결과 폴더>/월별수요_평가_모음_n<N>.md 및 .csv(긴 표: 달 × 밤 유형 × 안) 및 _짝.csv(--pairs: 공동 탐색 안 − 그 시작 안, 같은 밤 짝)
+출력: <결과 폴더>/월별수요_평가_모음_n<N>.md, .csv(긴 표: 달 × 밤 유형 × 안), _짝.csv(--pairs: 공동 탐색 안 − 그 시작 안, 같은 밤 짝)
 사용(프로젝트 맨 위에서, numpy 및 pandas가 있는 Python):
   python scripts/opt2/month_eval_summary.py [--dir 04_실행파일_메모/결과메모/2단계_최적화_운행일_월별] [--n 400] [--ds 1] [--k 0.25]
   [--data 02_가공데이터/2단계_최적화_운행일] [--out-name 이름]
@@ -121,7 +121,7 @@ def main():
     plans = [x for x in dict.fromkeys(r_['안'] for r_ in rows) if x != 'base']   # --plans 순서(정렬 전)
     md = [f'# 달별 수요로 잰 시간표 안: 현행 대비 J_user (수요 × {a.ds:g}, k {a.k:g}, 같은 밤 {a.n}벌)', '',
           '- 평가: scen_grid_eval.py 안 묶음 모드(정밀 평가기 sim_v1, 거점 기다리기 없음), 수요 = prep_month.py 달별 od_m<YYYYMM>, 갈아타기 흐름은 8~10월 표.',
-          '- 칸 값 = ΔJ_user %(현행 대비, 음수가 좋음) (순위, 현행 포함, 1이 가장 좋음). J_user는 밤 한 번 합이라 달끼리는 %, 순위로 견줌.',
+          '- 칸 값 = ΔJ_user %(현행 대비, 음수가 좋음) (순위, 현행 포함, 1이 가장 좋음). J_user는 밤 한 번 합이라 달끼리는 %와 순위로 견줌.',
           '- "1위 − 2위" = 1위 안과 2위의 J_user 차이 ± se(같은 밤 짝). |차이| < 2 se면 1위가 확실하지 않음.',
           '- 수요 밤 수가 적은 달(예: 2025-12 op판 평일 2, 휴일 전날 1밤)은 그 몇 밤의 수요 모양만 반영함.', '']
     for nt in TYPES:
@@ -165,7 +165,7 @@ def main():
             md.append(f"| {d['짝']} | {d['밤 유형']} | {d['달']} | {d['dJ']:+.0f} ± {d['se']:.0f} | {d['dJ_pct']:+.2f}% |")
     open(os.path.join(a.dir, name + '.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
     print('\n'.join(md))
-    print('저장:', os.path.join(a.dir, name + '.md'), ', .csv')
+    print('저장:', os.path.join(a.dir, name + '.md'), '및 .csv')
 
 
 if __name__ == '__main__':

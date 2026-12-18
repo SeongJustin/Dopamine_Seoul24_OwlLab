@@ -1,0 +1,1 @@
+{"v":1,"api":[],"note":"막차계산기가 쓰는 서버 기능 목록. 정적 파일(이 폴더)은 빈 목록 — 서버를 두면 그 서버가 이 경로를 가로채 {\"api\":[\"log\",\"arrivals\"]}처럼 답함. log = POST /api/log(익명 검색 기록, js/anonlog.js), arrivals = GET /api/arrivals?route=&stop=(실시간 도착, js/arrival.js)."}

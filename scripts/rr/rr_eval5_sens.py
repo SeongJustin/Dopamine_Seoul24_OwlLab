@@ -2,7 +2,7 @@
 
 작업마다 결과 파일을 남기고, 다시 돌리면 이미 있는 결과는 건너뜀(규칙이 바뀌면 run_rule.txt가 달라 멈춤).
   celf     : 예산(+0/+10/+20/+40) × 기준(이득, 이득÷차량) 고르기(rr_eval5.celf_core) → celf_par.csv
-  비교(base): 같은 차량을 '현행 노선에만' 쓸 때: rebal0(+0 옮기기), boost B(더하기 + 옮기기), planrebal B(고른 계획 + 옮기기)
+  비교(base): 같은 차량을 '현행 노선에만' 쓰는 계획. rebal0(+0 옮기기), boost B(더하기 + 옮기기), planrebal B(고른 계획 + 옮기기)
   mix B    : 새 노선과 현행 +1대를 한 대당 이득으로 섞어 고르기(비교용)
   sens     : 미리 정한 민감도 8가지와 결정 규칙. 마지막 후보 묶음만 설정마다 보정 → 첫 평가 → 고르기
   cross    : 설정마다 모든 계획을 다시 잼(후회 표). 그 설정의 차량 모형에서 새 노선 배차가 40분을 넘는 계획은 '못 씀'으로 표시
@@ -660,7 +660,7 @@ def decide():
             P = plans[src][B]
             final[B] = {'src': src, 'why': why, 'add': P['add'], 'n_cur': P['n_cur'], 'crit': P.get('crit', ''), 'survivors': keep,
                         'max_regret': float(mx.get(src, np.nan))}
-            L += [f"**최종 계획({why}): {src} 계획: {' + '.join(f'{c}({n})' for c, n in P['add'])}**", '']
+            L += [f"**최종 계획({why}): {src} 계획, {' + '.join(f'{c}({n})' for c, n in P['add'])}**", '']
         L.append('| 설정 | 그 설정이 고른 노선(n대) | 그 설정에서 잰 이득(V0 대비) | 모든 설정에서 배차 40분 이하 |')
         L.append('|---|---|---|---|')
         for a in plans:

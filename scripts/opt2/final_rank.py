@@ -21,8 +21,8 @@
 사용: python scripts/opt2/final_rank.py <wd|he> --cands a,b,... [--keep tt,optx] [--n 800] [--seed0 51000] [--ks 0.25] [--ds 1]
       [--workers 6] [--tag final_<밤>] [--top 2] [--top-m 8] [--n-eq 400] [--no-repair] [--dry] [--rule LAW_RT]
       마지막 가능성 검사만: python scripts/opt2/final_rank.py <wd|he> --cands a,b --check-rest [--rule LAW_OW]
-출력: <OPT2_LOGS>/final_rank_<tag>.md(준비, 노선 보호, 순위), final_pick_<tag>.json, scen_grid_<tag>(.md, _summary, _nights 및 _routes)
-      - scen_grid_<tag>_rb(되돌림 안 2차) 및 <OPT2_DATA>/scen_v6_<안>_rb_<밤>.json
+출력: <OPT2_LOGS>/final_rank_<tag>.md(준비, 노선 보호, 순위), final_pick_<tag>.json, scen_grid_<tag>(.md, _summary, _nights 및 _routes),
+      scen_grid_<tag>_rb(되돌림 안 2차) 및 <OPT2_DATA>/scen_v6_<안>_rb_<밤>.json
 """
 import os, sys, time, json, argparse, subprocess, hashlib
 
@@ -178,7 +178,7 @@ def prep(c, a, nt):
         return c + sfx, True, f'휴식 규정 고침(rest_law_fix {rule_now()}, {dt:.0f}초)'
     if r.returncode == 0:
         return c, True, f'고칠 것 없음: 이미 규정을 지킴({dt:.0f}초)'
-    return c, False, f'규정 고치기 실패(코드 {r.returncode}): 재기만 하고 고르지 않음: {last_line(r)}'
+    return c, False, f'규정 고치기 실패(코드 {r.returncode}), 재기만 하고 고르지 않음: {last_line(r)}'
 
 
 def grid(a, plans, tag, n, ks, eq=False):
@@ -288,7 +288,7 @@ def main():
                 continue
             ok, bad, tot, cap = rest_check(nt, p)
             bad_n += 0 if ok else 1
-            print(f'{p}, {nt}, {RULE}: ' + ('통과' if ok else '불가') + f': 필요 {tot}대 / 상한 {cap}대' +
+            print(f'{p}, {nt}, {RULE}: ' + ('통과' if ok else '불가') + f', 필요 {tot}대 / 상한 {cap}대' +
                   ('' if ok else ', 넘는 노선 ' + ', '.join(f'{rt} {x}>{c}' for rt, (x, c) in sorted(bad.items()))))
         return 0 if bad_n == 0 else 5
     keep = [k for k in a.keep.split(',') if k and os.path.exists(scen(k, nt))]
@@ -323,7 +323,7 @@ def main():
     req0 = [x for x in a.require.split(',') if x]
     miss0 = [c for c in req0 if c not in set(origin.values())]
     if miss0 and not a.dry:     # 평가 전에 멈춤: final_pick을 쓰지 않아 뒤 작업이 빠진 채 돌지 않게
-        md += ['', f'**[오류] 꼭 재야 할 후보가 빠짐: {", ".join(miss0)}: 평가하지 않고 멈춤(입력 파일을 준비한 뒤 다시). 종료 코드 4**', '']
+        md += ['', f'**[오류] 꼭 재야 할 후보가 빠짐: {", ".join(miss0)}. 평가하지 않고 멈춤(입력 파일을 준비한 뒤 다시). 종료 코드 4**', '']
         open(mdp, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
         print('[오류] 꼭 재야 할 후보가 빠짐:', ', '.join(miss0), flush=True)
         return 4
@@ -457,9 +457,9 @@ def main():
     req = [x for x in a.require.split(',') if x]
     miss_req = [c for c in req if c not in set(origin.values())]
     if miss_req:
-        md += ['', f'**[오류] 꼭 재야 할 후보가 빠짐: {", ".join(miss_req)}: 입력 파일을 준비한 뒤 다시 돌릴 것(종료 코드 4)**', '']
+        md += ['', f'**[오류] 꼭 재야 할 후보가 빠짐: {", ".join(miss_req)}. 입력 파일을 준비한 뒤 다시 돌릴 것(종료 코드 4)**', '']
     open(mdp, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print('고른 안:', ', '.join(picks) or '(없음)', ', 노선 보호 통과:', ', '.join(z['plan'] for z in good[:a.top]) or '없음', flush=True)
+    print('고른 안:', ', '.join(picks) or '(없음)', '/ 노선 보호 통과:', ', '.join(z['plan'] for z in good[:a.top]) or '없음', flush=True)
     if miss_req:
         print('[오류] 꼭 재야 할 후보가 빠짐:', ', '.join(miss_req), flush=True)
         return 4

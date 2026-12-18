@@ -215,7 +215,7 @@ def main():
           f'{time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           f'- 탐색 밤 ΔJ(− 없음): 가장 좋았던 후보 {label(best[1])} → {s_best.mean():+.1f}, 마지막 평균 {label(mean_nm)} → {s_mean.mean():+.1f}'
           + (f', 표 그대로 → {diff(ref, S_seeds).mean():+.1f}' if ref else ''),
-          '- 탐색 밤에서 고른 값은 낙관적이므로 아래 확인 밤 값으로 판단. 확인 밤은 hold_confirm_v1(난수 7000~)과 같아 없음, 고정 H 값이 같아야 함.',
+          '- 탐색 밤에서 고른 값은 낙관적이므로 아래 확인 밤 값으로 판단. 확인 밤은 hold_confirm_v1(난수 7000~)과 같아 없음과 고정 H 값이 같아야 함.',
           '- 탐색용 결과.', '', '## 안', '']
     md += [f'- {show[nm]}: {label(nm)}' for nm in names]
     md += ['', '## 확인 밤 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
@@ -233,7 +233,7 @@ def main():
         md.append(f"| {i} | {b['dJ']:+.1f} ± {b['se']:.1f} | {g['dJ'].mean():+.1f} | "
                   f"{label((b['꼴'], b['a'], b['b'], b['theta'], b['lam']))} |")
     open(os.path.join(L_dir, base_nm + '.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print('저장:', base_nm + '.md', ', 끝', round(time.time() - t0), 's', flush=True)
+    print('저장:', base_nm + '.md', '/ 끝', round(time.time() - t0), 's', flush=True)
 
 
 if __name__ == '__main__':

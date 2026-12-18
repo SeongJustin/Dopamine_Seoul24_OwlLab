@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 
 BASE = os.environ.get('PROJ') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW = os.path.join(BASE, '01_원천데이터')
-OUT = os.path.join(BASE, '02_가공데이터', '딥러닝', os.environ.get('DL_TG', '대상'))   # DL_TG로 대상표 폴더를 바꿈(붐빔 예보는 대상_v4)
+OUT = os.path.join(BASE, '02_가공데이터', '딥러닝', os.environ.get('DL_TG', '대상'))   # DL_TG로 대상표 폴더를 바꿈
 LOG = os.path.join(OUT, '만들기_기록.txt')
 ROUTES = os.path.join(BASE, '02_가공데이터', '2단계_최적화', 'routes.json')
 CITY = {'100100585': 'N37', '100100586': 'N26', '100100588': 'N62', '100100589': 'N61', '100100591': 'N30',
@@ -58,8 +58,8 @@ def sibling_header(z, info, col, ncol):
 def read_member(z, info, key, col, keep):
     """2022~2023 원자료의 세 가지 꼴을 다룸
       ① 머리줄 글자가 '?'로 깨짐 → 같은 zip 다른 파일 머리줄(열 수가 같은 것)로 바꿈. 다만 파일이 같은 zip 다른 파일 크기의 절반보다 작으면
-         잘린 내보내기로 보고 건너뜀(운행 2023.01.02-01.08: 9MB, 1월 8일 하루뿐: 보통 78MB)
-      ② 줄 끝에 열이 더 붙음(구간시간 2022-04-05~: 머리줄 31열, 줄 33열: 뒤 두 칸은 날짜) → 앞 열만 씀(머리줄 열 수로 자름)
+         잘린 내보내기로 보고 건너뜀(운행 2023.01.02-01.08: 9MB, 1월 8일 하루뿐, 보통은 78MB)
+      ② 줄 끝에 열이 더 붙음(구간시간 2022-04-05~: 머리줄 31열, 줄 33열, 뒤 두 칸은 날짜) → 앞 열만 씀(머리줄 열 수로 자름)
       ③ 두 줄이 붙음(재차 2022-06: 30열 → 59열) → ②와 같이 앞 열만 씀(붙은 뒷줄 하나는 잃음)
     ②③은 C 파서가 멈추면 그 파일만 python 파서로 다시 읽음"""
     try:
@@ -81,7 +81,7 @@ def read_member(z, info, key, col, keep):
             cnt = {'cut': 0, 'drop': 0}
             parts, n_in = _scan(z, info, col, keep, raw_fix=(ncol, cnt))
             how = '줄 거르기(앞 열이 모두 "…" 꼴인 줄만)'
-        print(f'  [경고] {info.filename}: {how}: 열이 {ncol}개보다 많은 줄 {cnt["cut"]:,}개는 앞 {ncol}열만 씀, 버린 줄 {cnt["drop"]:,}개 (첫 오류: {str(e)[:70].strip()})', flush=True)
+        print(f'  [경고] {info.filename}: {how}로 다시 읽음, 열이 {ncol}개보다 많은 줄 {cnt["cut"]:,}개는 앞 {ncol}열만 씀, 버린 줄 {cnt["drop"]:,}개 (첫 오류: {str(e)[:70].strip()})', flush=True)
     if not parts:
         return None, n_in
     return _finish(parts), n_in

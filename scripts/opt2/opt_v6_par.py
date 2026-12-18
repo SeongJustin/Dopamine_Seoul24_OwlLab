@@ -66,7 +66,7 @@ if __name__ == '__main__':
             rows.append((rt, n, round(oc['J']), round(c['J']), round(imp * 100, 3)))
             worst = max(worst, imp)
     imps = np.array([r[4] for r in rows])
-    print('\n노선, n별 J 개선(%): 중앙값', round(float(np.median(imps)), 3), '/ 95% 지점', round(float(np.percentile(imps, 95)), 3),
+    print('\n노선 및 n별 J 개선(%): 중앙값', round(float(np.median(imps)), 3), '/ 95% 지점', round(float(np.percentile(imps, 95)), 3),
           '/ 최대', round(float(imps.max()), 3), '/ 1% 넘게 나아진 칸', int((imps > 1).sum()), '/', len(imps))
     with open(f"{opt2cfg.LOGS}/converge_{ntype}.csv", 'w', encoding='utf-8-sig') as f:
         f.write('route,n,J_old,J_new,improve_pct\n')

@@ -462,9 +462,9 @@ def main():
         if a.base != 'base':
             w(f'A(안 이름 base) = scen_v6_{a.base}_{nt}: 빼기, 다시 넣기, 종점별 차량 상한, 난수 짝의 시작 안. 승객 도착 창, 갈아타기 확률은 현행 시간표, '
               f'짝 운행 출발 흔들림은 노선별(eval_v6.dep_map std), 거점 기다리기 없음')
-            w(f'A의 운행별 탄 사람 표: {tp}: {mmsg}')
+            w(f'A의 운행별 탄 사람 표: {tp}, {mmsg}')
         w(f'설정: P턴 {a.pturn}분, 종점 대기 {a.pay}, 알아보는 비율 {a.recog}, 길이 위 한도 {a.len_cap:.0%}, 차량 상한 {a.cap}, D 예산 {a.budget}'
-          f'{", 종점별 첫, 막 지킴" if a.keep_ends else ""}, 전 구간 태우기 {a.elig_full}')
+          f'{", 종점별 첫 출발 및 막 출발 지킴" if a.keep_ends else ""}, 전 구간 태우기 {a.elig_full}')
         w(f'종점 대기 구간(800 m 미만, {"어느 시간대든" if a.dwell_rule == "any" else "01시"} 8분 이상): {meta["dwell_segments"]}')
         w(f'종점별 차량 상한({"현행" if a.base == "base" else "A"}, 다음 바퀴 전 {TURN:.0f}분): {capT}')
         trips = []

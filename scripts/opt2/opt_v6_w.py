@@ -3,7 +3,7 @@
 opt_v6.main(v6_curves)과 같은 계산(같은 탐색 수, 같은 난수 씨앗 및 같은 노선별 n 범위)에서 정원 기준만 바꿈:
   편한 정원 CAP 50 → 47명(서울 저상 시내버스 법정 정원, 입석 포함)
   꽉 참   CRUSH 70 → 67명(서울 시내버스 평일 혼잡 상위 구간 평균 탑승 67~69명)
-  무게(정원 넘은 승객 및 분 1, 꽉 참 10)와 나머지 목적식은 그대로.
+  무게(정원 넘은 승객×분 1, 꽉 참 10)와 나머지 목적식은 그대로.
 현행 기준값(base)도 바뀐 정원으로 다시 계산(계획 보호 조건이 같은 잣대로 비교되게).
 결과: data/v6<태그>_curves_<밤>.json (기본 태그 w)
 사용: python3 opt_v6_w.py <he|wd> [탐색 수=8000] [작업자 수=0 → CPU−2] [반복=1] [CAP=47] [CRUSH=67] [태그=w]
@@ -59,7 +59,7 @@ if __name__ == '__main__':
         for rt, cv, bd, infeas in pool.imap_unordered(_work, jobs):
             curves[rt], base_d[rt] = cv, bd
             ob = old['base'][rt]
-            print(f"{rt} 끝, 현행 J {ob['J']:.0f} → {bd['J']:.0f} (정원 넘은 승객, 분 {ob['crowd_pm']:.0f} → {bd['crowd_pm']:.0f})"
+            print(f"{rt} 끝, 현행 J {ob['J']:.0f} → {bd['J']:.0f} (정원 넘은 승객×분 {ob['crowd_pm']:.0f} → {bd['crowd_pm']:.0f})"
                   f", 실행 불가 n {infeas} ({time.time() - t0:.0f}s)", flush=True)
     json.dump({'base': {rt: {k: (float(v) if not isinstance(v, (list, str)) else v) for k, v in d.items()} for rt, d in base_d.items()},
                'curves': {rt: {str(n): c for n, c in cv.items()} for rt, cv in curves.items()},

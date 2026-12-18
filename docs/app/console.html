@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="js/gzfetch.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>올빼미랩 콘솔</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/console.css">
+<link rel="stylesheet" href="css/console_metrics.css">
+<link rel="stylesheet" href="css/console_guide.css">
+</head>
+<body>
+<div id="app" data-view="home">
+  <header class="top">
+    <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#192D60"/><path fill="#FFD34E" d="M10 5.5C6 15 14 25 25.5 21C21 28 11 28 6.5 21C3 15.5 4.5 9 10 5.5Z"/><rect x="13" y="5" width="13" height="13" rx="3.5" fill="white"/><rect x="15" y="8" width="9" height="5" rx="1.5" fill="#192D60"/><path stroke="#192D60" stroke-width="2" stroke-linecap="round" d="M16 15.5h.1m6.9 0h.1"/></svg>올빼미랩 콘솔</h1>
+    <!-- 탭은 업무 순서대로 세 묶음: 1 현황 진단 → 2 개선안 수립 → 3 성과 평가. 주소는 console.html#탭이름(data-tab) -->
+    <nav class="tabs" role="tablist" aria-label="콘솔 화면">
+        <button type="button" role="tab" data-tab="home" aria-selected="true">개요</button>
+        <div class="tgrp" role="none" data-g="1"><span class="tgl" aria-hidden="true"><i class="gn">1</i>현황 진단</span>
+        <button type="button" role="tab" data-tab="gap" aria-selected="false">서비스 공백</button>
+        <button type="button" role="tab" data-tab="req" aria-selected="false">미충족 수요</button>
+        <button type="button" role="tab" data-tab="first" aria-selected="false">막차 후 공백</button>
+        </div>
+        <div class="tgrp" role="none" data-g="2"><span class="tgl" aria-hidden="true"><i class="gn">2</i>개선안 수립</span>
+        <button type="button" role="tab" data-tab="run" aria-selected="false">운행횟수 재배분</button>
+        <button type="button" role="tab" data-tab="plans" aria-selected="false">개선안 비교</button>
+        <button type="button" role="tab" data-tab="drt" aria-selected="false">심야 DRT</button>
+        <button type="button" role="tab" data-tab="taxi" aria-selected="false">택시 연계</button>
+        <button type="button" role="tab" data-tab="bike" aria-selected="false">따릉이 연계</button>
+        <button type="button" role="tab" data-tab="safe" aria-selected="false">취약 정류소</button>
+        <button type="button" role="tab" data-tab="permit" aria-selected="false">사업계획변경 (beta)</button>
+        </div>
+        <div class="tgrp" role="none" data-g="3"><span class="tgl" aria-hidden="true"><i class="gn">3</i>성과 평가</span>
+        <button type="button" role="tab" data-tab="metrics" aria-selected="false">성과지표</button>
+        <button type="button" role="tab" data-tab="share" aria-selected="false">수단분담률</button>
+        <button type="button" role="tab" data-tab="cond" aria-selected="false">운영 여건</button>
+        </div>
+      </nav>
+    <div class="links"><button type="button" class="tourbtn" id="tourBtn" title="화면 안내 다시 보기"><span class="tb-l">화면 </span>안내</button><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu">바로가기</button><span class="lk" id="moreMenu"><a href="index.html" target="_blank" rel="noopener">막차계산기</a><a href="live.html" target="_blank" rel="noopener">버스 위치 재생</a><a href="taxi.html" target="_blank" rel="noopener">택시 수요 알림</a></span></div>
+  </header>
+  <main id="panel" aria-label="올빼미랩 콘솔">
+    
+
+    <section id="tab-home" class="tab" role="tabpanel">
+      <h2 class="sr-only">개요</h2>
+      <div class="hcards" id="homeCards"><p class="note">불러오는 중…</p></div>
+    </section>
+
+    <section id="tab-gap" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">1</i>현황 진단</p>
+        <h2 class="qh-q">서비스 공백</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p>대상: 생활이동 자료(2026-08~10)의 01~04시, 서울 안 다른 행정동, 직선거리 2km 초과, 통행시간 120분 이하 이동.</p>
+          <p><b>환승 대기 평균과 표준편차</b>: N버스를 갈아탈 때 다음 버스를 기다린 시간의 승객별 평균과 표준편차입니다(현행 시간표, 평일 밤 800회 모의 운행, 개선안 비교 탭의 현행과 같은 밤).</p>
+          <p><b>정류소 없는 행정동(500m)</b>: 500m 이내에 N버스 정류소가 없는 행정동입니다.</p>
+           <p><b>미충족 수요(개요 8.6%)</b>: 위 대상 이동(밤 평균 178,267건) 가운데 출발 또는 도착 행정동 500m 안에 N버스 정류소가 없는 이동의 비율입니다.</p>
+          <p><b>정류소 없는 행정동 상위 10곳 및 수요</b>: 정류소 없는 행정동 가운데 그 동에서 출발하거나 그 동에 도착하는 심야 이동이 많은 곳입니다. 지도 색도 같은 값입니다. 괄호의 정류소 거리는 행정동 경계에서 가장 가까운 N버스 정류소까지의 직선거리입니다.</p>
+          <p><b>정류소 없는 상위 10개 구간 및 수요</b>: 출발지나 도착지 500m 이내에 N버스 정류소가 없어 N버스로 갈 수 없는 이동이 많은 행정동 간 구간입니다. 구간을 누르면 지도에 그 구간이 나옵니다.</p></div></details>
+      </header>
+      <div class="kpis" id="gapkpi"></div>
+      <!-- 행정동 색, 통행 유형, 표시 구간 조작은 숨김: 정류소 거리 색, 정류소 없음, 10구간으로 고정 -->
+      <div class="row" hidden><span class="lbl">행정동 색</span>
+        <div class="seg" id="metric" role="group" aria-label="행정동 색">
+          <button type="button" data-m="gap" aria-pressed="false">환승 없이 못 감</button>
+          <button type="button" data-m="routes" aria-pressed="false">노선 수</button>
+          <button type="button" data-m="near" aria-pressed="true">정류소 거리</button>
+        </div>
+      </div>
+      <div class="row" hidden><span class="lbl">통행 유형</span>
+        <div class="chips" id="cls" role="group" aria-label="통행 유형">
+          <button type="button" data-c="정류소없음" aria-pressed="true">정류소 없음</button>
+          <button type="button" data-c="환승1회" aria-pressed="false">환승 1회</button>
+        </div>
+      </div>
+      <div class="row" hidden><span class="lbl">표시 구간</span>
+        <div class="seg" id="topn" role="group" aria-label="지도에 표시할 구간 수">
+          <button type="button" data-n="10" aria-pressed="true">10개</button>
+          <button type="button" data-n="40" aria-pressed="false">40개</button>
+          <button type="button" data-n="300" aria-pressed="false">300개</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="showN" checked> N버스 노선</label>
+      </div>
+      <h2>정류소 없는 행정동 상위 10곳 및 수요 [수요/밤]</h2><span id="nostopn" hidden></span>
+      <ol class="list" id="nostoplist"></ol>
+      <h2>정류소 없는 상위 <span id="pairn">10</span>개 구간 및 수요 [수요/밤]</h2>
+      <ol class="list" id="pairlist"></ol>
+      <p class="note">출처: 서울특별시·KT, 서울시 통신데이터</p>
+    </section>
+
+    <section id="tab-req" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">1</i>현황 진단</p>
+        <h2 class="qh-q">미충족 수요(가상 자료)</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>미충족 수요 요청</b>: 막차계산기에서 경로가 없거나 오래 걸릴 때 시민이 남긴 요청의 건수입니다. 시연판에는 생활이동 자료(2026-08~10)에서 N버스로 환승 없이 갈 수 없는 심야(00~04시) 이동의 구간별 비율대로 만든 4주치 요청이 들어 있습니다.</p>
+          <p><b>미충족 구간의 상위 300개 구간 점유율</b>: 요청 가운데, 환승 없이 갈 수 없는 이동이 가장 많은 행정동 간 구간 300개(01~04시)에 드는 요청의 비율입니다.</p>
+          <p><b>구간별 요청</b>: 출발 행정동과 도착 행정동이 같은 요청을 묶은 건수입니다. 정류소 없음, 환승 1회 표시는 상위 300개 구간에 드는 구간에만 붙습니다.</p></div></details>
+      </header>
+      <div class="kpis" id="reqkpi"></div>
+      <div class="row">
+        <button type="button" class="btn ghost" id="demo" aria-pressed="true" hidden>가상 요청</button>
+        <button type="button" class="btn ghost" id="export">CSV 내보내기</button>
+      </div>
+      <h2 id="reqh">구간별 요청<span id="reqn"></span></h2>
+      <ol class="list" id="reqlist"></ol>
+    </section>
+
+    <section id="tab-run" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">총 운행횟수를 유지한 재배분</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>운행횟수</b>: 기점 출발 횟수 합(편도 기준, 회/밤, 순환 노선은 한 기점)입니다.</p>
+          <p><b>배차간격</b>: 한 방향 정류소 기준(운행시간 ÷ 한 방향 출발 횟수, 두 방향이 다르면 긴 쪽)입니다.</p>
+          <p><b>평균 대기 시간 변화(추정)</b>: 노선별 '배차간격 ÷ 2 × (1 + 변동계수²)'의 승차 인원 가중 평균이 현행보다 얼마나 달라지는지입니다(무작위 도착 가정, '개선안 비교'의 정밀 평가보다 큼).</p>
+          <p><b>대기 시간 표준편차 변화(추정)</b>: 같은 가정에서 전체 승객 대기 시간의 표준편차 변화입니다. 배차간격이 감마 분포를 따른다고 보고 대기 시간 제곱의 평균을 '배차간격² × (1 + 변동계수²)(1 + 2 × 변동계수²) ÷ 3'으로 셉니다.</p>
+          <p id="runbasis"></p>
+          <p><b>자동 배분</b>: 노선별 하한(운행시간 1시간에 1회)과 상한(현행의 2배) 안에서, 총 대기시간이 가장 많이 줄어드는 노선부터 1회씩 배분합니다.</p></div></details>
+      </header>
+      <div class="row"><span class="lbl">운행일</span>
+        <div class="seg" id="nt" role="group" aria-label="운행일 유형">
+          <button type="button" data-nt="wd" aria-pressed="true">평일 밤</button>
+          <button type="button" data-nt="he" aria-pressed="false">휴일 전날 밤</button>
+        </div>
+      </div>
+      <div class="runhead"><div class="kpis" id="runkpi" aria-live="polite"></div><p class="runsum" id="runsum"></p><p class="note" id="runnote" aria-live="polite"></p></div>
+      <div class="row">
+        <button type="button" class="btn ghost" id="auto">자동 배분</button>
+        <button type="button" class="btn ghost" id="reset">현행 복원</button>
+        <label class="chk"><input type="checkbox" id="crowd"> 혼잡도 반영</label>
+      </div>
+      <table class="grid" id="runtbl"><thead><tr><th>노선<small class="hw"><br>배차간격 분</small></th><th>승차<br><small>[명/밤]</small></th><th>현행<br><small>[회/밤]</small></th><th>조정<br><small>[회/밤]</small></th><th>평균 대기 변화<br><small>[분]</small></th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section id="tab-first" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">1</i>현황 진단</p>
+        <h2 class="qh-q">막차 후 N버스 공백이 긴 역 및 정류장</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>막차 후 공백</b>: 지하철 막차('일반 버스 포함'은 400m 이내 일반 버스 막차가 더 늦으면 그 시각) 출발부터 400m 이내 정류소의 N버스 첫차 도착까지(분)입니다. 배차간격에 따른 대기는 제외합니다.</p>
+          <p>막차는 시각표 기준, N버스 첫차는 BIS 첫차 시각을 버스 위치 기록으로 보정한 추정치입니다.</p>
+          <p><b>성과지표와 차이</b>: 성과지표 탭은 1시간 단위 운행횟수로 추정해 역 수가 다릅니다.</p>
+          <p><b>막차 시각표</b>: 그날의 지하철 시각표입니다(금요일 밤은 평일, 토요일 밤은 토요일, 일요일과 공휴일 밤은 일요일 및 공휴일 시각표).</p>
+          <p><b>정류소 없는 역</b>: 400m 이내에 N버스 정류소가 없는 역입니다.</p></div></details>
+      </header>
+      <div class="row"><span class="lbl">막차 시각표</span>
+        <div class="seg" id="fday" role="group" aria-label="지하철 막차 시각표">
+          <button type="button" data-d="평일" aria-pressed="false">평일</button>
+          <button type="button" data-d="토요일" aria-pressed="true">토요일</button>
+          <button type="button" data-d="휴일" aria-pressed="false">일, 공휴일</button>
+        </div>
+      </div>
+      <div class="row"><span class="lbl">막차 기준</span>
+        <div class="seg" id="fbase" role="group" aria-label="막차 기준">
+          <button type="button" data-b="sub" aria-pressed="true">지하철</button>
+          <button type="button" data-b="all" aria-pressed="false">일반 버스 포함</button>
+        </div>
+      </div>
+      <div id="fsel" class="selbox" hidden></div>
+      <h2><span id="firstk">막차 후 공백 상위 15곳</span> <small id="firstn"></small></h2>
+      <ol class="list" id="firstlist"></ol>
+      <details class="sub"><summary>정류소 없는 역(400m) <small id="nonn"></small></summary>
+      <ol class="list" id="nonlist"></ol></details>
+    </section>
+    <section id="tab-share" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">3</i>성과 평가</p>
+        <h2 class="qh-q">정책별 수단분담률과 재정</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>수단분담률</b>: 01~04시, 2km 초과, 통행시간 120분 이하 통행 중 대중교통이 차지하는 비율입니다.</p>
+          <p>늘어나는 통행은 운행 및 대기시간이 바뀔 때 이용이 바뀌는 비율(연구 문헌값)로 추정했고, 하한~상한은 그 문헌값 범위입니다. 늘어나는 통행은 다른 수단에서 옮겨 온 것으로 보고 전체 통행 수는 그대로 둡니다. 정책 간 중복 효과는 차감하지 않았습니다(단순 합).</p>
+          <p>비용, 수입, 회수율은 모두 현행 대비 증가분이고, /밤은 한 해 평균 1밤입니다(연간은 ×365). <b>추가 수입</b>(요금수입 증가분) = N버스 밤 승차(2025-11~2026-10 평균, 통행이 아니라 승차 수) × 늘어나는 비율 × 1회 평균 요금<span id="shFare"></span>. <b>추가 비용</b>: 추가 운행비용(서울시 표준운송원가로 셈). <b>회수율</b> = 추가 수입 ÷ 추가 비용. <b>순비용</b> = 추가 비용 − 추가 수입(앱 운영비 등 표준운송원가 밖 비용은 넣지 않음, −는 수입이 더 큼). 수입 하한~상한은 통행 하한~상한에 요금 하한~상한을 곱한 값, 운행비용은 가운데 = 새 차 인가, 하한 = 예비차 활용, 상한 = 밤 및 휴일 가산 포함입니다(하한~상한 셈은 사용설명서).</p>
+                    <p><b>추천안(시간표 + 거점 대기, 증차 없음)</b>: 14개 노선 출발 시각과 거점 대기(거점에서 환승객을 기다려 출발)를 함께 조정한 안. <b>막차계산기(가정)</b>: 실시간 도착 정보 효과 사례를 빌려 쓴 가정(하한 0). <b>증편 +n시간/밤</b>: 밤마다 늘린 차량 운행시간(차량 대수 × 시간). <b>증차 최대안</b>: 노선마다 20분 초과 대기를 5% 이하로 맞추려 차량을 늘린 안(추천안, 증편 +40시간 대신).</p>
+          <p>증편 +40시간과 +120시간은 시간표만 조정 안(출발 시각만 조정, 거점 대기 없음)에, 규모별 표는 추천안에 더한 값이라 같은 +40시간이라도 수입과 회수율이 다릅니다.</p></div></details>
+      </header>
+      <div class="kpis" id="sharekpi" hidden></div><!-- 요약 칸은 아래 그래프, 표와 같은 숫자라 숨김 -->
+      <div class="share-column"><h2>정책별 변화</h2>
+      <div id="bridge" class="bridge"></div>
+      <div id="bridgetip" class="bridgetip" aria-hidden="true" hidden></div>
+      <table class="grid" id="sharetbl" aria-label="정책별 통행 증가와 수단분담률 증가폭">
+        <thead><tr><th>정책</th><th>통행 증가<br><small>회/밤</small></th><th>증가폭<br><small>%p</small></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <details class="fold"><summary>별도 검토 대안 <small>만 원/밤</small></summary>
+      <table class="grid" aria-label="별도 검토 대안: 수단분담률 증가, 통행 증가, 차량, 추가 비용, 추가 수입(1밤, 만 원)"><thead><tr><th>대안</th><th>증가폭<br><small>%p</small></th><th>통행 증가<br><small>회/밤</small></th><th>차량</th><th>추가 비용</th><th>추가 수입</th></tr></thead><tbody id="sharealt"></tbody></table></details>
+      </div><div class="share-column"><h2>정책 묶음 <small>만 원/밤, 모두 막차계산기(가정) 포함</small></h2>
+      <table class="grid" id="bundletbl" aria-label="묶음별 예상 수단분담률, 추가 운행비용, 요금수입 증가분, 순비용(만 원/밤)">
+        <thead><tr><th>묶음</th><th>수단분담률</th><th>추가 비용</th><th>추가 수입</th><th>순비용</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h2>정책별 재정 <small>만 원/밤</small></h2>
+      <table class="grid" id="faretbl" aria-label="정책별 추가 운행비용, 요금수입 증가분, 순비용, 회수율(만 원/밤)">
+        <thead><tr><th>정책</th><th>추가 비용</th><th>추가 수입</th><th>순비용</th><th>회수율</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <details class="fold"><summary>추천안 + 증편 규모별 재정 <small>만 원/밤</small></summary>
+      <table class="grid" id="curvetbl" aria-label="추천안에 증편을 더한 규모별 추가 운행비용, 요금수입 증가분, 증편분 회수율(만 원/밤)">
+        <thead><tr><th>증편<br><small>시간/밤</small></th><th>차량</th><th>추가 비용</th><th>추가 수입</th><th>증편분 회수율</th></tr></thead>
+        <tbody></tbody>
+      </table></details>
+      <p class="note" id="farenote"></p>
+      <p class="note">출처: 서울특별시·KT, 서울시 통신데이터</p>
+    </div></section>
+    <!-- 택시, 따릉이, 안전 탭(개선안 수립 묶음)의 본문(#layBody)은 js/console_layers.js가 연 탭으로 옮겨 그림 -->
+    <section id="tab-taxi" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">택시 연계 수요</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>택시 포함 경로</b>: 막차계산기에서 택시가 포함된 경로를 선택한 건수를 경로의 출발 또는 도착 행정동(택시 승차 위치 아님)별, 검색 시각(도착 기준 검색은 도착 시각) 30분 단위로 셉니다. 10건 미만 칸과 역산할 수 있는 칸은 비공개(X)입니다. 지금은 가상 자료입니다: 생활이동(8~10월) 밤 평균 택시, 승용차 통행(서울 안 다른 행정동, 2km 이상) 중 N버스로 환승 없이 갈 수 없는 통행의 2%(이용률 가정)를 4주(평일 20밤, 휴일 전날 8밤) 분량으로 무작위로 만든 값입니다(30분 칸은 1시간 값을 나눈 추정).</p></div></details>
+      </header>
+      <div id="layBody"></div>
+    </section>
+    <section id="tab-bike" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">따릉이 대여소 신설 후보</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>따릉이 대여소 후보</b>: 01~04시 2km 이상 통행의 출발지나 도착지 중 N버스 정류소 500m 초과, 대여소 300m 초과인 곳에 대여소를 신설하면 줄어드는 정류소 접근 시간(후보 주변 300m 합계, 모두 따릉이를 이용한다고 가정한 최대) 순입니다. 도보 72m/분, 자전거 250m/분, 길 = 직선거리 × 1.3, 빌리고 반납 3분으로 셉니다. 정류소 200m 안에 대여소가 없으면 정류소 쪽에도 신설합니다.</p></div></details>
+      </header>
+    </section>
+    <section id="tab-safe" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">취약 정류소</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>안전 취약 정류소</b>: 방범시설 지수 = 250m 이내 공공 CCTV, 보안등(큰길 가로등 제외), 비상벨 수의 N버스 정류소 중 백분위 평균(자치구 자료 없는 시설은 빼고, 일부 구역만 있으면 넓이로 환산. 화면의 ≈ 수는 그 구역만 센 값). 취약 순위 = 01~04시 하차 백분위 × (1 − 지수 백분위), 취약 정류소 = 하차 상위 20%이면서 지수 하위 30%. 차고지, 종점, 환승 정류소는 대기, 환승 공간 대책을 함께 봅니다.</p></div></details>
+      </header>
+    </section>
+    <section id="tab-metrics" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">3</i>성과 평가</p>
+        <h2 class="qh-q">성과지표 목표 대비 현황</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>30분 이상 비는 역</b>: 지하철, 일반 버스 막차 뒤 N버스 첫 통과까지 30분 이상 비는 역, 1시간 단위 운행 횟수로 낸 범위('막차 후 공백' 탭은 분 단위 시각표로 셈). <b>환승 후 20분 초과 대기</b>: 갈아탈 때 20분 넘게 기다린 환승 승객 비율, 정밀 평가('개선안 비교' 표와 같은 값). 목표는 증편 +40시간/밤을 넣은 예측값. <b>시범 정류소 승차</b>: 시범 지역 정류소 01~04시 승차(목표는 아래 시범 효과 표의 괄호 %로 판정). <b>N15 혼잡 비율</b>: 위치 기록 중 '혼잡' 표시 비율, 밤별 최저~최고. <b>배차간격 변동계수</b>: 노선별 값의 중앙값(기록 밤 9개)과 목표를 넘는 노선 수. <b>주요 장소 인구</b>: 실시간 도시데이터 추정 인구, 00~03시 평균, 시범 지역 5곳 합(목표 없이 시행 전후 비교).</p>
+          <p><b>시범 효과</b> = (시범 노선 − 대조 노선)의 시행 후 평균 − 시행 전 평균, 노선 1개당. 괄호 %는 효과 ÷ 시행 전 시범 노선 평균. <b>95% 신뢰구간</b>: 밤별 값의 흩어짐으로 낸 범위(8밤 미만 참고용, 4밤 미만 안 냄). <b>전체</b>: 평일 5, 휴일 전날 2 가중. <b>비율(참고)</b>은 밤별 시범 ÷ 대조 값의 기하평균이 시행 전에서 후로 바뀐 비율입니다.</p>
+          <p><b>변동계수</b> = 배차간격 표준편차 ÷ 평균.</p></div></details>
+      </header>
+      <div id="metricsBody" class="xbody"><p class="note">불러오는 중…</p></div>
+    </section>
+    <section id="tab-cond" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">3</i>성과 평가</p>
+        <h2 class="qh-q">수요 증가나 결행 시 개선 효과</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p class="note" id="cBasis"></p>
+          <p><b>현행</b>: 같은 조건(달, 수요, 결행)의 현행 시간표(카드 차이의 기준). <b>8~10월 개선안</b>: 2026-08~10, 수요 ×1.00, 결행 0%, 증편 0의 개선안 값. <b>8~10월 수준</b>: 환승 후 20분 초과 대기가 그 값 이하가 되는 가장 작은 증편(10시간 단위, 이 값만 되돌림). <b>수요(배율)</b>: 고른 기준월 수요에 곱함. <b>운행횟수</b>: 시각표의 기점 출발 합(운행횟수 재배분 탭과 같은 값)에서 결행을 뺀 값.</p>
+          <p><b>미승차</b>: 정류소에 왔지만 운행이 끝날 때까지 타지 못한 사람(막차가 지난 뒤 온 사람 포함). <b>결행</b>: 운행마다 그 확률로 따로 빠짐(시간대 무관, 대체 운행 없음). 증편은 빠진 운행을 메우지 않아, 결행이 있으면 '8~10월 수준'을 내지 않습니다.</p>
+          <p>대기와 미승차 값에는 거점 대기가 들어가지 않습니다. 수요 변화는 주로 미승차와 만차 통과에 나타납니다.</p>
+          <p>운행비용, 추가 수입, 순비용은 달, 평일/휴일 전날, 결행, 수요를 반영하지 않은 연평균 값이고, 작은 숫자는 증가분 하한~상한입니다. '추천 시간표'의 추가 수입은 추천안(거점 대기 포함) 기준, '시간표만'은 증편 +20시간부터 계산합니다.</p>
+          <p><b>추정(사이값)</b>: 미리 계산한 조건 사이의 값. <b>추정(월 수요 환산)</b>: 2026-08~10 결과를 그 달 수요 비율로 옮긴 값.</p></div></details>
+      </header>
+      <div id="condBody" class="xbody"><p class="note">불러오는 중…</p></div>
+    </section>
+    <section id="tab-plans" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">개선안별 효과와 운행비용</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p><b>추천 시간표</b>: 거점 대기와 함께 찾은 14개 노선 출발 시각(증차 없음). <b>시간표만 조정</b>: 출발 시각만 따로 찾은 것.</p>
+          <p id="plBasis"></p>
+          <p><b>환승 후 20분 초과 대기</b>: N버스를 갈아탈 때 다음 버스를 20분 넘게 기다린 환승 승객의 비율. <b>환승 대기 평균과 표준편차</b>: 갈아탈 때 기다린 시간의 승객별 평균과 표준편차. <b>미승차 인원</b>: 정류소에 왔지만 운행이 끝날 때까지 타지 못한 승객(막차 뒤 도착 포함). 작은 숫자는 현행 대비, 운행을 늘린 안은 추천안 대비 차이입니다.</p>
+          <p><b>신설 노선안</b>: 계산 가정 8가지(도보 거리 등) 중 가장 불리한 경우에도 최선안과의 차이가 가장 작은 노선 묶음(투입 차량마다 따로 고름). 이름은 주로 잇는 두 행정동, '(경로 n)'은 같은 두 동을 다른 길로 잇는 안. <b>심야 이동시간</b>: 심야 생활이동 전체의 1주 이동시간 합 대비 변화(− = 줆). <b>잠재 이동</b>: 지금 N버스로 못 가던 이동 중 신설 노선으로 이어지는 것. 지금 대중교통 이동에 같은 구간 승용차, 택시 이동의 10%를 더한 값(평일 966 + 0.1 × 2,991 ≈ 1,265). <b>추가 운행비용</b>: 요금수입 빼기 전, 두 운행일 평균. 목록: 차량, 배차간격, 승차(명/밤, 기존 노선에서 옮겨 온 승객 포함). 기점은 지도에.</p></div></details>
+      </header>
+      <div id="plansBody"><p class="note">불러오는 중…</p></div>
+    </section>
+    <section id="tab-drt" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">구역별 DRT 권장 대수</h2>
+        <details class="qh-b"><summary>산정 기준</summary><div>
+          <p>운영 중인 서비스가 아닌 시뮬레이션 결과입니다. 01~05시 운행(대상 통행은 01~04시대 출발), 8인승, 최대 대기 15분, DRT 구간이 400m 안이면 걸어간다고 보고 요청에서 뺌, 운행일 유형별 30일 반복.</p>
+          <p><b>권장 대수</b>: 표의 대수 중 배차 성공률(배차된 요청 ÷ 요청)이 평균 95%, 하위 10% 밤 90% 이상인 가장 적은 대수(비용 미반영). 대기는 배차된 요청 기준.</p>
+          <p><b>DRT</b>: 수요응답형 교통. <b>성공률</b>: 배차 성공률. <b>대상 통행</b>: 2km 이상 통행 중 N버스로 환승 없이 갈 수 없는 구역 안 통행과 N버스 연계 통행. <b>전환율</b>: 그중 DRT를 탈 몫(가정). <b>요청</b>: 대상 통행 × 전환율에 밤별 수요 변동을 넣어 밤마다 뽑은 값의 30일 평균이라 곱한 값과 조금 다름. <b>구역</b>: N버스로 환승 없이 갈 수 없는 출발 동, 도착 동과 정류소 없는 동이 모인 행정동 묶음(떨어진 동이 들 수 있음). <b>Z1(시범)</b>: 대상 통행이 가장 많은 구역. <b>연계 정류소</b>: 전환율 10%일 때 DRT ↔ N버스 연계 요청이 있는 정류소(지도 원 크기 = 요청), 목록은 많은 순 8곳까지.</p>
+          <p id="drtCost"></p></div></details>
+      </header>
+      <div id="drtBody"><p class="note">불러오는 중…</p></div>
+    </section>
+    <section id="tab-permit" class="tab" role="tabpanel" hidden>
+      <header class="qh">
+        <p class="qh-g"><i class="gn">2</i>개선안 수립</p>
+        <h2 class="qh-q">사업계획변경 (beta)</h2>
+        <p class="note">참고 추정이며 법률 해석이 아닙니다.</p>
+        <details class="qh-b"><summary>산정 기준</summary><div id="permitRule"><p class="note">불러오는 중…</p></div></details>
+      </header>
+      <div id="permitBody"><p class="note">불러오는 중…</p></div>
+    </section>
+    <p class="status" id="status" role="status">자료를 불러오는 중…</p>
+  </main>
+  <section id="map" aria-label="지도"></section>
+</div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/protomaps-leaflet.js"></script>
+<script src="js/console.js"></script>
+<script src="js/console_layers.js"></script>
+<script src="js/console_metrics.js"></script>
+<script src="js/console_plans.js"></script>
+<script src="js/console_drt.js"></script>
+<script src="js/console_permit.js"></script>
+<script src="js/firefly.js"></script>
+<script src="js/console_guide.js"></script>
+</body>
+</html>

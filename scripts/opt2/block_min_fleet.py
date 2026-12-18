@@ -127,7 +127,7 @@ def main():
         shared.setdefault(s, []).append(k)
     md = [f'# 차량 돌려쓰기: 최소 필요 차량 수 ({time.strftime("%Y-%m-%d %H:%M")})', '',
           '바퀴 잇기(경로 덮개)로 센 최소 차량 수. 쉼은 규정(바퀴 2시간 미만 10분, 2~4시간 15분, 4시간 이상 30분). '
-          'own = 제 노선, 제 기점만, site = 같은 곳(300 m 안) 노선끼리 돌려씀, '
+          'own = 제 노선 및 제 기점만, site = 같은 곳(300 m 안) 노선끼리 돌려씀, '
           f'near = {a.near_km:g} km 안 기점까지 빈 차로 옮김(직선 × 1.4 ÷ 시속 25 km + 3분). '
           'site, near는 노선별 운수회사가 달라도 공동 배차를 한다고 본 상한.', '',
           '함께 쓰는 곳: ' + ', '.join('/'.join(f'{k[0]}{k[1]}' for k in v) + f' ({term[v[0]][0][:12]})' for v in shared.values() if len(v) > 1), '']

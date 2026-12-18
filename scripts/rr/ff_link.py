@@ -5,7 +5,7 @@ R2 평가기(rr_eval5)는 반딧불이01을 차량 예산 밖 고정 노선(배�
 비교 실행은 같은 R2 진화(rr_rl.py, 진화 길게)를 반딧불이 가정만 바꿔 돌린다:
   ff24: 지금 배차 24분(rl_op_xg320p64k128_seed*)
   ff12: RR_FF_HW=12(반딧불이 배차 절반 = 차를 더 넣음, 출력 꼬리표 _ff12)
-  ff0 : RR_FF=0(반딧불이 없음, 꼬리표 _ff0): 반딧불이가 있어서 고르는 N 새 노선이 달라지는지
+  ff0 : RR_FF=0(반딧불이 없음, 꼬리표 _ff0). 반딧불이가 있어서 고르는 N 새 노선이 달라지는지 봄
 ff12 및 ff0 결과가 있으면 ff24는 같은 씨앗만 씀(같은 씨앗끼리 견주기).
 인구판: RR_EVAL_TAG(예: op_p2 = 인구 v2)를 주면 rl_<꼬리표>_xg320p64k128… 폴더를 모음(RR_POP도 같은 판으로).
 보정(calib)은 셋 다 지금 망(반딧불이 24분) 그대로이므로 V(한 주 가중 일반화 시간)는 같은 잣대로 견줄 수 있다.
@@ -70,7 +70,7 @@ if seeds_alt:
     rows = [r for r in rows if r['var'] != 'ff24' or r['seed'] in seeds_alt]
 ts = time.strftime('%Y%m%d_%H%M')
 L = [f'# 반딧불이 연계 노선: R2 진화(길게) 반딧불이 가정 셋 견주기{"" if TAGP == "op" else ", " + TAGP} ({time.strftime("%Y-%m-%d %H:%M")})', '',
-     f'- 반딧불이01 정류소 {len(ff[0]["stops"]) if ff else 0}곳, 한 바퀴(쉼 포함) {ff_cycle:.0f}분 → 필요한 차: 배차 24분 {math.ceil(ff_cycle / 24)}대, 12분 {math.ceil(ff_cycle / 12)}대',
+     f'- 반딧불이01 정류소 {len(ff[0]["stops"]) if ff else 0}곳, 한 바퀴(쉼 포함) {ff_cycle:.0f}분 → 필요한 차: 배차 24분 {math.ceil(ff_cycle / 24)}대 · 12분 {math.ceil(ff_cycle / 12)}대',
      '- V = 한 주 가중 일반화 시간(R2 평가기, 작을수록 좋음). 보정은 셋 다 지금 망 그대로라 같은 잣대. 감소 %는 그 변형의 새 노선 0개 망(V0) 대비.',
      f'- 연계 노선 = 고른 새 노선 가운데 반딧불이 정류소 {WALK:.0f}m 안 정류소가 있는 노선(아래 노선 목록의 *).',
      '- 참고용 분석입니다.', '']

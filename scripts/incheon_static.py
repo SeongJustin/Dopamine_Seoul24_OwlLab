@@ -3,7 +3,7 @@
 - 공공데이터포털 6280000(인천 BIS). 서버가 '04' 오류를 자주 줘서, 한 호출마다 될 때까지 다시 부름(최대 40번).
 - 받는 것: ① 노선 목록(노선번호 검색어 여러 개로 모아 노선ID 중복 제거) ② 노선마다 노선 정보(첫차, 막차 및 배차 등)
   ③ 노선마다 경유 정류소(순서 및 좌표) → 정류소 목록은 ③에서 중복 제거해 만듦.
-- 이어 받기: 노선별 결과를 _cache/에 저장, 다시 실행하면 있는 것은 건너뜀. 하루 한도(22) 및 키 오류(30~33)면 멈추고 rc 2.
+- 이어 받기: 노선별 결과를 _cache/에 저장, 다시 실행하면 있는 것은 건너뜀. 하루 한도(22)나 키 오류(30~33)면 멈추고 rc 2.
 - XML 항목 이름을 그대로 CSV 열 이름으로 씀.
 - 저장: 01_원천데이터/인천_버스/정적_<YYYYMMDD>/ (노선목록, 노선정보, 노선경유정류소 및 정류소 .csv, 끝나면 _완료.txt)
 키는 api_collect.read_key(값은 찍지 않음). 호출은 초당 1회.
@@ -43,7 +43,7 @@ def log(s):
 
 
 def call(key, path, **params):
-    """성공하면 (rows, total): rows는 항목 dict 목록. 결과 없음도 성공([]). 한도 및 키 오류면 Stop."""
+    """성공하면 (rows, total): rows는 항목 dict 목록. 결과 없음도 성공([]). 한도나 키 오류면 Stop."""
     k = key if '%' in key else urllib.parse.quote(key, safe='')
     url = f'{API}/{path}?serviceKey={k}&' + urllib.parse.urlencode(params)
     last = ''
@@ -177,7 +177,7 @@ def main():
         save_csv(os.path.join(out, '정류소.csv'), list(stops.values()))
         msg = f'노선 {len(ids)}, 노선정보 {len(info)}행, 경유정류소 {len(sec)}행, 정류소 {len(stops)}개'
         open(os.path.join(out, '_완료.txt'), 'w', encoding='utf-8').write(f'{datetime.now():%Y-%m-%d %H:%M} {msg}\n')
-        log(f'끝:{msg}')
+        log(f'끝: {msg}')
         return 0
     except Stop as e:
         log(f'멈춤: {e}: 다음 시도 때 이어 받음')

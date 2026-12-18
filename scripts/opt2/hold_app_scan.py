@@ -143,7 +143,7 @@ def main():
         for a in ('none', 'fixed', 'table_H', 'sel0'):
             if a in P.index and a in M.index:
                 chk.append(f'{a} {M.loc[a, "J_user"]:.3f} / 칸별 훑기 {P.loc[a, "J_user"]:.3f} → '
-                           f'{"같음" if abs(M.loc[a, "J_user"] - P.loc[a, "J_user"]) < 1e-6 else "다름(밤 수, 시작 밤이 다르면 다를 수 있음)"}')
+                           f'{"같음" if abs(M.loc[a, "J_user"] - P.loc[a, "J_user"]) < 1e-6 else "다름(밤 수나 시작 밤이 다르면 다를 수 있음)"}')
     pd.set_option('display.width', 250)
     print(M.round(3).to_string()); print(O.to_string(index=False)); print('대조:', ' | '.join(chk) if chk else '칸별 훑기 _mean.csv 없음', flush=True)
     base_nm = f'hold_app_scan_{tag}'
@@ -165,7 +165,7 @@ def main():
                   f"{r.get('d_xfer_mean_wait', np.nan):.3f} ± {r['se_xfer_mean_wait']:.3f} | {r.get('d_stranded', np.nan):.2f} | "
                   f"{r.get('d_xfer_stranded', np.nan):.2f} | {r.get('d_hold_bus_min', np.nan):.1f} | {r.get('d_n_hold', np.nan):.2f} |")
     open(os.path.join(L_dir, base_nm + '.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print('저장:', base_nm + '.md', ', 끝', round(time.time() - t0), 's', flush=True)
+    print('저장:', base_nm + '.md', '/ 끝', round(time.time() - t0), 's', flush=True)
 
 
 if __name__ == '__main__':

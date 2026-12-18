@@ -342,7 +342,7 @@ def do_event(op, folder, tag):
     r = run_round(op, folder, tag, ROUTES)
     if r['ok'] == 0 and r['err'] == 0 and r['nodata'] >= len(ROUTES) - 1 and in_blank_window():
         ST['blank'][op] = datetime.now()
-        log(f'  [주의] {name}: 전 노선이 빈 응답: 서버 쪽 공백으로 보고, 다음 회차부터 대표 노선 3개로 회복 여부만 확인합니다')
+        log(f'  [주의] {name}: 전 노선이 빈 응답이라 서버 쪽 공백으로 보고, 다음 회차부터 대표 노선 3개로 회복 여부만 확인합니다')
         fallback(op, folder, tag, force=True)
 
 

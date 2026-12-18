@@ -101,7 +101,7 @@ _GU = None
 
 
 def gu_table():
-    """서울 25개 구: names(가나다순) 및 polys(EPSG:5186, prepared) 및 km2"""
+    """서울 25개 구: names(가나다순), polys(EPSG:5186, prepared), km2"""
     global _GU
     if _GU is None:
         g = json.load(open(GEO, encoding='utf-8'))
@@ -177,7 +177,7 @@ def load_cctv():
     cam = num(d['카메라대수']).fillna(1).to_numpy()
     return make_layer('cctv', 'CCTV(방범 목적, 카메라 대수)', [p], num(d['WGS84경도'])[keep], num(d['WGS84위도'])[keep], cam[keep],
                       rows_read=len(d), date='2026-11-28',
-                      notes=[f'설치목적구분 = {", ".join(sorted(CCTV_PURPOSE))}만(v7과 같음). 가중치 = 카메라대수(빈 값 1)'])
+                      notes=[f'설치목적구분 = {", ".join(sorted(CCTV_PURPOSE))}만(build_walk_safe_cb.py와 같음). 가중치 = 카메라대수(빈 값 1)'])
 
 
 def load_bell():
@@ -185,7 +185,7 @@ def load_bell():
     d = pd.read_csv(p, encoding='cp949', encoding_errors='replace', dtype=str, low_memory=False)
     keep = (~d['설치장소유형'].fillna('').str.strip().isin(BELL_EXCLUDE)).to_numpy()
     return make_layer('bell', '안전비상벨', [p], num(d['WGS84경도'])[keep], num(d['WGS84위도'])[keep], rows_read=len(d),
-                      date='2026-11-28', notes=[f'설치장소유형 ≠ {", ".join(sorted(BELL_EXCLUDE))}(v7과 같음)'])
+                      date='2026-11-28', notes=[f'설치장소유형 ≠ {", ".join(sorted(BELL_EXCLUDE))}(build_walk_safe_cb.py와 같음)'])
 
 
 # 보안등, 가로등 및 스마트폴
@@ -266,7 +266,7 @@ def load_smartpole():
     n = num(d['수량']).fillna(1) if '수량' in d else None
     noxy = d.loc[lon.isna() | lat.isna(), '기관명'].astype('string').value_counts().to_dict()
     return make_layer('smartpole', '스마트폴(수량 합)', [p], lon, lat, n, rows_read=len(d), date='2025-12',
-                      notes=['위도, 경도가 빈 줄은 버림(기관별): ' + ', '.join(f'{k} {v}' for k, v in noxy.items())])
+                      notes=['위도나 경도가 빈 줄은 버림(기관별): ' + ', '.join(f'{k} {v}' for k, v in noxy.items())])
 
 
 # 안심귀갓길(점 shp)
@@ -575,7 +575,7 @@ def load_jikimi(rest_full):
                           f'동대문구 {int((J["gu"] == "동대문구").sum())}곳은 2026 목록 {len(D26)}곳으로 바꿈',
                           '2018 목록(OA-15178 2018-05, 2018-09)은 2019 목록보다 오래되어 쓰지 않음',
                           '2019 목록은 7년 전 자료: 지금 지킴이집이 아닐 수 있음',
-                          f'검증(이름이 같은 가게, 2026 동대문, 2022 안심귀갓길 서비스 402): {val}'],
+                          f'검증(이름이 같은 가게, 2026 동대문 및 2022 안심귀갓길 서비스 402): {val}'],
                    extra=dict(match_rate_by_gu_2019=per_gu, validation=val, crs_refs=len(crs_refs)))
     unmatched = J[J['how'] == ''][['gu', 'brand', 'name', 'addr']]
     return L, crs_refs, unmatched
@@ -632,9 +632,9 @@ def load_police():
                 keep[i] = False
                 dropped.append(f'{d.iloc[i].get("관서명", "")}({a} → {b})')
     lvl = d['맞춘수준'].value_counts().to_dict() if '맞춘수준' in d.columns else {}
-    L = make_layer('police', '지구대, 파출소', [p], lon[keep], lat[keep], rows_read=len(d), date=re.search(r'_(\d{8})', p).group(1),
+    L = make_layer('police', '지구대 및 파출소', [p], lon[keep], lat[keep], rows_read=len(d), date=re.search(r'_(\d{8})', p).group(1),
                    notes=[f'경위도 열 = {used[0]}, {used[1]}', f'맞춘수준: {lvl}',
-                          f'찾은 주소의 길 이름, 건물번호가 원래 주소와 달라 뺀 곳 {len(dropped)}곳: ' + '; '.join(dropped)],
+                          f'찾은 주소의 길 이름이나 건물번호가 원래 주소와 달라 뺀 곳 {len(dropped)}곳: ' + '; '.join(dropped)],
                    extra=dict(dropped_address_mismatch=dropped))
     return L
 
@@ -704,7 +704,7 @@ def load_gu_cctv():
     dens = (cur / km2).round(2)
     snap = T.groupby(['asof', 'gu'])['n'].last().unstack(0)     # 파일마다 마지막 열(그 파일 기준일 값)
     meta = dict(files=[rel(f) for f in files], latest_file_asof=str(T['asof'].max()), latest_column=col,
-                rule='구별 범죄예방, 수사용 CCTV 대수(통합관제센터 연계분, 누적) ÷ 구 넓이(행정동 경계 합, ㎢)',
+                rule='구별 범죄예방 및 수사용 CCTV 대수(통합관제센터 연계분, 누적) ÷ 구 넓이(행정동 경계 합, ㎢)',
                 seoul_total_latest=float(cur.sum()), columns_disagreeing_between_files=int((diff > 1).sum()),
                 per_gu_latest={g: dict(n=float(cur[g]), km2=round(float(km2[g]), 2), per_km2=float(dens[g])) for g in G['names']},
                 snapshots={a: {g: float(v) for g, v in snap[a].items()} for a in snap.columns})

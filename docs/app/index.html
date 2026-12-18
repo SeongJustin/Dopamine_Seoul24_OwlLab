@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="js/gzfetch.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">올빼미랩 막차계산기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app_extra.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel" aria-label="막차계산기" data-i18n-attr="aria-label:aside">
+    <div id="dock">
+    <header class="top">
+      <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#192D60"/><path fill="#FFD34E" d="M10 5.5C6 15 14 25 25.5 21C21 28 11 28 6.5 21C3 15.5 4.5 9 10 5.5Z"/><rect x="13" y="5" width="13" height="13" rx="3.5" fill="white"/><rect x="15" y="8" width="9" height="5" rx="1.5" fill="#192D60"/><path stroke="#192D60" stroke-width="2" stroke-linecap="round" d="M16 15.5h.1m6.9 0h.1"/></svg><span data-i18n="h1">막차계산기</span></h1>
+      <div class="tr">
+      <nav class="langbar" data-langbar data-short aria-label="언어 Language"></nav>
+      <button id="reset" title="출발지와 도착지 지우기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg><span data-i18n="reset">초기화</span></button>
+      </div>
+    </header>
+    <p class="i18n-note" data-i18n="i18n_note" data-i18n-x hidden></p>
+
+    <section class="form" aria-label="출발지와 도착지 및 시각" data-i18n-attr="aria-label:form">
+      <div class="places"><div class="place" data-k="o">
+        <span class="dot o" aria-hidden="true"></span>
+        <div class="pbox">
+          <input id="oq" type="search" enterkeyhint="search" autocomplete="off" placeholder="출발지 검색" aria-label="출발지" data-i18n-attr="placeholder:oq_ph;aria-label:oq">
+          <ul class="sugg" id="osugg" role="listbox" hidden></ul>
+        </div>
+        <button type="button" class="ic" data-pick="o" title="지도에서 출발지 선택" aria-label="지도에서 출발지 선택" data-i18n-attr="title:opick;aria-label:opick"><svg class="place-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" focusable="false" fill="currentColor"><path fill-rule="evenodd" d="M12 22.5C10.3 20.6 5 14.4 5 9a7 7 0 0 1 14 0c0 5.4-5.3 11.6-7 13.5ZM12 19.6C10.6 17.9 7 13.2 7 9a5 5 0 0 1 10 0c0 4.2-3.6 8.9-5 10.6Z"/><circle cx="12" cy="9" r="2.2"/></svg></button>
+        <button type="button" class="ic" id="me" title="내 위치를 출발지로" aria-label="내 위치를 출발지로" data-i18n-attr="title:me;aria-label:me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0M12 2v3m0 14v3M2 12h3m14 0h3M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button>
+      </div>
+      <div class="place" data-k="d">
+        <span class="dot d" aria-hidden="true"></span>
+        <div class="pbox">
+          <input id="dq" type="search" enterkeyhint="search" autocomplete="off" placeholder="도착지 검색" aria-label="도착지" data-i18n-attr="placeholder:dq_ph;aria-label:dq">
+          <ul class="sugg" id="dsugg" role="listbox" hidden></ul>
+        </div>
+        <button type="button" class="ic" data-pick="d" title="지도에서 도착지 선택" aria-label="지도에서 도착지 선택" data-i18n-attr="title:dpick;aria-label:dpick"><svg class="place-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" focusable="false" fill="currentColor"><path fill-rule="evenodd" d="M12 22.5C10.3 20.6 5 14.4 5 9a7 7 0 0 1 14 0c0 5.4-5.3 11.6-7 13.5ZM12 19.6C10.6 17.9 7 13.2 7 9a5 5 0 0 1 10 0c0 4.2-3.6 8.9-5 10.6Z"/><circle cx="12" cy="9" r="2.2"/></svg></button>
+        <button type="button" class="ic" id="swap" title="출발지와 도착지 바꾸기" aria-label="출발지와 도착지 바꾸기" data-i18n-attr="title:swap;aria-label:swap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4L4 8m12-4v16l4-4"/></svg></button>
+      </div>
+      </div>
+      <div class="tools">
+        <button id="when" aria-expanded="false" aria-controls="timeBox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2"/></svg><span></span></button>
+        <button id="options" aria-expanded="false" aria-controls="optBox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span data-i18n="opts">경로 옵션</span></button>
+      </div>
+      <div id="timeBox" class="settings" hidden>
+      <div class="times">
+        <label class="tf"><span data-i18n="tdep">출발 시각</span><input id="tdep" type="time"></label>
+        <label class="tf"><span data-i18n="tarr">도착 시각</span><input id="tarr" type="time"></label>
+        <button type="button" class="btn ghost" id="now" data-i18n="now">지금</button>
+      </div>
+      <p class="hint" id="thint" hidden></p>
+      <div class="row">
+        <span class="lbl" data-i18n="date">날짜</span>
+        <input id="date" type="date" class="date">
+        <div class="seg" id="dayseg" role="group" aria-label="시각표 요일" data-i18n-attr="aria-label:dayseg">
+          <button type="button" data-day="평일" data-i18n="btn_평일">평일</button>
+          <button type="button" data-day="토요일" data-i18n="btn_토요일">토요일</button>
+          <button type="button" data-day="휴일" data-i18n="btn_휴일">일요일 및 공휴일</button>
+        </div>
+      </div>
+<button class="done" data-i18n="done">완료</button></div>
+      <div id="optBox" class="settings" hidden>
+      <div class="row">
+        <span class="lbl" data-i18n="walk">도보 경로</span>
+        <div class="chips" id="prof" role="group" aria-label="도보 경로 고르기" data-i18n-attr="aria-label:prof">
+          <button type="button" data-p="big" aria-pressed="true" data-i18n="prof_big">큰길 우선</button>
+          <button type="button" data-p="short" aria-pressed="false" data-i18n="prof_short">최단 거리</button>
+          <button type="button" data-p="nostairs" aria-pressed="false" data-i18n="prof_nostairs">계단 회피</button>
+          <button type="button" data-p="safe" aria-pressed="false" hidden data-i18n="prof_safe">안심 길</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="lbl" data-i18n="mm_lbl">함께</span>
+        <div class="checks" id="mm" role="group" aria-label="택시와 따릉이를 함께 쓰는 경로도 찾기" data-i18n-attr="aria-label:mm">
+          <label class="chk"><input type="checkbox" id="mmTaxi" checked><span data-i18n="mm_taxi"> 택시</span></label>
+          <label class="chk"><input type="checkbox" id="mmBike" checked><span data-i18n="mm_bike"> 따릉이</span></label>
+        </div>
+      </div>
+      <button class="done" data-i18n="done">완료</button></div>
+
+    </section>
+
+    </div>
+    <div id="journeys">
+    <button id="sheet" aria-label="지도 넓게 보기" aria-expanded="true"></button>
+    <div class="row presets" id="presets"></div>
+    <section class="status" id="status" role="status" aria-live="polite">자료를 불러오는 중…</section>
+    <section class="summary" id="summary" aria-live="polite"></section>
+    <section class="alarms" id="alarms" aria-label="출발 알림" data-i18n-attr="aria-label:alarms" hidden></section>
+    <section class="extra xtop" id="extraTop" aria-live="polite" hidden></section>
+    <section class="results" id="results"></section>
+    <div id="bndBox"></div>
+    <section class="extra" id="extra" aria-live="polite" hidden></section>
+
+    <section class="req" id="reqbox" hidden>
+      <button type="button" id="req" data-i18n="req">미충족 수요 요청</button>
+    </section>
+
+    <div class="foot2">
+      <details class="setbox">
+        <summary data-i18n="settings">설정</summary>
+        <p class="hint" id="anonline"></p>
+      </details>
+      <p class="hint" data-i18n="legal_note" data-i18n-x hidden></p>
+      <nav class="footlinks" aria-label="약관과 안내" data-i18n-attr="aria-label:footlinks">
+        <a href="legal/terms.html"><span data-i18n="terms">이용약관</span><small class="kotag" data-i18n="ko_only" data-i18n-x hidden></small></a>
+        <a href="legal/privacy.html"><span data-i18n="privacy"><b>개인정보 처리방침</b></span><small class="kotag" data-i18n="ko_only" data-i18n-x hidden></small></a>
+        <a href="legal/location.html"><span data-i18n="location">위치기반서비스 이용약관</span><small class="kotag" data-i18n="ko_only" data-i18n-x hidden></small></a>
+        <a href="legal/sources.html"><span data-i18n="sources">데이터 출처와 라이선스</span><small class="kotag" data-i18n="ko_only" data-i18n-x hidden></small></a>
+        <a href="boundary.html" data-i18n="boundary">시 경계 환승 안내 (beta)</a>
+      </nav>
+    </div>
+    </div>
+  </aside>
+  <main id="map" aria-label="지도" data-i18n-attr="aria-label:map"></main>
+</div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/protomaps-leaflet.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/anonlog.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/arrival.js"></script>
+<script src="js/app.js"></script>
+<script src="js/recs.js"></script>
+<script src="js/account.js"></script>
+<script src="js/boundary.js"></script>
+</body>
+</html>

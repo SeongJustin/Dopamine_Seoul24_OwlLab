@@ -22,7 +22,7 @@ NT = {'he': '휴일전날', 'wd': '평일'}
 
 
 def headline(p):
-    """hold_holdout md에서 'sel0, R1 및 R2 − none' 줄의 첫 숫자 칸"""
+    """hold_holdout md에서 'sel0 − none', 'R1 − none', 'R2 − none' 줄의 첫 숫자 칸"""
     out = []
     if os.path.exists(p):
         for ln in open(p, encoding='utf-8'):
@@ -67,7 +67,7 @@ def main():
             htag = f'{pol}_k0.25_n{n}_s{a.hold_seed0}'
             out_h = os.path.join(L, f'hold_holdout_{htag}.md')
             if os.path.exists(out_h):
-                md.append(f'| {p} | s{ts} | 전부 | 이미 있음: 건너뜀: {headline(out_h)} | 0 |')
+                md.append(f'| {p} | s{ts} | 전부 | 이미 있음, 건너뜀: {headline(out_h)} | 0 |')
                 open(mdp, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
                 continue
             env = dict(os.environ, OPT2_HOLD_SCEN=p)

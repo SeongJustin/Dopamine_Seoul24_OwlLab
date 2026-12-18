@@ -2,7 +2,7 @@
 단계
   calib: 현행 망(14노선, 실제 배차 및 실제 차량)으로 노선별 01~03시 승차(대중교통 몫 T만)를 카드 승차와 견주어
           밤 종류별 수요 배율 s = 카드 합 ÷ 모형 합을 정하고, 노선별 검증 표를 남김. 차량 모형 확인표도 남김.
-  first: 후보(휴일전날, 평일 풀 합집합)마다 및 차량 n마다 '현행 + 후보'의 한 주 가중 이득을 잼(예산 > 0 기준, 기증 노선 없음)
+  first: 후보(휴일전날, 평일 풀 합집합)마다, 차량 n마다 '현행 + 후보'의 한 주 가중 이득을 잼(예산 > 0 기준, 기증 노선 없음)
           나눠 돌릴 때 --shard i/n (결과 out/eval5/first_<i>of<n>.csv)
   celf : 예산(+0/+10/+20/+40대)마다 게으른 욕심쟁이(CELF)로 고르기. 기준 둘('이득', '이득 ÷ 차량')을 다 돌려 나은 쪽.
           단계마다 우선순위 위 TOPK개는 지금 상태에서 다시 잼(이득이 줄어드는 성질이 깨질 수 있어서).
@@ -68,7 +68,7 @@ def _pop_guard():
     if POP_STAMP == 'pop=v1 pool=pool5':
         return
     if [x for x in os.listdir(OUT) if x != 'pop_version.txt']:
-        sys.exit(f'[멈춤] {OUT} 에 도장 없는(= v1, pool5) 결과가 있음:{POP_STAMP} 로는 새 RR_EVAL_TAG를 쓸 것')
+        sys.exit(f'[멈춤] {OUT} 에 도장 없는(= v1, pool5) 결과가 있음. {POP_STAMP} 로는 새 RR_EVAL_TAG를 쓸 것')
     open(f, 'w', encoding='utf-8').write(POP_STAMP + chr(10))
 
 
@@ -110,7 +110,7 @@ def load_pool():
 
 
 FF_ON = os.environ.get('RR_FF', '1') == '1'
-FF_HW = 24.0      # 반딧불이01 01~03시 배차(분). 12/1~2 실제 되짚기 출발 00:57 및 01:23 및 01:47 및 02:13(간격 26, 24 및 26분): 24분을 씀
+FF_HW = 24.0      # 반딧불이01 01~03시 배차(분). 12/1~2 실제 되짚기 출발 00:57, 01:23, 01:47, 02:13(간격 26, 24, 26분): 24분을 씀
 FF_HW_EVAL = float(os.environ.get('RR_FF_HW', FF_HW))   # 평가(J)에서만 쓰는 반딧불이 배차(분). 보정(calib)은 지금 배차 FF_HW 그대로. 기본은 FF_HW와 같음
 
 
@@ -143,7 +143,7 @@ class Night:
         self.n0 = np.array([N_OBS[n] for n in self.names], float)
         self.n_min = np.array([min(N_OBS[n], max(2, math.ceil(PEAK_0103[n] * N_OBS[n] / PAX_CAP - 1e-9))) for n in self.names], float)  # 기증 한도
         self.L = self.n0 * np.array([self.h_act[n] for n in self.names]) - self.cyc
-        self.L_new = float(opt('--lnew', os.environ.get('RR_LNEW', np.median(self.L))))  # 새 노선 쉼: 현행 쉼 중앙값(기본) 또는 --lnew 10 및 RR_LNEW=10(민감도)
+        self.L_new = float(opt('--lnew', os.environ.get('RR_LNEW', np.median(self.L))))  # 새 노선 쉼: 현행 쉼 중앙값(기본), 민감도는 --lnew 10 또는 RR_LNEW=10
         self.s = 1.0
         self._net = {}
         self.ff = ff_route(self.data) if FF_ON else []         # 반딧불이01: 고정 노선(차량 예산 밖), 01~03시 평균 배차 FF_HW분

@@ -6,7 +6,7 @@ TOPIS 정류장별 승차(OA-21219), 운행(OA-21220) 및 구간 재차(OA-21218
   기준 날짜 d 줄의 04~05시(운행 03~05시)는 d일 새벽, 곧 밤 d-1의 끝이다.
   근거: 반딧불이01은 11/27(금) 밤에 처음 다녔는데 기준 날짜 11/27 줄의 0~2시에 운행과 승차가 있다.
   N버스 01시 승차는 기준 날짜가 금요일인 줄에서 가장 많고 일요일인 줄에서 가장 적다.
-  근거(원자료로 확인): 반딧불이01 첫 밤(11/27)의 03, 04시 운행이 11/27 줄에는 0 및 0, 11/28 줄에는 80 및 9.
+  근거(원자료로 확인): 반딧불이01 첫 밤(11/27)의 03, 04시 운행이 11/27 줄에는 0과 0, 11/28 줄에는 80과 9.
   같은 노선 승차는 11/27 줄 03시에 있음(승차 경계는 04시). 공휴일 앞뒤 줄과 일반 노선 04시 승차 및 카드 04시도 04시가 그 날짜 아침임을 보임.
 달력 규칙(cal: 8~10월 stop_hour.parquet와 prep_nov.py의 11월 자료)은 00~05시 줄을 전날 밤으로 센다. 그래서 밤 d에 d일 23시와 d+2일 새벽이 섞인다.
 
@@ -21,7 +21,7 @@ TOPIS 정류장별 승차(OA-21219), 운행(OA-21220) 및 구간 재차(OA-21218
 OD는 prep_nov.build(IPF)를 그대로 부른다.
 출력(--out, 기본 02_가공데이터/2단계_최적화):
   stop_hour{tag}.parquet, stop_hour{tag}_meta.json 및 od{tag}_<평일|휴일전날>.npz
-  tag 기본: aug_oct 및 op → _op, nov 및 op → _novop, cal → _calchk 및 _novcalchk
+  tag 기본: aug_oct + op → _op, nov + op → _novop, cal → _calchk 또는 _novcalchk
 평가기(sim.py 및 eval_v6.py 등)는 OPT2_ODSFX=_op(8~10월) 또는 _novop(11월)으로 읽는다.
 사용: python prep_opday.py --period aug_oct [--rule op] [--out 폴더] [--tag _op]
 """
@@ -82,9 +82,9 @@ CUT = {'board': 4, 'load': 4, 'runs': 3}   # 기준 날짜 하루가 바뀌는 �
 
 
 def assign_night(df, rule, kind):
-    """기준 날짜 d 줄의 h시 값이 속한 밤(YYYYMMDD 정수). kind: board, load 및 runs
+    """기준 날짜 d 줄의 h시 값이 속한 밤(YYYYMMDD 정수). kind: board, load 또는 runs
     op: h가 CUT[kind]~11시면 밤 d-1(d일 새벽 = 전날 밤의 끝), 아니면 밤 d
-    op0: 모든 시간이 밤 d(확인용) 및 cal: 00~11시는 밤 d-1(달력 규칙, 되살리기 확인용)"""
+    op0: 모든 시간이 밤 d(확인용). cal: 00~11시는 밤 d-1(달력 규칙, 되살리기 확인용)"""
     d = pd.to_datetime(df['기준_날짜'].astype(str).str[:8], format='%Y%m%d')
     h = df['hour']
     if rule == 'op':
@@ -225,7 +225,7 @@ def main():
     H.to_parquet(os.path.join(out_dir, f'stop_hour{tag}.parquet'))
     json.dump(meta, open(os.path.join(out_dir, f'stop_hour{tag}_meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     log(f"밤: 평일 {meta['nights'].get('평일', 0)}, 휴일전날 {meta['nights'].get('휴일전날', 0)}, 뺀 밤 {meta['dropped']}"
-        f" (반쪽 {meta['dropped_half']}, 승차, 운행 낮음 {meta['dropped_low']}, d, d+1 줄 나쁨 {meta['dropped_rows']}), 밤 승차(23~05시) 평균 {meta['board_23_05_per_night_mean']}")
+        f" (반쪽 {meta['dropped_half']}, 승차 및 운행 낮음 {meta['dropped_low']}, d나 d+1 줄 나쁨 {meta['dropped_rows']}), 밤 승차(23~05시) 평균 {meta['board_23_05_per_night_mean']}")
     for nt in ('평일', '휴일전날'):
         rep = build_od(R, H, nt, out_dir, tag)
         log(f'[{nt}] IPF 맞춤(노선:재차 오차) ' + ' '.join(f'{r[0]}:{r[3]}' for r in rep) + f', 승차 합 {sum(r[1] for r in rep):,}')
@@ -238,7 +238,7 @@ def main():
         ref = '_op' if a.period == 'aug_oct' else '_novop'
         if os.path.exists(os.path.join(pn.DATA, f'stop_hour{ref}.parquet')):
             compare(H, meta, os.path.join(pn.DATA, f'stop_hour{ref}.parquet'), ref, out_dir, tag)
-    log(f'저장 → {out_dir}: stop_hour{tag}.parquet(+meta), od{tag}_평일, 휴일전날.npz')
+    log(f'저장 → {out_dir}: stop_hour{tag}.parquet(+meta), od{tag}_<평일|휴일전날>.npz')
 
 
 if __name__ == '__main__':

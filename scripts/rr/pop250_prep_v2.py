@@ -5,7 +5,7 @@
   (cell, adm8, pop_he, pop_wd, x, y, lon, lat: x 및 y = UTM-K(EPSG:5179) 격자 가운데, lon 및 lat = WGS84).
   - 밤 n = 날짜 n의 23시 ~ n+1의 05시. 그 밤 값 = 날짜 n+1 파일의 01 및 02시 인구 평균(v1과 같음).
   - 격자 및 행정동 짝마다 그 밤 종류 밤들의 평균. 어떤 밤 자료에 없는 짝은 그 밤 0명으로 셈(v1과 같음). '*'(3명 이하 가림)는 2명.
-  - 밤 종류: 다음 날(n+1)이 토 및 일 또는 공휴일(특일 표 isHoliday == 'Y')이면 휴일 전날(pop_he), 아니면 평일(pop_wd).
+  - 밤 종류: 다음 날(n+1)이 토, 일 또는 공휴일(특일 표 isHoliday == 'Y')이면 휴일 전날(pop_he), 아니면 평일(pop_wd).
     생활이동 OD(od_0103: 8/1~10/30 91밤)와 같은 규칙인지 02_가공데이터/생활이동_OD_심야/v3/밤별요약.csv와 대조해 찍음.
   - 자료 파일이 없는 밤은 빼고(목록을 찍음), 밤 수는 자료가 있는 밤만 셈.
 판(--variant, 쉼표로 여럿)
@@ -13,13 +13,13 @@
   v2_y12  : 2025-12-01 ~ 2026-11-30 밤(1년, 견고성)              → pop250_night_v2_y12.parquet
   v2_dec25: 2025-12-01 ~ 12-31 밤(2025년 12월, 견고성)           → pop250_night_v2_dec25.parquet
   v1chk   : v1의 6일(자료 11/21 및 22 = 휴일 전날, 11/24~27 = 평일)을 v1처럼 하루 zip에서 다시 셈 → 파일은 쓰지 않고 v1 파일과 견줌(회귀 시험)
-  v1chk_m : 같은 6일을 달 묶음(202611.zip)에서: 자료가 v1 파일의 자료와 같은지(따로 돌림)
+  v1chk_m : 같은 6일을 달 묶음(202611.zip)에서 셈. 자료가 v1 파일의 자료와 같은지 봄(따로 돌림)
 입력
   01_원천데이터/생활인구_250m/250_LOCAL_RESD_<YYYYMM>.zip(달 묶음, 안에 날짜별 csv), 없으면 250_LOCAL_RESD_<YYYYMMDD>.zip(하루)
   01_원천데이터/달력_특일/특일_공휴일_2024_2027.csv(+ 2022_2023)
 출력(02_가공데이터/2단계_노선재설계/data/, 이미 있으면 멈춤: --overwrite일 때만 덮음)
   pop250_night_<판>.parquet         : 격자별 밤 인구(가공 집계). 파일 메타데이터에 출처 및 밤 수를 적음
-  pop250_night_<판>_밤목록.csv       : 밤, 종류, 자료 날짜 및 그 밤 서울 합(만 명): 격자 값 없음
+  pop250_night_<판>_밤목록.csv       : 밤, 종류, 자료 날짜 및 그 밤 서울 합(만 명). 격자 값은 없음
   원자료(zip 및 csv)는 어디에도 복사하지 않음(메모리에서만 읽음).
 출처: 서울특별시·KT, 서울시 통신데이터(서울 생활인구 250m 격자, 열린데이터광장 OA-22784)
 사용: python scripts/rr/pop250_prep_v2.py [--variant v2,v2_y12,v2_dec25 | all | v1chk | v1chk_m] [--workers 4] [--overwrite]
@@ -55,7 +55,7 @@ def holidays():
 
 
 def night_type(night, hol):
-    """밤 n의 종류: 다음 날이 토, 일 및 공휴일이면 휴일 전날(he)"""
+    """밤 n의 종류: 다음 날이 토, 일 또는 공휴일이면 휴일 전날(he)"""
     nxt = night + dt.timedelta(days=1)
     return 'he' if (nxt.weekday() >= 5 or nxt.strftime('%Y%m%d') in hol) else 'wd'
 
@@ -193,11 +193,11 @@ def main():
             k = ['cell', 'adm8']
             M = V1.merge(C, on=k, how='outer', suffixes=('_v1', '_re'), indicator=True)
             both = M[M._merge == 'both']
-            print('  v1 회귀: 행 v1', len(V1), ', 다시 셈', len(C), ', 짝 같음', len(both), ', v1에만', int((M._merge == 'left_only').sum()),
-                  ', 다시 셈에만', int((M._merge == 'right_only').sum()), flush=True)
+            print('  v1 회귀: 행 v1', len(V1), '| 다시 셈', len(C), '| 짝 같음', len(both), '| v1에만', int((M._merge == 'left_only').sum()),
+                  '| 다시 셈에만', int((M._merge == 'right_only').sum()), flush=True)
             for c in ('pop_he', 'pop_wd', 'x', 'y', 'lon', 'lat'):
                 print(f'    {c}: 최대 차 {float((both[c + "_v1"] - both[c + "_re"]).abs().max()):.3g}', flush=True)
-            print('    행 순서까지 v1과 같음:', bool(len(V1) == len(C) and (V1[k].values == C[k].values).all()), ', 열 이름, 형식 같음:', list(V1.dtypes.astype(str).items()) == list(C.dtypes.astype(str).items()), flush=True)
+            print('    행 순서까지 v1과 같음:', bool(len(V1) == len(C) and (V1[k].values == C[k].values).all()), '| 열 이름, 형식 같음:', list(V1.dtypes.astype(str).items()) == list(C.dtypes.astype(str).items()), flush=True)
             continue
         if v == 'v2' and os.path.exists(OD_NIGHTS):                     # 밤 종류를 생활이동 OD와 대조
             od = pd.read_csv(OD_NIGHTS, dtype=str, encoding='utf-8-sig', usecols=['night', 'night_type']).drop_duplicates()
@@ -208,12 +208,12 @@ def main():
         out = os.path.join(DST, f'pop250_night_{v}.parquet')
         meta = {'source': SOURCE, 'made': time.strftime('%Y-%m-%d %H:%M'), 'by': 'scripts/rr/pop250_prep_v2.py', 'variant': v,
                 'period': VARIANTS[v][2], 'nights_he': len(days['he']), 'nights_wd': len(days['wd']),
-                'rule': '밤 n 값 = 날짜 n+1의 01, 02시 평균, 다음 날이 토, 일, 공휴일이면 휴일 전날, * = 2명, 자료에 없는 짝 = 0'}
+                'rule': '밤 n 값 = 날짜 n+1의 01, 02시 평균, 다음 날이 토, 일 또는 공휴일이면 휴일 전날, * = 2명, 자료에 없는 짝 = 0'}
         write_parquet(C, out, meta)
         L = pd.DataFrame([{'night': n.strftime('%Y-%m-%d'), 'type': '휴일전날' if t == 'he' else '평일', 'data_day': d,
                            'has_data': d in per_day, 'pop_sum_10k': round(info[d]['pop'] / 1e4, 2) if d in info else None} for n, t, d in p['nights']])
         L.to_csv(out.replace('.parquet', '_밤목록.csv'), index=False, encoding='utf-8-sig')
-        print('  저장', out, ', ', os.path.getsize(out) // 1024, 'KB', flush=True)
+        print('  저장', out, '|', os.path.getsize(out) // 1024, 'KB', flush=True)
     print(f'끝 {time.time() - t0:.0f}s, {SOURCE}', flush=True)
 
 

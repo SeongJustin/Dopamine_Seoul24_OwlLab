@@ -8,7 +8,7 @@
   cur: 현행 노선만. 한 대씩 이득이 가장 큰 노선에 더한 뒤 옮기기를 최대 20번  -> rr_eval5_sens.boost 및 rebalance
   mix: 섞기. 새 노선(후보, n대)의 한 대당 이득과 현행 +1대 이득 중 큰 쪽을 고름  -> rr_eval5_sens.mix_greedy
   +옮기기(rb): cur에는 옮기기가 들어 있으므로, 맞대기 위해 new(두 기준 중 나은 쪽) 및 mix 계획 뒤에도 현행 노선끼리 옮기기를
-               최대 20번 함(planrebal과 같은 방식). 요약에는 옮기기 전 및 뒤를 둘 다 남김
+               최대 20번 함(planrebal과 같은 방식). 요약에는 옮기기 전과 뒤를 둘 다 남김
 설정은 rr_eval5_sens.ALL_SET 12가지(기본, 상한 60/90/180분, α 0/0.3, 시간표형 기다림, 걷기 600m, 고른 점,
   법정 휴게, 걷기 대안, 걷기 대안+시간표형) + alpha1(택시 및 차 이동도 모두 잠재 수요로 봄, α 1) = 13가지.
   기본(base)은 본 계산의 보정과 첫 평가(out/eval5_<태그>/calib.json 및 first_*.csv)를 그대로 씀.
@@ -198,7 +198,7 @@ def run():
     sets = [s for s in opt('--settings', 'base').split(',') if s]
     bad = [s for s in sets if s not in es.ALL_SET]
     if bad:
-        sys.exit(f'[멈춤] 모르는 설정: {bad}: 쓸 수 있는 것: {SET_ORDER}')
+        sys.exit(f'[멈춤] 모르는 설정: {bad}. 쓸 수 있는 것: {SET_ORDER}')
     budgets = sorted({float(x) for x in opt('--budgets', '10,20,40,60,80,120,160').split(',')}, reverse=True)
     W = int(opt('--workers', 4))
     print(f'설정 {sets}, 예산 {budgets}, 작업자 {W} (CPU {os.cpu_count()}), 결과 {OUTA}, 규칙 {ev.RUN_RULE}, 코드 {CODE}', flush=True)

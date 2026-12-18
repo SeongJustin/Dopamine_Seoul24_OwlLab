@@ -3,8 +3,8 @@ NumPy(CPU)와 CuPy(GPU)에서 같은 코드로 돎: 배열 모듈 xp만 바꿈.
 
 목표: 바깥에서 기다리는 시간을 줄임.
   J = Σ 처음 대기(정류소 바깥) + 20분 넘은 승객 × 20분 + 못 탄 승객 × 60분        (지금 시간표 목적식과 같은 흐름 적분)
-    + Σ 갈아탈 때 바깥 대기 c_x(w): 10분까지 그대로, 넘으면 10 + τx 및 (e^{(w−10)/τx} − 1), τx = 10분, 40분에서 자름(다음 차 없음 = 40분)
-    + Σ 거점 기다리기로 차 안에서 늦어진 시간 c_b(d) = 0.2 × [d (5분까지) | 5 + τb 및 (e^{(d−5)/τb} − 1)], τb = 5분
+    + Σ 갈아탈 때 바깥 대기 c_x(w): 10분까지 그대로, 넘으면 10 + τx × (e^{(w−10)/τx} − 1), τx = 10분, 40분에서 자름(다음 차 없음 = 40분)
+    + Σ 거점 기다리기로 차 안에서 늦어진 시간 c_b(d) = 0.2 × [d (5분까지) | 5 + τb × (e^{(d−5)/τb} − 1)], τb = 5분
     + 혼잡(계획 기준, 시간표 목적식과 같은 셈): 정원 50명 넘은 승객 × 구간 분 × 1 + 70명 넘은 승객 × 구간 분 × 10
     + 배차간격 고르기(계획 기준): 정류소마다 이웃한 두 간격 차이 d에 대해 도착 밀도 × d²/4 × W_EVEN(=1)
       (처음 대기 적분 안에 이미 같은 크기의 '고르지 않음 몫'이 들어 있으므로 W_EVEN = 1이면 고르게 하려는 힘이 2배)
@@ -32,7 +32,7 @@ import sim, opt_v6 as o
 W20 = float(os.environ.get('OPT2_W20', '1.0'))             # env로 바꿀 수 있게(파레토 및 무게 민감도)
 W_STRAND = float(os.environ.get('OPT2_W_STRAND', '60.0'))
 CVAR_A = float(os.environ.get('OPT2_CVAR', '0'))           # 나쁜 밤 목적식(CVaR): 나쁜 밤 비율 α(예 0.1). 0이면 쓰지 않음
-CVAR_L = float(os.environ.get('OPT2_CVAR_L', '0.5'))       # 섞는 비율 λ: 밤마다 (1-λ), J + λ 및 (η + (J-η)+/α) → 평균하면 (1-λ), 평균 + λ 및 CVaR 상한(Rockafellar-Uryasev), η = 시작 안의 1-α 분위
+CVAR_L = float(os.environ.get('OPT2_CVAR_L', '0.5'))       # 섞는 비율 λ: 밤마다 (1-λ) × J + λ × (η + (J-η)+/α) → 평균하면 (1-λ) × 평균 + λ × CVaR 상한(Rockafellar-Uryasev), η = 시작 안의 1-α 분위
 SAFE_B = float(os.environ.get('OPT2_SAFE_B', '0'))         # 정류소 안전 무게 β(stop_safety_w): 처음 대기 및 20분 넘김에 w = 1 + β(1 − 안전 점수)를 곱함. 0이면 무게 없음
 SAFE_NORM = os.environ.get('OPT2_SAFE_NORM', '1') == '1'   # 1이면 승객 가중 평균 무게가 1이 되게 나눔(대기 총량의 무게는 그대로, 정류소 사이 우선순위만 바꿈)
 X_FREE, TAU_X, X_CAP = 10.0, 10.0, 40.0
@@ -47,7 +47,7 @@ W_EVEN = float(os.environ.get('OPT2_W_EVEN', '1.0'))  # 배차간격 고르기 �
 Z_VAL = 2.0                                         # 확인용 난수에서 요구하는 개선 / 표준오차
 XMASS = 'alight'                                    # 갈아타는 흐름을 운행에 나누는 방식: 'alight' = 그 정류소에서 내리는 사람 수(계획)에 비례(정밀 평가 sim_v1과 같은 뜻),
                                                     # 'equal' = 그 시간대 운행에 똑같이(대조용)
-GUARD_REF = os.environ.get('OPT2_GUARD_REF', 'base')   # 노선 보호 기준: 'base' = 현행(기본), 'start' = 시작안(시간표만 및 목표 우선 안)보다 나빠지지 않기
+GUARD_REF = os.environ.get('OPT2_GUARD_REF', 'base')   # 노선 보호 기준: 'base' = 현행(기본), 'start' = 시작안(시간표만 또는 목표 우선 안)보다 나빠지지 않기
 FF_LINKS = os.environ.get('OPT2_FF', '')          # 반딧불이01 → N버스 갈아타기 연결 파일(data 폴더 안 이름, firefly_links.py가 만듦). 비우면 쓰지 않음
 FF_W = float(os.environ.get('OPT2_FF_W', '1.0'))   # 반딧불이 갈아타기 비용 무게
 WCAP, WCRUSH, CAP, CRUSH = o.WCAP, o.WCRUSH, o.CAP, o.CRUSH   # 혼잡: 시간표 목적식과 같은 값(1, 10, 50명, 70명)
@@ -277,7 +277,7 @@ class VecNet:
         return Tr                                                                    # [C, S, n, N+1]
 
     def stop_waits(self, k, Tr):
-        """정류소 바깥 대기 흐름 적분: 도착 밀도 조각(최대 9개)을 하나씩 돌며 더함(5차원 배열 대신 써서
+        """정류소 바깥 대기 흐름 적분: 도착 밀도 조각(최대 9개)을 하나씩 돌며 더함(5차원 배열을 쓰지 않아
         GPU 메모리를 9분의 1로 줄임, 값은 같음). (t−u)² − (t−v)² = (v−u)(2t−u−v)"""
         R = self.R[k]; N = R['N']; C, S, n, _ = Tr.shape
         P = tal(Tr, xp.broadcast_to(R['steps_at'][None, None], (C, S, n, N)), 3)       # [C, S, n, N]

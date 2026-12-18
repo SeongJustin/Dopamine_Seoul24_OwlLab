@@ -110,8 +110,8 @@ def _cands(R, ro, rd, mode):
 
 def alloc_pairs(R, S, pairs, rule):
     """정류소 짝(o, d) → [(노선, i, j, 몫)].
-    all, split 및 short: 노선 안 자리는 앞으로 가는 거리 (j - i) mod N 최소. all = 지나는 노선마다 다 및 split = 노선 수로 똑같이 나눔 및 short = 가장 짧은 노선만
-    dir: 같은 방향 반쪽 안(j > i)에서만 붙이고 노선 수로 나눔 및 dirfb: dir로 붙일 노선이 없으면 split(회차 및 기점을 넘는 짝)
+    all, split 및 short: 노선 안 자리는 앞으로 가는 거리 (j - i) mod N 최소. all = 지나는 노선마다 다, split = 노선 수로 똑같이 나눔, short = 가장 짧은 노선만
+    dir: 같은 방향 반쪽 안(j > i)에서만 붙이고 노선 수로 나눔. dirfb: dir로 붙일 노선이 없으면 split(회차나 기점을 넘는 짝)
     fwd: 순서상 j > i 인 노선만, 노선 수로 나눔"""
     out = {}
     for o, d in pairs:
@@ -221,7 +221,7 @@ def main():
     ap.add_argument('stage', choices=['extract', 'build'])
     ap.add_argument('--rule', choices=['cal', 'op'], default='op')
     ap.add_argument('--alloc', default='split',
-                    help="여러 노선이 지나는 정류소 짝을 나누는 규칙. split(기본, 운행일판에 씀: 노선 수로 똑같이 나눔: 달력 규칙 파일과 가장 가까움), all, short, dir, dirfb, fwd")
+                    help="여러 노선이 지나는 정류소 짝을 나누는 규칙. split(기본, 운행일판에 씀: 노선 수로 똑같이 나눔, 달력 규칙 파일과 가장 가까움), all, short, dir, dirfb, fwd")
     ap.add_argument('--hours', default='1,2,3')
     ap.add_argument('--nights', default='old', help="'old' = 달력 규칙 파일 meta의 밤 목록, 또는 '20260801-20261031'")
     ap.add_argument('--out', default='')

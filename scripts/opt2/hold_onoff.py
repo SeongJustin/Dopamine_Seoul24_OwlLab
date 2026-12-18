@@ -2,13 +2,13 @@
 
 같은 공동 탐색 시간표(scen_v6_<tag>_<start>_<밤>.json)에서 거점별 기다리기(holds_<tag>_<start>_<밤>.json)를
 켠 안(joint_hold)과 끈 안(joint)을 CPU 정밀 평가기로 같은 난수 짝 비교합니다. 평가 함수는 joint_validate.py의
-_init, _one을 그대로 씁니다(같은 정원, 갈아타기, 출발 흔들림 및 노선별 지표).
+_init과 _one을 그대로 씁니다(같은 정원, 갈아타기, 출발 흔들림 및 노선별 지표).
 차이 = 켬 − 끔(음수 = 기다리기가 좋게 함). 공동 탐색 결과와 시작 안의 차이에는 시간표 몫이 섞여 있어, 기다리기만의 몫을 따로 잽니다.
 
 사용: python hold_onoff.py <tag:start:밤> [<tag:start:밤> ...] [--seeds 200] [--workers 2] [--k 0.25]
   예: python hold_onoff.py jointgs:tt:he jointgs:tt:wd jointgff:tt:he jointgff:tt:wd jointgs:goal:he jointgs:goal:wd
   밤: he = 휴일전날, wd = 평일. 자료 폴더는 OPT2_DATA, 결과 폴더는 OPT2_LOGS(opt2cfg).
-결과: <LOGS>/hold_onoff_summary.csv(안, 지표별 켬 및 끔 평균, 짝 차이 평균 및 표준오차),
+결과: <LOGS>/hold_onoff_summary.csv(안과 지표별 켬 및 끔 평균, 짝 차이 평균 및 표준오차),
       <LOGS>/hold_onoff_routes_<tag>_<start>_<밤>.csv(노선별 처음 대기 짝 차이 및 나빠짐 표시)
 """
 import os, sys, time, argparse

@@ -1,9 +1,9 @@
 """목적식 무게 민감도: 고른 안이 J_user의 무게를 바꿔도 같은 순서 및 비슷한 개선 비율인지 봄
 정밀 평가기(sim_v1, joint_validate._one 그대로)로 현행(base)과 안들을 같은 밤 및 같은 난수로 돌려 J_user의 성분을 밤마다 남기고,
 무게 격자에서 J를 다시 셈(밤을 다시 돌리지 않음).
-  J_user(기본) = Σ처음 대기 + 20, W20, (20분 넘은 처음 대기 수) + W_ST 및 (못 탄 승객, 갈아타기 아님)
-               + Σ갈아타기 대기 벌점 c(w)(40분에서 자름) + c(40), (못 탄 갈아타기 승객) + W_ONB, (거점 기다림 승객 및 분)
-  기본 무게: W20 1, W_ST 60 및 c = 10분까지 그대로, 넘으면 지수(τ 10) 및 W_ONB 0.2
+  J_user(기본) = Σ처음 대기 + 20 × W20 × (20분 넘은 처음 대기 수) + W_ST × (못 탄 승객, 갈아타기 아님)
+               + Σ갈아타기 대기 벌점 c(w)(40분에서 자름) + c(40) × (못 탄 갈아타기 승객) + W_ONB × (거점 기다림 승객×분)
+  기본 무게: W20 1, W_ST 60, c = 10분까지 그대로이고 넘으면 지수(τ 10), W_ONB 0.2
 격자: W20 {0, 0.5, 1, 2, 3} × W_ST {30, 60, 120} × 갈아타기 벌점 {직선, τ 7.5, τ 10, τ 15} × W_ONB {0, 0.2, 0.5} = 180가지
 사용: python weight_sens.py <wd|he> --plans a,b,c [--n 1600] [--seed0 15000] [--k 0.25] [--workers 5] [--tag 이름]
   안 이름은 scen_v6_<이름>_<밤 유형>.json의 <이름>(예: tt, goal 및 jointgsopwe0t10_tt).
@@ -79,7 +79,7 @@ def main():
           f'- 밤 {ns}벌(씨앗 {seed0}~{seed0 + ns - 1}), 운행 흔들림 k {k}, 수요 1배, 안: ' + ', '.join(plans) + f', 일꾼 {workers}, {time.time() - t0:.0f}초',
           f'- 무게 격자 {len(G)}가지: W20 {list(W20S)} × W_ST {list(WSTS)} × 갈아타기 벌점 {[XNAME[x] for x in XPENS]} × W_ONB {list(WONBS)}. 기본은 W20 1, W_ST 60, τ 10, W_ONB 0.2.',
           f'- 기본 무게로 다시 센 J와 J_user의 차이 {gap:.1e}(같음 확인).', '',
-          '| 안 | 기본 무게 현행 대비 | 격자 최소 | 격자 최대 | 득이 2, se보다 큰 격자 수 | 가장 나쁜 무게 |', '|---|---|---|---|---|---|']
+          '| 안 | 기본 무게 현행 대비 | 격자 최소 | 격자 최대 | 득이 2 × se보다 큰 격자 수 | 가장 나쁜 무게 |', '|---|---|---|---|---|---|']
     for nm in names[1:]:
         c = f'{show[nm]}_%'; cs = f'{show[nm]}_se%'
         w = G.loc[G[c].idxmax()]
@@ -93,7 +93,7 @@ def main():
                 jb, jp = jsafe(piv['base'], key), jsafe(piv[nm], key); d = jp - jb
                 cells.append(f"{d.mean() / jb.mean() * 100:+.2f}% ± {d.std(ddof=1) / np.sqrt(len(d)) / jb.mean() * 100:.2f}")
             md.append(f"| {show[nm]} | {cells[0]} | {cells[1]} | {d0[f'{show[nm]}_%']:+.2f}% |")
-        md.append('- 안전 무게: 처음 대기, 20분 넘김에 1 + β(1 − 정류소 안전 점수 safety_u)를 곱하고 밤마다 처음 탄 승객 평균 무게를 1로 나눔(`stop_safety_w.py`).')
+        md.append('- 안전 무게: 처음 대기와 20분 넘김에 1 + β(1 − 정류소 안전 점수 safety_u)를 곱하고 밤마다 처음 탄 승객 평균 무게를 1로 나눔(`stop_safety_w.py`).')
     md += ['', f"- 기본 무게의 안 순서(J 작은 것부터): {d0['순서']}",
            f"- 격자에서 순서가 기본과 같은 곳: {int((G['순서'] == d0['순서']).sum())}/{len(G)}"]
     oth = G.loc[G['순서'] != d0['순서'], '순서'].value_counts()

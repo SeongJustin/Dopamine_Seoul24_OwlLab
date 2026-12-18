@@ -1,9 +1,9 @@
 """R2 평가기(rr_net)가 본 '+0'안 차 내주기 손해: 정밀 평가기(x6_r2_donor.py → scen_grid_eval)와 견주기
 
 eval5_op(RR_EVAL_TAG=op, 운행일 자료, 인구 v1)의 calib.json 배율로 밤 종류마다
-  J(n0, 새 노선 없음) 및 J(내준 뒤 n, 새 노선 없음) 및 J(내준 뒤 n, 새 노선 더함)
+  J(n0, 새 노선 없음), J(내준 뒤 n, 새 노선 없음), J(내준 뒤 n, 새 노선 더함)
 을 잼 → 내준 손해(rr_net) = J(n) − J(n0), 새 노선 이득 = J(n) − J(n, 새 노선), 순이득 = J(n0) − J(n, 새 노선).
-rr_net의 J = 01~03시 동 OD 수요 × 일반화 시간(걷기 및 기다림(배차의 절반) × 1.5 + 차 안 + 갈아타기 벌점) × 배율 s: 단위는 사람 및 분(가중).
+rr_net의 J = 01~03시 동 OD 수요 × 일반화 시간((걷기 + 기다림(배차의 절반)) × 1.5 + 차 안 + 갈아타기 벌점) × 배율 s. 단위는 사람 × 분(가중).
 사용: (OPT2_DATA=02_가공데이터/2단계_최적화_운행일 RR_EVAL_TAG=op) python scripts/rr/x6_rrnet_loss.py [--budget 0] [--crit gain_per_veh]
 출력: <OPT2_LOGS>/x6_rrnet_loss.md(뒤에 이어 씀)
 """

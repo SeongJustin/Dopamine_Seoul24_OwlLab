@@ -239,7 +239,7 @@ def main():
                 w.writerow(['조회시각', '운행표'] + COLS)
             for k, (rid, nm, ty) in enumerate(todo_t):
                 if used('arr') >= cap_arr:
-                    notes.append(f'첫차, 막차: 오늘 도착정보 호출이 상한({cap_arr}회)에 닿아 멈춤: 같은 날 다시 실행하면 이어받고, 다른 날은 그날 운행표로 새 폴더에 받습니다.')
+                    notes.append(f'첫차, 막차: 오늘 도착정보 호출이 상한({cap_arr}회)에 닿아 멈춤. 같은 날 다시 실행하면 이어받고, 다른 날은 그날 운행표로 새 폴더에 받습니다.')
                     break
                 st, body = call(f'{WS}arrive/getArrInfoByRouteAll?serviceKey={KEY}&busRouteId={rid}&resultType=json')
                 add_count('arr')
@@ -274,7 +274,7 @@ def main():
                 w.writerow(['조회일', 'route_id', 'route_nm', 'route_type', 'no', 'gpsX', 'gpsY'])
             for k, (rid, nm, ty) in enumerate(todo_p):
                 if used('path') >= CAP_PATH:
-                    notes.append(f'경로: 오늘 경로 호출이 상한({CAP_PATH}회)에 닿아 멈춤: 다음 날 다시 실행하면 이어받습니다.')
+                    notes.append(f'경로: 오늘 경로 호출이 상한({CAP_PATH}회)에 닿아 멈춤. 다음 날 다시 실행하면 이어받습니다.')
                     break
                 st, body = call(f'{WS}busRouteInfo/getRoutePath?serviceKey={KEY}&busRouteId={rid}&resultType=json')
                 add_count('path')

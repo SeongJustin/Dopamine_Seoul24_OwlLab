@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """서울시 휴게음식점 인허가(LOCALDATA_072405, 편의점 업태 포함) 전체 받기
- 왜: 안전 귀가: 심야에 불 켜진 가게(편의점 등) 위치. 키는 'api key.txt'의 첫 seoul 줄(값은 찍지 않음).
+ 왜: 안전 귀가에 쓸, 심야에 불 켜진 가게(편의점 등) 위치. 키는 'api key.txt'의 첫 seoul 줄(값은 찍지 않음).
  출력: 01_원천데이터/인허가_야간영업/LOCALDATA_휴게음식점_서울_<YYYYMMDD>.csv
 """
 import csv, json, os, re, sys, time, urllib.request

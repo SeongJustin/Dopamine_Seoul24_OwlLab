@@ -78,7 +78,7 @@ def main():
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     X, F, W = read_ref(a.ref_dir)
-    print(f'정류소 쌍, 시간 묶음 {len(F):,}, 하룻밤 흐름 {sum(F.values()):,.1f}명, 정류소 쌍 {len(W):,}')
+    print(f'정류소 쌍 × 시간 묶음 {len(F):,}, 하룻밤 흐름 {sum(F.values()):,.1f}명, 정류소 쌍 {len(W):,}')
     for nt in NT:
         out, dropped = build(F, W, a.od_dir, nt)
         ref = X[nt]

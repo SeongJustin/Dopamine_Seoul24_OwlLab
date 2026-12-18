@@ -5,7 +5,7 @@
   밤 n = 날짜 n의 23시 + 날짜 n+1의 00~05시(달력 시각)
   TOPIS 대상표의 '기준_날짜'는 운행일이다. 운행일 하루가 바뀌는 시각은 자료마다 다르다:
   승차 및 재차는 04:00, 운행은 03:00. 그래서 밤 n = 기준 날짜 n 줄의 23~03시(운행은 23~02시) + 기준 날짜 n+1 줄의 04~05시(운행은 03~05시).
-  근거: 반딧불이01 첫 운행(11/27 밤)이 기준 날짜 11/27 줄의 0~2시에 있고, 그 밤의 03, 04시 운행은 11/28 줄에 있음(11/27 줄은 0 및 0).
+  근거: 반딧불이01 첫 운행(11/27 밤)이 기준 날짜 11/27 줄의 0~2시에 있고, 그 밤의 03, 04시 운행은 11/28 줄에 있음(11/27 줄은 둘 다 0).
   N버스 01시 승차는 기준 날짜 금요일 줄이 가장 많고 일요일 줄이 가장 적음. 일반 노선 04시 승차는 토 및 일 줄이 낮음(04시는 그 날짜 아침).
   PANEL_NIGHT_RULE=op0 은 기준 날짜 n 줄의 23~05시를 모두 밤 n으로, cal 은 달력 규칙(00~05시 = 밤 n-1)으로 셈(비교 확인용).
   날씨(ASOS), KT 생활인구 및 도로 속도는 달력 시각 자료라 늘 달력 규칙(00~05시 = 전날 밤).
@@ -16,7 +16,7 @@
   OTHR[n,s,12] 같은 정류소 다른 노선 운행 횟수(같은 시간), DAYB[n,s] 날짜 n 하루 다른 노선 승차 합
   W[n,9,F]    서울(108) ASOS: 21~05시 기온, 강수, 풍속, 습도, 적설, 전운량 및 시정, WD[n,Fd] 낮(06~20시) 요약
   CAL[n,Fc]   달력: 요일, 다음 날 쉬는 날(휴일 전날), 그날 쉬는 날, 연휴 길이, 다음 및 지난 휴일까지 날 수, 달 및 계절, 특별한 밤, 추세
-  ok[n]       쓸 수 있는 밤(23, 0~3시 자료가 다 있고 승차, 운행 합이 가운데 값의 절반 이상. 다만 주말, 공휴일, 명절, 연휴, 12/24 및 12/31 밤과 그 앞뒤 밤은 승차가 가운데 값의 0.2~0.5배여도 남김)
+  ok[n]       쓸 수 있는 밤(23, 0~3시 자료가 다 있고 승차와 운행 합이 가운데 값의 절반 이상. 다만 주말, 공휴일, 명절, 연휴, 12/24 및 12/31 밤과 그 앞뒤 밤은 승차가 가운데 값의 0.2~0.5배여도 남김)
 사용: python build_panel.py [--max-weeks K]   (CPU만 씀)
 환경 변수: PANEL_D0 및 PANEL_D1(YYYY-MM-DD)로 기간을, DL_PAN(또는 PANEL_OUT)으로 쓸 폴더를 고름(안 주면 2023-10-31 ~ 2026-12-02, 02_가공데이터/딥러닝/패널).
   특일 및 ASOS는 폴더의 모든 파일을 합쳐 읽고, 기간 안에 특일 자료가 없는 해가 있거나 ASOS가 빈 밤이 1%를 넘으면 멈춤
@@ -41,7 +41,7 @@ D1 = dt.date.fromisoformat(os.environ.get('PANEL_D1', '2026-12-02'))
 ALLOW_GAPS = os.environ.get('PANEL_ALLOW_GAPS', '0') == '1'
 ND = (D1 - D0).days + 1
 EXTRA_HOL = {'20231225'}                     # 특일 파일(2024~2027) 앞 공휴일
-NIGHT_RULE = os.environ.get('PANEL_NIGHT_RULE', 'op')   # op = 자료별 운행일 경계(기본) 및 op0 = 기준 날짜 줄 그대로 및 cal = 달력 규칙
+NIGHT_RULE = os.environ.get('PANEL_NIGHT_RULE', 'op')   # op = 자료별 운행일 경계(기본), op0 = 기준 날짜 줄 그대로, cal = 달력 규칙
 # 기준 날짜 하루가 바뀌는 시각. tt(구간 운행시간 OA-21217)는 04~05시에 요일 차이가 없어 경계를 가릴 수 없고
 # 영향도 거의 없어 경계를 두지 않음(모든 시간 = 밤 di): 24는 '경계 없음'이라는 뜻
 CUT = {'board': 4, 'load': 4, 'runs': 3, 'tt': 24}
@@ -50,7 +50,7 @@ CUT = {'board': 4, 'load': 4, 'runs': 3, 'tt': 24}
 def night_of(di, h, kind):
     """TOPIS 기준 날짜 줄 di의 h시 값이 속한 밤. kind: board(승차), load(재차), runs(운행) 및 tt(구간 운행시간)
     op: h가 CUT[kind]~11시면 밤 di-1(di일 새벽 = 전날 밤의 끝), 아니면 밤 di
-    op0: 모든 시간이 밤 di 및 cal(달력 규칙): 00~11시는 밤 di-1"""
+    op0: 모든 시간이 밤 di. cal(달력 규칙): 00~11시는 밤 di-1"""
     if NIGHT_RULE == 'cal':
         return di if h >= 12 else di - 1
     if NIGHT_RULE == 'op0':
@@ -139,7 +139,7 @@ def map_nodes(df, by_rs, sid_col, seq_col):
 
 
 def holidays():
-    fs = sorted(glob.glob(os.path.join(RAW, '달력_특일', '특일_공휴일_*.csv')))      # 모든 특일 파일(2022_2023 및 2024_2027 …)
+    fs = sorted(glob.glob(os.path.join(RAW, '달력_특일', '특일_공휴일_*.csv')))      # 모든 특일 파일(2022_2023, 2024_2027 …)
     h = pd.concat([pd.read_csv(f, dtype=str, encoding='utf-8-sig') for f in fs], ignore_index=True).drop_duplicates()
     s = set(h.loc[h['isHoliday'] == 'Y', 'locdate'].str[:8]) | EXTRA_HOL
     names = dict(zip(h['locdate'].str[:8], h['dateName']))
@@ -343,12 +343,12 @@ def main():
     # ---- 쓸 수 있는 밤
     totb = np.nansum(Y[:, :, :5], axis=(1, 2)); totr = np.nansum(RUNS[:, :, :5], axis=(1, 2))
     have = np.array([np.isfinite(Y[n, :, :5]).any(0).all() for n in range(ND)])
-    # 밤 n에 필요한 기준 날짜 줄: op0면 n 하나, op(04~05시가 n+1 줄) 및 cal(달력 규칙)이면 n과 n+1. 마지막 날은 n+1 줄이 없으므로 뺌(돌려 붙이지 않음)
+    # 밤 n에 필요한 기준 날짜 줄: op0면 n 하나, op(04~05시가 n+1 줄)나 cal(달력 규칙)이면 n과 n+1. 마지막 날은 n+1 줄이 없으므로 뺌(돌려 붙이지 않음)
     nxt_b = np.append(seen_b[1:], False); nxt_r = np.append(seen_r[1:], False)
     seen = (seen_b & seen_r) if NIGHT_RULE == 'op0' else (seen_b & nxt_b & seen_r & nxt_r)
     medb = np.median(totb[have & seen]) if (have & seen).any() else 1
     medr = np.median(totr[have & seen]) if (have & seen).any() else 1
-    # 운행이 절반도 안 되면 자료 빠짐으로 뺌. 승차만 낮은 밤은 명절 및 연휴 앞뒤면 실제로 적은 밤이라 남기고, 아니면 자료 빠짐으로 봄
+    # 운행이 절반도 안 되면 자료 빠짐으로 뺌. 승차만 낮은 밤은 명절이나 연휴 앞뒤면 실제로 적은 밤이라 남기고, 아니면 자료 빠짐으로 봄
     ci = {c: i for i, c in enumerate(cal_names)}
     holi = (CAL[:, ci['seol']] > 0) | (CAL[:, ci['chuseok']] > 0) | (CAL[:, ci['off_len']] >= 3) | (CAL[:, ci['today_off']] > 0) \
         | (CAL[:, ci['xmas_eve']] > 0) | (CAL[:, ci['nye']] > 0)
@@ -358,7 +358,7 @@ def main():
     kept_low = np.where(have & seen & low_b & holi & (totr >= 0.5 * medr) & (totb >= 0.2 * medb))[0]
     nights = np.array([int((D0 + dt.timedelta(days=i)).strftime('%Y%m%d')) for i in range(ND)])
     ntype = off[1:ND + 1].astype(np.int8)     # 1 = 휴일 전날
-    log(f'승차가 낮지만 명절, 연휴 무렵이라 남긴 밤 {[int(nights[i]) for i in kept_low]}')
+    log(f'승차가 낮지만 명절이나 연휴 무렵이라 남긴 밤 {[int(nights[i]) for i in kept_low]}')
     log(f'밤 {ND}개 중 쓸 수 있는 밤 {ok.sum()}개 (휴일 전날 {int((ok & (ntype == 1)).sum())}), '
         f'밤 승차 가운데 {medb:,.0f}명, 운행 {medr:,.0f}회, 뺀 밤 예 {nights[(have & seen) & ~ok][:10].tolist()}')
     for yr in (2023, 2024, 2025, 2026):

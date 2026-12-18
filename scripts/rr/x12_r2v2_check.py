@@ -343,7 +343,7 @@ def cmd_oos(a):
     plans = load_plans()
     os.makedirs(XO, exist_ok=True)
     if a.mode == 'pop':
-        # 인구 표본점만 바꿈: 이 프로세스의 RR_POP 및 RR_EVAL_TAG(보정 폴더)로 잼: 바깥에서 환경을 바꿔 한 번씩 부름
+        # 인구 표본점만 바꿈: 이 프로세스의 RR_POP 및 RR_EVAL_TAG(보정 폴더)로 잼. 바깥에서 환경을 바꿔 한 번씩 부름
         NS, info = nights_for('base', AUG_OCT, 'h0103', use_calib_json=True)
         D = eval_plans(NS, plans, _ctx_info({'pop': rrcfg.POP, 'eval_dir': os.path.basename(ev.OUT)}, info))
         f = os.path.join(XO, f'oos_pop_{rrcfg.POP}.csv')
@@ -552,7 +552,7 @@ def cmd_report(a):
     if P:
         Q = pd.concat([pd.read_csv(x) for x in P], ignore_index=True)
         base_g = pd.read_csv(f).set_index('plan').gain_pct_0103 if os.path.exists(f) else None
-        L += ['## 2. 한계 2(a): 인구 표본점만 바꿈(인구판 v2_y12, v2_dec25, 보정은 eval5_op_p2_y12, _dec25의 calib.json)', '',
+        L += ['## 2. 한계 2(a): 인구 표본점만 바꿈(인구판 v2_y12 및 v2_dec25, 보정은 eval5_op_p2_y12 및 _dec25의 calib.json)', '',
               '| 계획 | v2(본 계산) 이득(%) | y12 이득(%), 후회(%) | dec25 이득(%), 후회(%) |', '|---|---|---|---|']
         for pl, g in Q.groupby('plan', sort=False):
             cells = []
@@ -579,7 +579,7 @@ def cmd_report(a):
         L += ['', f'- 표본 밖 21달(2024-11~2026-07): 최종안 이득 {fo.gain_pct.min():.3f}~{fo.gain_pct.max():.3f}%(중앙 {fo.gain_pct.median():.3f}%), 묶음 안 후회 중앙 {fo.regret_pct.median():.3f}%, 최대 {fo.regret_pct.max():.3f}%({fo.loc[fo.regret_pct.idxmax(), "month"]}), 순위 ' +
               ', '.join(f'{int(k)}위 {v}달' for k, v in fo['rank'].value_counts().sort_index().items()) + '.',
               '- 달마다 가장 좋은 계획: ' + ', '.join(f'{k} {v}달' for k, v in best.items()) + ', 21달 최대 후회: ' + ', '.join(f'{k} {v:.3f}%' for k, v in mr.items()) + '.',
-              '- p2508_2510 = 같은 철 한 해 전(2025-08~10) 묶음, poos21 = 표본 밖 21달 묶음. 달마다 배율이 0.58~0.96으로 다름(생활이동 OD 양이 달마다 다름): 이득(%), 후회로 비교함.',
+              '- p2508_2510 = 같은 철 한 해 전(2025-08~10) 묶음, poos21 = 표본 밖 21달 묶음. 달마다 배율이 0.58~0.96으로 다름(생활이동 OD 양이 달마다 다름): 이득(%)과 후회로 비교함.',
               '- 한계: 후보 풀(pool5_v2)과 계획 묶음은 8~10월 자료로 만든 것: 이 표는 "고른 계획이 다른 달에도 묶음 안에서 앞서는가"를 봄. 그 달 자료로 처음부터 다시 고른 계획과의 차이는 4절(oracle).', '']
     J = sorted(x for x in glob.glob(os.path.join(XO, 'oracle_*.json')) if '_lim' not in x)
     L += ['## 4. 한계 2(c): 그 달 OD로 +10대를 처음부터 다시 고름(oracle: 첫 평가 → CELF, 본 계산과 같은 코드)', '']

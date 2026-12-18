@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""붐빔 예보 공용: 특별한 밤 고르기 및 노선-밤 배율 지표
+"""특별한 밤 고르기(nn_demand.py의 DL_NIGHT_W 가중 학습) 및 노선-밤 배율 지표
 
 특별한 밤(패널의 날씨 W 및 WD와 달력 CAL로만 정함, 원래 단위):
   snow   눈: 그 밤(21~05시) 적설 최대 ≥ 1cm 또는 그날 낮 적설 ≥ 1cm
@@ -9,7 +9,7 @@
   event  큰 행사: events_v1.npz가 있으면 그 밤 행사 변수 합이 상위 5%인 밤
 배율 지표(노선-밤 단위, 버스가 다닌 칸만: 정답이 있는 칸):
   평소 = 같은 유형 8밤 평균(예측용은 7일 전까지만 쓰는 F.st8_raw), 실제 배율 = 실제 합 / 평소 합, 예보 배율 = 예측 합 / 평소 합
-  상관, 상위 10% 적중(예보 배율 상위 10% 가운데 실제 배율 > 1.10 몫 및 무작위 = 전체에서 > 1.10 몫),
+  상관, 상위 10% 적중(예보 배율 상위 10% 가운데 실제 배율 > 1.10 몫, 무작위로 고르면 전체에서 > 1.10 몫),
   놓치지 않은 몫(실제 > 1.10 가운데 예보 배율 ≥ 1.05), 노선별 하룻밤 합 오차(평균 |예측−실제|/실제, 승객 가중 Σ|예측−실제|/Σ실제)
 """
 import numpy as np
@@ -18,7 +18,7 @@ KINDS = ('snow', 'rain', 'yearend', 'holiday', 'event')
 
 
 def special_nights(P, ev=None):
-    """{종류: bool[ND]}: P: dl_data.Panel. ev: events_v1의 EV [ND,V,E] (없으면 event는 모두 False)"""
+    """{종류: bool[ND]}를 돌려줌. P는 dl_data.Panel, ev는 events_v1의 EV [ND,V,E] (없으면 event는 모두 False)"""
     wn = P.meta['w_names']; dn = P.meta['wd_names']; cn = P.meta['cal_names']
     W, WD, CAL = P.W, P.WD, P.CAL
     with np.errstate(all='ignore'):

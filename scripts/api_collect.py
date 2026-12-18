@@ -38,7 +38,7 @@ MOLIT_FAST = os.environ.get('MOLIT_FAST') == '1'  # 오류가 확률적이니 �
 MOLIT_RATE = float(os.environ.get('MOLIT_RATE', '1.5'))  # 세 기능 합쳐 초당 1~2회
 RATE_LOCK, RATE_NEXT = threading.Lock(), [0.0]
 MOLIT_HALT = [None]      # 키 및 권한 오류나 한도 초과 응답이 오면 세 기능 모두 중단(이유)
-HALT_FILE = os.path.join(BASE, 'scripts', 'molit_중단_키권한.txt')   # 키 및 권한 오류면 반복기도 멈춤
+HALT_FILE = os.path.join(BASE, 'scripts', 'molit_중단_키권한.txt')   # 키 및 권한 오류가 나면 시각과 까닭을 적어 두는 파일
 
 
 # 세 기능 합계 제한 대신 기능별 제한(하루 상한 9.5만 ÷ 86,400초 ≈ 1.1회): MOLIT_RATE_FN이 있으면 기능별
@@ -405,7 +405,7 @@ def _save_state(st):
             os.replace(tmp, STATE)
             SAVE_FAIL[0] = 0
             return
-        except OSError:          # 백신 및 색인 프로그램이 잠깐 잡고 있을 때 → 조금 뒤 다시
+        except OSError:          # 백신이나 색인 프로그램이 잠깐 잡고 있을 때 → 조금 뒤 다시
             time.sleep(0.5 * (i + 1))
     SAVE_FAIL[0] += 1
     if SAVE_FAIL[0] in (1, 10, 100):
@@ -447,7 +447,7 @@ def bustime():
         log(f'[5 첫차, 막차] 전체 {len(pairs):,}건 완료 상태 → 건너뜀 ({rel(fn)})')
         return
     if room == 0:
-        log(f'[5 첫차, 막차] 오늘 호출 한도(950회)를 이미 사용: 내일 다시 실행하면 이어받습니다 (남은 {len(todo):,}건)')
+        log(f'[5 첫차, 막차] 오늘 호출 한도(950회)를 이미 사용함. 내일 다시 실행하면 이어받습니다 (남은 {len(todo):,}건)')
         return
     base_cols = ['route', 'route_id', 'ars', 'stop_name', 'seq', 'n_routes', 'status', 'firstBusTm', 'lastBusTm',
                  'firstLowTm', 'lastLowTm', 'busRouteNm', 'stationNm']
@@ -559,9 +559,9 @@ def molit_page(op, params, st, name):
         if MOLIT_AUTH[name] >= 2:            # 1분 뒤 다시 물어도 같으면 키 및 권한 문제 → 오늘은 이 기능 그만
             MOLIT_STOP[name] = (today, mask(f'키, 권한 오류: HTTP {code} / {rc} / {rm}')[:160])
             MOLIT_HALT[0] = f'{name} 키, 권한 오류'
-            log(f'[6 국토부] {name} 키, 권한 오류 → 세 기능 모두 중단, 반복기도 멈춤({rel(HALT_FILE)})')
+            log(f'[6 국토부] {name} 키, 권한 오류 → 세 기능 모두 중단, 까닭은 {rel(HALT_FILE)}에 남김')
             with open(HALT_FILE, 'w', encoding='utf-8') as f:
-                f.write(f'{datetime.now():%Y-%m-%d %H:%M} {MOLIT_STOP[name][1]}\n확인한 뒤 이 파일을 치우면 다시 돎\n')
+                f.write(f'{datetime.now():%Y-%m-%d %H:%M} {MOLIT_STOP[name][1]}\n키와 권한을 확인한 뒤 이 파일은 지워도 됨\n')
             return 'cap', [], 0
         time.sleep(60)
         return 'error', [], 0
@@ -787,9 +787,9 @@ def molit():
                 time.sleep(0.1)
             if not complete:
                 if s == 'cap':
-                    log(f'[6 국토부] 노선 찾기: 오늘 {name} 호출 한도 도달: 다음 실행 때 이어서 ({len(done_sgg)}/25개 자치구 완료)')
+                    log(f'[6 국토부] 노선 찾기: 오늘 {name} 호출 한도 도달, 다음 실행 때 이어서 ({len(done_sgg)}/25개 자치구 완료)')
                     break
-                log(f'[6 국토부] 노선 찾기: 자치구 {sgg} 응답 오류 반복: 다음 실행 때 다시')
+                log(f'[6 국토부] 노선 찾기: 자치구 {sgg} 응답 오류 반복, 다음 실행 때 다시')
                 continue
             print(f'   국토부 노선 찾기 {sgg}: {page}쪽, N노선 누적 {len({k[0] for k in found})}개', flush=True)
             done_sgg.add(sgg)

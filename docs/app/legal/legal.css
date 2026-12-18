@@ -1,0 +1,103 @@
+/* 막차계산기 고지 쪽(이용약관, 개인정보 처리방침, 위치기반서비스 이용약관, 데이터 출처): 글꼴은 css/app.css와 같고, 화면 색은 끝의 '밝은 화면' 값을 씀
+   밖에서 불러오는 글꼴이나 그림 없음(앱, 윈도우 앱의 CSP 'self'와 맞춤) */
+:root{
+  --bg:#000; --ink:#fff; --mute:#d4d4d4; --dim:#a3a3a3; --edge:#2f2f2f;
+  --acc:#eeff00; --onacc:#000; --link:#eeff00; --card:#0c0c0c; --cardh:#161616; --warn:#ffc266; --field:#111;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:780px;margin:0 auto;padding:16px 16px 48px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0}
+.skip:focus{left:8px;top:8px;background:var(--acc);color:var(--onacc);padding:6px 10px;border-radius:8px;z-index:10}
+
+/* 머리 */
+.back{display:inline-block;margin:0 0 10px;font-size:14px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--acc)}
+h1{margin:0;font-size:24px;letter-spacing:-.5px;line-height:1.35}
+h1::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:3px}
+.sub{margin:4px 0 12px;color:var(--mute);font-size:13.5px}
+nav.docs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+nav.docs a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--edge);color:var(--mute);text-decoration:none;font-size:14px}
+nav.docs a:hover{border-color:var(--acc);color:var(--ink)}
+nav.docs a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
+
+/* 본문 */
+h2{margin:30px 0 8px;padding-top:12px;border-top:1px solid var(--edge);font-size:18px;letter-spacing:-.3px}
+h3{margin:18px 0 6px;font-size:16px}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:1.4em}
+li{margin:3px 0}
+li::marker{color:var(--dim)}
+.muted{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+b,strong{color:#fff}
+.key{color:var(--acc);font-weight:700}
+
+/* 한눈에 보기(앱의 .hero와 같은 꼴) */
+.box{background:var(--card);border:1px solid var(--edge);border-left:4px solid var(--acc);border-radius:14px;padding:12px 16px;margin:12px 0}
+.box h2{margin:0 0 6px;padding:0;border:0;font-size:16px}
+.box ul{margin:4px 0}
+.note{background:var(--card);border:1px solid var(--edge);border-left:4px solid var(--warn);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
+.note b{color:var(--warn)}
+
+/* 채워 넣을 칸: 운영자가 출시 전에 채움 */
+.blank{display:inline-block;padding:0 6px;border:1px dashed var(--warn);border-radius:6px;color:var(--warn);font-size:.95em;line-height:1.5;white-space:normal}
+
+/* 표: 좁은 화면에서는 옆으로 밀어 봄 */
+.tw{overflow-x:auto;margin:8px 0 12px;border:1px solid var(--edge);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;line-height:1.55}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:var(--field);color:var(--mute);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--cardh)}
+td.cat{color:var(--acc);font-weight:700;background:#070707}
+code,.mono{font-family:Consolas,"D2Coding",monospace;font-size:.92em;background:#141414;border:1px solid var(--edge);border-radius:5px;padding:0 4px}
+blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--edge);color:var(--mute);background:#070707;border-radius:0 8px 8px 0}
+
+/* 조항(약관) */
+.art{margin:0}
+.art h2{font-size:17px}
+.art ol{padding-left:1.6em}
+
+/* 꼬리 */
+footer.foot{margin-top:36px;padding-top:12px;border-top:1px solid var(--edge);color:var(--dim);font-size:13px}
+footer.foot p{margin:3px 0}
+
+@media (max-width:520px){
+  .wrap{padding:12px 12px 40px}
+  h1{font-size:21px}
+  h2{font-size:17px}
+  body{font-size:14.5px}
+}
+/* 좁은 화면: 칸이 셋 넘는 표(class="stack")는 줄마다 카드처럼 쌓음, 칸 이름은 data-label */
+@media (max-width:600px){
+  table.stack{min-width:0}
+  table.stack thead{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{padding:8px 0;border-bottom:1px solid var(--edge)}
+  table.stack tr:last-child{border-bottom:0}
+  table.stack td{border:0;padding:2px 12px}
+  table.stack td[data-label]::before{content:attr(data-label);display:block;margin-top:4px;color:var(--dim);font-size:12px;font-weight:700}
+  table.stack td.cat{padding:6px 12px;margin:-8px 0 0}
+  tbody tr:hover td{background:none}
+}
+/* 인쇄할 때는 흰 바탕 */
+@media print{
+  :root{--bg:#fff; --ink:#000; --mute:#333; --dim:#555; --edge:#bbb; --acc:#000; --link:#000; --card:#fff; --cardh:#fff; --field:#f2f2f2; --warn:#8a5a00}
+  nav.docs,.back,.skip{display:none}
+  b,strong{color:#000}
+  td.cat{background:#f7f7f7}
+  .tw{overflow:visible}
+  table{min-width:0}
+}
+/* 밝은 화면: 흰 바탕 + 파랑 강조 */
+:root{--bg:#fff; --panel:#fff; --edge:#e2e6ec; --ink:#192332; --mute:#465366; --dim:#647083; --acc:#1264df; --onacc:#fff; --link:#1661c6; --cardh:#f5f9ff; --warn:#af4c14; --card:#f7f9fc; --field:#f4f7fb}
+b,strong{color:var(--ink)}
+td.cat{background:#f7f9fc}
+code,.mono{background:#f4f7fb}
+blockquote{background:#f7f9fc}
+nav.docs a{border-radius:5px}
+.box,.note{border-radius:8px}
+@media print{b,strong{color:#000}}

@@ -56,7 +56,7 @@ def route_info():
         n_pt = sum(1 for r in out['경로좌표'] if r['노선'] == name)
         print(f'   노선정보 {name}: 경유정류소 {n_st}, 경로점 {n_pt}', flush=True)
     if not any(out.values()):
-        ac.log(f'[노선정보] 받은 자료 없음: 첫 오류: {bad[:2]}')
+        ac.log(f'[노선정보] 받은 자료 없음, 첫 오류: {bad[:2]}')
         return
     stamp = date.today().strftime('%Y%m%d')
     for label, rows in out.items():

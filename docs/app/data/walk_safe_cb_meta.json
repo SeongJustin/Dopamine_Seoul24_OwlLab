@@ -1,0 +1,20 @@
+{
+ "made": "2026-12-05 20:52",
+ "script": "scripts/taxi/build_walk_safe_cb.py",
+ "E": 546358,
+ "bits": {
+  "1": "안전(CCTV·비상벨 40m 안이 조각의 절반 이상)",
+  "2": "서울 밖(안전시설 자료 없음)"
+ },
+ "safeSource": [
+  "data.go.kr-15013094_CCTV정보_서울_20261128.csv 50,401곳 (설치목적구분=다목적,생활방범,어린이보호,차량방범)",
+  "LOCALDATA_안전비상벨위치정보_서울_20261128.csv 25,789곳 (설치장소유형!=건물,주차장,화장실)"
+ ],
+ "seoulPolygons": 427,
+ "safe_edges": 147970,
+ "v6_safe_edges": 185256,
+ "safe_not_in_v6": 27,
+ "outside_edges": 256003,
+ "safe_len_share_in_seoul": 0.4397,
+ "v6_safe_len_share_in_seoul": 0.5389
+}

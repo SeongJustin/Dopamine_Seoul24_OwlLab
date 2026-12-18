@@ -1,11 +1,11 @@
-"""시나리오 격자 및 나쁜 밤 평가: 수요 배율 × 운행 시간 흔들림(k) 격자에서 현행, 시작 안, 공동 탐색 결과(시간표만 및 + 거점 기다리기)를
+"""시나리오 격자 및 나쁜 밤 평가: 수요 배율 × 운행 시간 흔들림(k) 격자에서 현행, 시작 안, 공동 탐색 결과(시간표만, 시간표 + 거점 기다리기)를
 정밀 평가기(sim_v1, joint_validate와 같은 규칙)로 재고, 평균과 함께 나쁜 밤 10%(CVaR10)와 '현행이 가장 나빴던 10% 밤'에서의 차이도 봄
 왜: 보통 밤 평균만으로는 '수요가 늘면?', '나쁜 밤(비, 행사)에도 나아지나?'에 답할 수 없어 격자 및 꼬리 값을 냄.
 안: base = 현행, start = 시작 안(scen_v6_<start>), joint = 공동 탐색 시간표(scen_v6_<tag>_<start>), joint_hold = joint + 거점 기다리기(holds_<tag>_<start>)
     joint_validate._init, _one을 그대로 씀(같은 평가 및 같은 J_user, 노선별 표는 버림).
 격자: 수요 × --ds(기본 0.8, 1 및 1.2, sim_v1 demand_scale) × --ks(기본 0.25 및 0.5). 밤 --seed0(기본 13000, 다른 확인에 안 쓴 밤)부터 --n벌, 안끼리 같은 난수 짝.
 사용: python scen_grid_eval.py <wd|he> [시작 안 tt] [꼬리표 jointgsop] [--n 400] [--seed0 13000] [--ds 0.8,1,1.2] [--ks 0.25,0.5] [--workers 0] [--tag 이름]
-      [--plans tt,goal,goal_ext,...]: 안 묶음 모드: 현행과 scen_v6_<안>_<밤> 여러 개를 같은 격자에서 견줌(거점 기다리기 없음)
+      [--plans tt,goal,goal_ext,...]  안 묶음 모드: 현행과 scen_v6_<안>_<밤> 여러 개를 같은 격자에서 견줌(거점 기다리기 없음)
 출력: <OPT2_LOGS>/scen_grid_<이름>.md, _summary.csv 및 _nights.csv(밤마다 값: 나중에 다른 꼬리 지표를 다시 셀 수 있게)
 """
 import os, sys
@@ -138,7 +138,7 @@ def main():
     pd.DataFrame(summ).to_csv(os.path.join(L, f'scen_grid_{otag}_summary.csv'), index=False, encoding='utf-8-sig')
     open(os.path.join(L, f'scen_grid_{otag}.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
     print('\n'.join(md[6:]), flush=True)
-    print('저장:', f'scen_grid_{otag}.md', ', 끝', round(time.time() - t0), 's', flush=True)
+    print('저장:', f'scen_grid_{otag}.md,', '끝', round(time.time() - t0), 's', flush=True)
 
 
 if __name__ == '__main__':

@@ -13,13 +13,13 @@
 출력(02_가공데이터/막차계산기/):
   지하철_역별_첫막차.csv     요일, 호선, 역 및 방향별 첫차, 막차, 막차 행선지
   지하철_역간_막차.csv.gz    같은 호선 두 역 사이 마지막 열차(출발 및 도착 시각)
-  N버스_정류소_시각표.csv    노선, 정류소별 첫차 및 막차 예정, 배차간격(계획/실측), 좌표
+  N버스_정류소_시각표.csv    노선 및 정류소별 첫차와 막차 예정, 배차간격(계획/실측), 좌표
   지하철역_N버스_연계.csv    역 400m 안 N버스 정류소, 지하철 막차 뒤 첫 N버스까지 걸리는 시간
   막차계산기_기본자료.json   앱에서 바로 읽는 묶음
 결과 메모: 04_실행파일_메모/결과메모/1단계_막차계산기_데이터_결과.txt
 시각은 자정을 넘으면 24:10처럼 24를 더해 적는다(시각표 관례).
 종착역 '도착'만 있는 행을 막차 출발로 세지 않는다. 역 좌표는 TOPIS 역사마스터(OA-21232)를 먼저 쓴다.
-  토요일 막차와 그 뒤 첫 N버스까지의 공백도 함께 낸다. 시각표는 서울교통공사 노선만 들어 있다(9호선 1단계 및 신분당선,
+  토요일 막차와 그 뒤 첫 N버스까지의 공백도 함께 낸다. 시각표는 서울교통공사 노선만 들어 있다(9호선 1단계, 신분당선,
   우이신설선, 신림선, 공항철도 및 코레일 구간 없음). N버스 시각은 '예정' 시각이라 날마다 조금씩 다르다.
 첫차 보정: N버스 정류소 첫차 예정 시각(API)이 공동배차 노선의 다른 쪽 기점에서 출발하는 차를 빠뜨린다
   (N15 남태령 북행, N13 복정 등). 로거 위치 기록으로 본 처음 통과 시각(firstpass_logger.py, 기록한 모든 밤 중 가장 이른 값)이
@@ -417,7 +417,7 @@ def main():
     link = []
     for nm in sorted(lines_of):
         c = coords.get(nm)
-        row = {'역사명': nm, '호선': ', '.join(sorted(lines_of[nm])), '평일막차(마지막출발)': fmt(last_any.get(nm)),
+        row = {'역사명': nm, '호선': '·'.join(sorted(lines_of[nm])), '평일막차(마지막출발)': fmt(last_any.get(nm)),
                '토요일막차(마지막출발)': fmt(last_by['SAT'].get(nm))}
         if not c:
             row['좌표근거'] = '못찾음'
@@ -478,12 +478,12 @@ def main():
     lrt = sorted((statistics.median(v), k) for k, v in lby.items())
     lrt_txt = f', 노선별 중앙값 {lrt[0][0]:.0f}분({lrt[0][1]})~{lrt[-1][0]:.0f}분({lrt[-1][1]})' if lrt else ''
     lines = [f'=== 막차계산기 기본 자료  {dt.datetime.now(KST):%Y-%m-%d %H:%M} ===',
-             f'지하철 시각표 {os.path.basename(f_sub)}: 역 {len(lines_of)}곳, 역별 첫차, 막차 {len(first_last):,}줄, 역간 막차 {len(pair):,}쌍',
+             f'지하철 시각표 {os.path.basename(f_sub)}: 역 {len(lines_of)}곳, 역별 첫차 및 막차 {len(first_last):,}줄, 역간 막차 {len(pair):,}쌍',
              f'평일 마지막 열차가 자정 전에 떠나는 역 {len(early)}곳',
              f'역 좌표 {len(found)}/{len(link)}곳(역사마스터 {sum(1 for r in found if r["좌표근거"] == "역사마스터")}곳, 나머지는 역 이름 붙은 버스정류소로 추정), 그중 서울 안 {len(seoul_st)}곳 - 못 찾은 역: '
              + ', '.join(r['역사명'] for r in link if r.get('좌표근거') == '못찾음')[:300],
-             f'N버스 시내 14개 노선 정류소 {len(stops):,}개(노선별로 센 수), 서로 다른 정류소 {uniq_stops:,}곳, 첫차, 막차 예정 시각 있는 곳 {sum(1 for s in stops if s["첫차예정"]):,}개',
-             f'토요일 막차는 평일보다 중앙값 {statistics.median(diffs) / 60:.0f}분 이름(역, 호선, 방향 {len(diffs)}개, 30분 이상 이른 것 {sum(1 for d in diffs if d >= 1800)}개)' if diffs else '토요일 비교 없음',
+             f'N버스 시내 14개 노선 정류소 {len(stops):,}개(노선별로 센 수), 서로 다른 정류소 {uniq_stops:,}곳, 첫차 및 막차 예정 시각 있는 곳 {sum(1 for s in stops if s["첫차예정"]):,}개',
+             f'토요일 막차는 평일보다 중앙값 {statistics.median(diffs) / 60:.0f}분 이름(역, 호선, 방향 조합 {len(diffs)}개, 30분 이상 이른 것 {sum(1 for d in diffs if d >= 1800)}개)' if diffs else '토요일 비교 없음',
              f'서울 안 역 {len(seoul_st)}곳 중 {NEAR_M}m 안에 N버스 정류소가 없는 역 {len(no_n)}곳: ' + ', '.join(r['역사명'] for r in no_n)[:400],
              f'N버스 정류소가 {NEAR_M}m 안에 있는 서울 역 {len(with_n)}곳 중 막차 뒤 첫 N버스까지 빈 시간이 생기는 역: 평일 {len(waits)}곳(중앙값 {med_wait}분), '
              f'토요일 {len(waits_sat)}곳(중앙값 {med_sat}분, 30분 이상 {sum(1 for r in waits_sat if r["토요일_막차뒤_첫N버스까지(분)"] >= 30)}곳)',

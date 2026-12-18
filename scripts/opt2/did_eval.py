@@ -2,19 +2,19 @@
 """시범 운영 이중차분(DiD): 시범 노선과 대조 노선의 시행 전후 차이
 
 무엇을: 밤마다 (시범 무리 평균 − 대조 무리 평균)을 내고, 시행 뒤 평균에서 시행 전 평균을 뺀 값을 효과로 봄.
-  평일 밤과 휴일 전날 밤을 따로 셈하고, '전체'는 한 주 가중(평일 5: 휴일 전날 2)으로 합침.
+  평일 밤과 휴일 전날 밤을 따로 셈하고, '전체'는 한 주 가중(평일 5 : 휴일 전날 2)으로 합침.
   표준오차는 밤 단위(밤 하나를 한 표본으로: 같은 밤 노선끼리의 상관을 묶음), 95% 구간은 ±1.96 × 표준오차.
-  부트스트랩은 시행 전 및 뒤 밤을 따로 복원 추출(mulberry32 난수: 콘솔 js/console_metrics.js와 같은 씨앗이면 같은 값).
+  부트스트랩은 시행 전과 뒤 밤을 따로 복원 추출(mulberry32 난수: 콘솔 js/console_metrics.js와 같은 씨앗이면 같은 값).
   보기 '비율(로그)'은 ln(시범 평균) − ln(대조 평균)으로 셈해 효과를 %로 냄(승차처럼 계절에 따라 같은 비율로 움직이는 값).
   시행 전 추세: 시행 전 밤의 (시범 − 대조)를 날짜에 회귀한 기울기(주당): 0에서 멀면 '평행 추세' 가정을 의심.
 
 입력 CSV(UTF-8 또는 CP949, 머리줄 필수):
-  밤      시행 날짜(그날 23시 ~ 다음 날 05시의 밤): 2027-03-05, 20270305 및 2027/03/05
+  밤      시행 날짜(그날 23시 ~ 다음 날 05시의 밤): 2027-03-05, 20270305 또는 2027/03/05
   노선    단위(노선 또는 정류소 묶음 이름)
   구분    시범 | 대조   (그 밖의 값은 뺌)
   값      지표 값(숫자)
   시기    전 | 후      (없으면 --start 날짜부터 '후')
-  밤유형  평일 | 휴일전날 (없으면 날짜로: 다음 날이 토, 일 및 공휴일이면 휴일전날, 공휴일은 data/holidays.json)
+  밤유형  평일 | 휴일전날 (없으면 날짜로: 다음 날이 토, 일 또는 공휴일이면 휴일전날, 공휴일은 data/holidays.json)
   지표    여러 지표를 한 파일에 넣을 때 이름(없으면 한 지표)
   같은 밤 및 같은 노선이 여러 줄이면 그 평균을 그 노선의 값으로 씀. 무리 평균은 노선 평균의 평균.
 
@@ -169,7 +169,7 @@ def did(rows, start=None, metric=None, scale='level', boot=2000, seed=20261218, 
         nt = r['nt'] or night_type(r['night'], hol)
         e = nights.setdefault(r['night'], {'period': p, 'nt': nt, 'T': {}, 'C': {}})
         if e['period'] != p or e['nt'] != nt:
-            warn.append(f"{r['night']}: 같은 밤에 시기, 밤 유형이 다른 줄(첫 줄 값을 씀)")
+            warn.append(f"{r['night']}: 같은 밤에 시기나 밤 유형이 다른 줄(첫 줄 값을 씀)")
         e[r['group']].setdefault(r['unit'], []).append(r['value'])
     series, drop = [], 0
     for n in sorted(nights):
@@ -194,7 +194,7 @@ def did(rows, start=None, metric=None, scale='level', boot=2000, seed=20261218, 
         P = [x for x in series if x['nt'] == nt and x['period'] == 'pre']
         Q = [x for x in series if x['nt'] == nt and x['period'] == 'post']
         if len(P) < 2 or len(Q) < 2:
-            res['by'][nt] = {'n_pre': len(P), 'n_post': len(Q), 'error': '시행 전, 뒤 밤이 2개 이상씩 있어야 함'}
+            res['by'][nt] = {'n_pre': len(P), 'n_post': len(Q), 'error': '시행 전과 뒤 밤이 2개 이상씩 있어야 함'}
             continue
         dP, dQ = [x['d'] for x in P], [x['d'] for x in Q]
         est = _mean(dQ) - _mean(dP)
@@ -262,7 +262,7 @@ def main():
     ap.add_argument('--boot', type=int, default=2000)
     ap.add_argument('--seed', type=int, default=20261218)
     ap.add_argument('--holidays', default=HOL_DEF)
-    ap.add_argument('--drop', default='', help='뺄 단위(쉼표로): 예: 시범 구간을 지나는 대조 노선 N31,N37,N73,N75')
+    ap.add_argument('--drop', default='', help='뺄 단위(쉼표로). 예: 시범 구간을 지나는 대조 노선 N31,N37,N73,N75')
     ap.add_argument('--json', default=None)
     a = ap.parse_args()
     rows, info = parse_rows(read_text(a.csv))

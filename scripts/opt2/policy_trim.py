@@ -18,7 +18,7 @@
  --from-wd: 평일 → 휴일 전날 옮기기. 평일 결과 json의 q별 뺀 버스 시간 × (한 해 평일 밤 수 ÷ 휴일 전날 밤 수)를
     휴일 전날 현행에 ③으로 더하기만 한 안(<tag><q>)을 만들어 확인하고,
     한 해 합 = 평일 밤 수 × 평일 J 차이(뺀 안) + 휴일 전날 밤 수 × 휴일 전날 J 차이(더한 안)를 '평일 안에서 다시 넣기'(평일 밤 수 × 빼고 넣은 안)와 견줌
-    밤 유형: 그 밤 다음 날이 토, 일 및 공휴일이면 휴일 전날(build_panel.py 달력과 같은 규칙, 특일_공휴일_2024_2027.csv)
+    밤 유형: 그 밤 다음 날이 토, 일 또는 공휴일이면 휴일 전날(build_panel.py 달력과 같은 규칙, 특일_공휴일_2024_2027.csv)
  출력(OPT2_LOGS): policy_<tag>_<밤>.txt(요약), _diff.csv(현행 대비 짝 차이), _routes.csv(노선별), _trips.csv(운행별 승차, 뺀/넣은 운행) 및 .json
        (OPT2_DATA): scen_v6_<tag><q>_<밤>.json(뺀 안 또는 더한 안) 및 scen_v6_<tag><q>re_<밤>.json(빼고 넣은 안)
 """
@@ -303,7 +303,7 @@ def main():
         src = json.load(open(a.from_wd, encoding='utf-8'))
         yrs = {y: night_counts(y) for y in (2025, 2026)}
         n_wd, n_he = yrs[2026]
-        w(f'한 해 밤 수(2026, 다음 날이 토, 일, 공휴일이면 휴일 전날): 평일 {n_wd}, 휴일 전날 {n_he} (2025: {yrs[2025][0]}, {yrs[2025][1]})')
+        w(f'한 해 밤 수(2026, 다음 날이 토, 일 또는 공휴일이면 휴일 전날): 평일 {n_wd}, 휴일 전날 {n_he} (2025: {yrs[2025][0]}, {yrs[2025][1]})')
         for q in qs:
             qq = f'{int(round(q * 100)):02d}'
             h_wd = float(src['q'][qq]['removed_hours'])
@@ -373,7 +373,7 @@ def main():
     if mode == 'add':
         wdd = src['diff']
         n_wd, n_he = info['nights']['wd'], info['nights']['he']
-        w(f'한 해 합(J 사용자, 승객, 분 기준, 음수 = 좋아짐; 평일 {n_wd}밤, 휴일 전날 {n_he}밤):')
+        w(f'한 해 합(J 사용자, 승객×분 기준, 음수 = 좋아짐; 평일 {n_wd}밤, 휴일 전날 {n_he}밤):')
         ann = {}
         for q in qs:
             qq = f'{int(round(q * 100)):02d}'

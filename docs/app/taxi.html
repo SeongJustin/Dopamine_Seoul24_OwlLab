@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="js/gzfetch.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>올빼미랩 택시 수요 알림(시연)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/taxi.css">
+</head>
+<body>
+<div id="app" data-tab="alert">
+  <aside id="panel" aria-label="택시 수요 알림(시연)">
+    <header class="top">
+      <div class="brand"><h1>택시 수요 알림</h1><span class="mode">시연</span></div>
+      <p class="sub"><a href="index.html">막차계산기 →</a> <a href="console.html">콘솔 →</a></p>
+      <p class="demo-note" role="note"><b>시연</b>가상 검색 수요, 배차 효과는 모형 추정</p>
+    </header>
+
+    <section id="clock" class="clock" aria-label="밤 시계">
+      <div class="clock-top">
+        <div class="time"><span id="clk" aria-live="off">00:00</span><small id="clkSub">평일 밤</small></div>
+        <div class="ctl">
+          <button type="button" class="ic" id="bRestart" aria-label="처음(00:00)부터" title="처음(00:00)부터"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+          <button type="button" class="ic play" id="bPlay" aria-label="재생" title="재생, 멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+          <button type="button" class="ic" id="bNext" aria-label="다음 공유본까지 건너뛰기" title="다음 공유본까지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12l8.5-6zM14 6v12l8.5-6z" transform="translate(-1 0)"/></svg></button>
+        </div>
+      </div>
+      <div class="tl">
+        <input type="range" id="tl" min="0" max="300" step="1" value="0" aria-label="밤 시각(00:00~05:00)">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <div class="crow">
+        <div class="seg" id="spd" role="group" aria-label="빠르기">
+          <button type="button" data-v="1" aria-pressed="false" title="1초에 1분">1분/초</button>
+          <button type="button" data-v="3" aria-pressed="true" title="1초에 3분">3분/초</button>
+          <button type="button" data-v="10" aria-pressed="false" title="1초에 10분">10분/초</button>
+        </div>
+        <div class="seg" id="ntSeg" role="group" aria-label="밤 유형">
+          <button type="button" data-v="wd" aria-pressed="true">평일 밤</button>
+          <button type="button" data-v="he" aria-pressed="false">휴일 전날 밤</button>
+        </div>
+      </div>
+      <p class="next" id="nextTxt"></p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="화면">
+      <button type="button" role="tab" id="t-driver" data-tab="driver" aria-controls="driver" aria-selected="false">기사 화면</button>
+      <button type="button" role="tab" id="t-alert" data-tab="alert" aria-controls="tab-alert" aria-selected="true">수요 알림</button>
+      <button type="button" role="tab" id="t-fleet" data-tab="fleet" aria-controls="tab-fleet" aria-selected="false">배차 비교</button>
+      <button type="button" role="tab" id="t-data" data-tab="data" aria-controls="tab-data" aria-selected="false">공유 데이터</button>
+    </nav>
+
+    <section id="tab-alert" class="tab" role="tabpanel" aria-labelledby="t-alert">
+      <ol class="flow" id="flow" aria-label="흐름">
+        <li><b>시민 검색</b>택시를 고름</li>
+        <li><b>익명 집계</b>동 × 30분</li>
+        <li><b>가림</b>10건 미만</li>
+        <li><b>공유본</b>30분마다</li>
+        <li><b>빈 차 배치</b>기사 알림</li>
+      </ol>
+      <div class="pushcard" id="pushCard" aria-live="polite"></div>
+      <h2>다음 30분 수요가 많은 동 <small id="topSub"></small></h2>
+      <ol class="bars" id="topList"></ol>
+      <h2>받은 공유본 <small>보이는 동 수</small></h2>
+      <div class="slots" id="slotBars" aria-label="공유본마다 보이는 동 수"></div>
+    </section>
+
+    <section id="tab-fleet" class="tab" role="tabpanel" aria-labelledby="t-fleet" hidden>
+      <div class="headline" id="headline" aria-live="polite"></div>
+      <table class="cmp" id="cmpTbl" aria-label="공유본 활용, 미활용 비교">
+        <thead><tr><th scope="col">지금까지 <span id="cmpN"></span></th><th scope="col"><span class="sw" style="background:var(--acc)"></span>활용</th><th scope="col"><span class="sw" style="background:var(--b)"></span>미활용</th><th scope="col">차이</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h2>30분별 1km 안 빈 차</h2>
+      <svg class="chart" id="chart" viewBox="0 0 360 150" role="img" aria-label="30분 칸마다 1km 안에 빈 차가 있던 요청 몫"></svg>
+      <h2>지금 차 상태 <small id="stSub"></small></h2>
+      <div class="states" id="states"></div>
+      <div class="zoomhint"><button type="button" class="btn" id="bZoomTop">수요 1위 동 확대</button></div>
+      <div class="ctlbox">
+        <div class="row"><span class="lbl">지도</span>
+          <div class="seg" id="viewSeg" role="group" aria-label="지도에 그릴 경우">
+            <button type="button" data-v="A" aria-pressed="true">공유본 활용</button>
+            <button type="button" data-v="B" aria-pressed="false">미활용</button>
+            <button type="button" data-v="off" aria-pressed="false">차 끔</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">이용 가정</span>
+          <div class="seg" id="aSeg" role="group" aria-label="막차계산기로 택시를 고르는 몫(가정)">
+            <button type="button" data-v="0.1" aria-pressed="false">10%</button>
+            <button type="button" data-v="0.2" aria-pressed="true">20%</button>
+            <button type="button" data-v="0.3" aria-pressed="false">30%</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">빈 차</span>
+          <div class="seg" id="nSeg" role="group" aria-label="가상 빈 차 수">
+            <button type="button" data-v="2000" aria-pressed="false">2,000대</button>
+            <button type="button" data-v="3000" aria-pressed="true">3,000대</button>
+            <button type="button" data-v="4000" aria-pressed="false">4,000대</button>
+          </div>
+          <button type="button" class="btn ghost" id="bSeed" title="다른 가상 밤">다른 밤</button>
+        </div>
+      </div>
+      <h2>가정</h2>
+      <ul class="assume" id="assume"></ul>
+    </section>
+
+    <section id="tab-data" class="tab" role="tabpanel" aria-labelledby="t-data" hidden>
+      <h2>플랫폼이 받는 공유본 <small id="jsonSub">JSON</small></h2>
+      <pre class="code" id="jsonBox" tabindex="0" aria-label="지금 공유본 JSON"></pre>
+      <div class="crow">
+        <button type="button" class="btn" id="dlJson">JSON 받기</button>
+        <button type="button" class="btn" id="dlCsv">CSV 받기</button>
+      </div>
+      <h2>CSV</h2>
+      <pre class="code" id="csvBox" tabindex="0" aria-label="지금 공유본 CSV 앞부분"></pre>
+      <h2>개인정보 원칙</h2>
+      <ul class="priv">
+        <li><b>보내는 항목</b>: 행정동 코드, 30분 칸, 건수</li>
+        <li><b>가림</b>: 10건 미만 동은 보내지 않음(null)</li>
+        <li><b>수집</b>: 동의한 검색만, 위치 좌표 없음</li>
+        <li><b>이용</b>: 빈 차 배치 및 기사 안내만, 밤이 끝나면 파기(협약안)</li>
+      </ul>
+    </section>
+
+    <p class="status" id="status" role="status">자료를 불러오는 중…</p>
+    <footer class="foot" id="foot">
+      가상 검색: 생활이동 OD 2026-08~10, 자리: 생활인구 250m 01~02시, 밤 속도: TOPIS 차량통행속도, 행정동 경계: 통계청 SGIS(vuski/admdongkor, CC BY 4.0), 지도 © OpenStreetMap 기여자<br>
+      <b>출처: 서울특별시·KT, 서울시 통신데이터</b>
+    </footer>
+  </aside>
+  <main id="tmap" aria-label="지도: 다음 30분 택시 수요와 가상 빈 차"></main>
+  <aside id="driver" role="tabpanel" aria-labelledby="t-driver" aria-label="기사 화면(시연)">
+    <div class="phone">
+      <div class="sbar" aria-hidden="true"><span id="pTime">00:00</span><span class="sb-r">시연</span></div>
+      <div class="screen" id="pScreen">
+        <div class="papp"><b>택시 기사 앱</b><span>시연</span></div>
+        <div class="pnotif" id="pNotif" role="status" aria-live="polite" hidden></div>
+        <div class="pcar">
+          <div class="pc1"><span>내 차</span><b id="pCarName">-</b></div>
+          <div class="pchips" id="pCarPick" role="group" aria-label="내 차 자리(가상)"></div>
+        </div>
+        <h3>다음 30분 가까운 수요 <small id="pSlot"></small></h3>
+        <ol class="ptop" id="pTop"></ol>
+        <p class="pstat" id="pStat"></p>
+        <h3>받은 알림</h3>
+        <ul class="phist" id="pHist"></ul>
+        <p class="pnote">가상 건수, 거리 및 시간은 어림값</p>
+      </div>
+    </div>
+  </aside>
+</div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/protomaps-leaflet.js"></script>
+<script src="js/taxi.js"></script>
+<script src="js/backlink.js" data-home="console"></script>
+</body>
+</html>

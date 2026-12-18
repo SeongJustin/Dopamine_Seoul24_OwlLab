@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """행정안전부 공통POI_보안등(재난안전데이터 공유플랫폼 오픈API DSSP-IF-00083): 전국 자료를 쪽마다 받아 서울(시도 코드 11) 행만 저장
  왜: 서울 자치구별 보안등 표준데이터에서 동대문구 파일이 없고, 강남 및 마포는 좌표가 없고, 성동, 서대문 및 도봉은 행이 적음 → 정책 2(안심 귀갓길 정류소)의 보안등 층을 채우려고.
- 키: 프로젝트 맨 위 'safetydata key.txt'(키 한 줄)가 있으면 그것을, 없으면 'api key.txt'에서 재난안전, safetydata, 보안등, 공통POI, 행정안전부 및 safe map이 든 줄의 마지막 긴 토큰.
+ 키: 프로젝트 맨 위 'safetydata key.txt'(키 한 줄)가 있으면 그것을, 없으면 'api key.txt'에서 재난안전, safetydata, 보안등, 공통POI, 행정안전부 또는 safe map이 든 줄의 마지막 긴 토큰.
      키는 화면, 로그 및 파일에 남기지 않음(출력하는 글은 모두 키를 *** 로 가린 뒤 찍음). 시스템 Python 표준 라이브러리만 씀(설치 없음).
  사용:
    python scripts/api_safetydata_lights.py --test                 # 1쪽 10행: 전체 행 수, 응답 모양, 열 이름 및 첫 행 하나(공공 자료)만 보여 줌
@@ -68,7 +68,7 @@ def read_key():
                 for k in range(i + 1, min(i + 3, len(lines))):          # 이름 줄 다음 줄에 키만 있는 경우
                     toks = re.findall(tok_re, lines[k])
                     if toks and not any(w in lines[k].lower() for w in LABELS):
-                        return toks[-1], f'api key.txt({k + 1}번째 줄:{i + 1}번째 줄 이름 다음{note})'
+                        return toks[-1], f'api key.txt({k + 1}번째 줄, {i + 1}번째 줄 이름 다음{note})'
     # 진단(내용은 찍지 않음): 줄 수, 인코딩 및 이름이 든 줄 번호와 그 줄 토큰 길이만
     say(f'[진단] api key.txt: {len(raw)}바이트, 인코딩 {encs}, 줄 {len(lines)}개, 이름(재난안전, safetydata, 보안등 …)이 든 줄 {hits or "없음"}')
     return None, 'api key.txt'

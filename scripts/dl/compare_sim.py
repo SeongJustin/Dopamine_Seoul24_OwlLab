@@ -25,7 +25,7 @@ def rd(nt, s, diff=False):
 
 
 def main():
-    rows, lines = [], ['=== 평가기로 본 11월 수요 예측 정확도 (정답 = 11월 실제 승차, 하차로 만든 수요 dlact) ===']
+    rows, lines = [], ['=== 평가기로 본 11월 수요 예측 정확도 (정답 = 11월 실제 승차와 하차로 만든 수요 dlact) ===']
     for nt in ('평일', '휴일전날'):
         act, actd = rd(nt, 'dlact'), rd(nt, 'dlact', True)
         if act is None:

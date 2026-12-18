@@ -28,11 +28,11 @@ def main():
     t0 = time.time()
     for i, (f, drop) in enumerate(files):
         df = bp.read_target(f, drop)
-        # 2022-04 두 주 파일의 열이 밀린 줄(기준 날짜 자리에 노선 ID 및 순서 NaN)은 먼저 뺌
+        # 2022-04 두 주 파일의 열이 밀린 줄(기준 날짜 자리에 노선 ID가 있고 순서는 NaN)은 먼저 뺌
         okr = (pd.to_datetime(df['기준_날짜'].astype(str).str[:8], format='%Y%m%d', errors='coerce').notna()
                & df['출발_정류장_순서'].notna()).to_numpy()
         if not okr.all():
-            bp.log(f'  [경고] {os.path.basename(f)}: 날짜, 순서가 깨진 줄 {int((~okr).sum())}개는 뺌')
+            bp.log(f'  [경고] {os.path.basename(f)}: 날짜나 순서가 깨진 줄 {int((~okr).sum())}개는 뺌')
             df = df[okr].reset_index(drop=True)
         di = bp.day_idx(df['기준_날짜'])
         v = bp.map_nodes(df, by_rs, '출발_정류장_ID', '출발_정류장_순서')

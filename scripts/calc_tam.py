@@ -14,10 +14,10 @@ TAM은 주간 노선 분석까지 넓힌 국내 시장입니다(심야만이 아
  - 시 75 및 군 82: e-나라지표 '자치단체 행정구역 및 인구현황'(행정안전부), 2025.12.31 기준(2026-10-06 갱신).
    2026.7.1 전남광주 통합(전남 시, 군은 그대로) 및 인천 구 개편(자치구만 바뀜) 뒤에도 같은 수.
  - 광역 8(서울, 부산, 대구, 인천, 대전, 울산, 세종 및 전남광주) + 제주특별자치도 1(행정시만 있어 도가 노선을 정함).
- - 광역시 소속 군 6: 부산 기장, 대구 달성 및 군위, 인천 강화 및 옹진, 울산 울주: 버스는 대부분 광역시 시내버스.
+ - 광역시 소속 군 6: 부산 기장, 대구 달성 및 군위, 인천 강화 및 옹진, 울산 울주(버스는 대부분 광역시 시내버스).
  - 시내버스 업체 397 및 농어촌버스 업체 88: 전국버스운송사업조합연합회 통계 '종업원 취업현황'(2026년 8월 말 기준).
- - 준공영제 지역 업체: 같은 연합회 '조합별 업체 현황'(2026.4 기준) 명부의 계: 서울 61, 부산 33, 대구 27 및 인천 41,
-   광주 10, 대전 14, 울산 7 및 제주 9 = 202(모두 시내버스) + 창원 9(뉴시스 2021.7.26) 및 청주 6(2020.7.21 보도, 2021.1 시행)
+ - 준공영제 지역 업체: 같은 연합회 '조합별 업체 현황'(2026.4 기준) 명부의 계는 서울 61, 부산 33, 대구 27, 인천 41,
+   광주 10, 대전 14, 울산 7, 제주 9 = 202(모두 시내버스) + 창원 9(뉴시스 2021.7.26) 및 청주 6(2020.7.21 보도, 2021.1 시행)
    = 협약 당시 업체 수(2026년 수는 확인 못 함). 397과 날짜가 달라 '준공영제 지역 밖 시내버스 업체 180곳'은 근삿값이고,
    공영, 같은 주소 계열사 및 5대 이하 업체가 섞여 있어 '살 수 있는 업체 수의 상한'입니다.
    전남 시군과 세종 지역 업체(각 조합 명부에 없음)는 빼지 않음.
@@ -74,7 +74,7 @@ B2B = TAM - B2G
 # 포함 관계(고객 종류별)
 #  SAM: 광역 8 ⊂ 광역 9(같은 단가), 특례시 5 ⊂ 시 75(같은 단가)
 #  SOM 구독: 광역 3 ⊂ SAM 광역 8, 특례시 2 ⊂ SAM 특례시 5
-#  SOM 리포트 20건: 리포트를 사는 고객(군 76 + 업체 180) × 연 1건 안: SAM(구독) 밖, TAM 안
+#  SOM 리포트 20건: 리포트를 사는 고객(군 76 + 업체 180) × 연 1건 안이며, SAM(구독) 밖, TAM 안
 assert N_METRO_SAM <= N_METRO + N_JEJU and N_CITY_SAM <= N_SI
 assert SOM_SUB_METRO <= N_METRO_SAM and SOM_SUB_CITY <= N_CITY_SAM
 assert SOM_REP_N <= N_GUN_TAM + N_OP_TAM
@@ -98,7 +98,7 @@ lines += [
     f'TAM = {eok(TAM)} 원/년 (B2G {eok(B2G)} + B2B {eok(B2B)}), SAM {eok(SAM)} = TAM의 {SAM / TAM:.1%}, SOM {eok(SOM)} = TAM의 {SOM / TAM:.1%}',
     f'SOM 구성: 구독 {eok(SOM_SUB)}(SAM의 {SOM_SUB / SAM:.1%}) + 리포트 {eok(SOM_REP)}(SAM 밖, 리포트 고객 {N_GUN_TAM + N_OP_TAM}곳 중 {SOM_REP_N}건)',
     f'민감도: 일반 시 {N_SI_GENERAL}곳을 리포트 단가로 {eok(TAM_CITY_REPORT)}({TAM_CITY_REPORT / TAM - 1:+.1%}), 경기 업체 {N_OP_GG}곳 모두 빼면 {eok(TAM_NO_GG)}'
-    f', 농어촌 업체 {N_OP_RURAL}곳 더하면 {eok(TAM + N_OP_RURAL * PRICE_REPORT)}, 창원, 청주 {N_OP_SEMI_CITY}곳 넣으면(광역 9곳 지역 업체만 뺀 기준) {eok(TAM_WITH_SEMI)}']
+    f', 농어촌 업체 {N_OP_RURAL}곳 더하면 {eok(TAM + N_OP_RURAL * PRICE_REPORT)}, 창원 및 청주 {N_OP_SEMI_CITY}곳 넣으면(광역 9곳 지역 업체만 뺀 기준) {eok(TAM_WITH_SEMI)}']
 print('\n'.join(lines))
 with open(os.path.join(MEMO, '사업성_숫자_결과.txt'), 'a', encoding='utf-8') as fh:
     fh.write('\n'.join(lines) + '\n\n')
@@ -110,6 +110,6 @@ out = {'tam_eok': round(TAM / 1e8, 2), 'tam_b2g_eok': round(B2G / 1e8, 2), 'tam_
        'tam_city_report_eok': round(TAM_CITY_REPORT / 1e8, 2), 'tam_no_gg_eok': round(TAM_NO_GG / 1e8, 2),
        'sam_share': round(SAM / TAM, 3), 'som_share': round(SOM / TAM, 3), 'som_sub_of_sam': round(SOM_SUB / SAM, 3),
        'src_admin': 'e-나라지표 자치단체 행정구역 및 인구현황(행정안전부, 2025.12.31 기준)',
-       'src_op': '전국버스운송사업조합연합회 통계(업종별 2026.8 말, 조합별 명부 2026.4), 창원, 청주 준공영제 협약 보도(2020, 2021)'}
+       'src_op': '전국버스운송사업조합연합회 통계(업종별 2026.8 말, 조합별 명부 2026.4), 창원 및 청주 준공영제 협약 보도(2020, 2021)'}
 os.makedirs(COST, exist_ok=True)
 json.dump(out, open(os.path.join(COST, 'tam.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

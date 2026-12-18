@@ -22,7 +22,7 @@ NT = {'he': '휴일전날', 'wd': '평일'}
 
 
 def best_of(p):
-    """hold_holdout md의 'sel0, R1 및 R2 − none' 가운데 가장 좋은(가장 작은) 값과 그 이름: 없으면 (None, None)
+    """hold_holdout md의 'sel0 − none', 'R1 − none', 'R2 − none' 가운데 가장 좋은(가장 작은) 값과 그 이름: 없으면 (None, None)
     R1이 sel0과 같으면 R1 줄이 없으므로 셋 중 가장 좋은 값을 씀"""
     best = (None, None)
     if os.path.exists(p):

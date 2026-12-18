@@ -59,7 +59,7 @@ def read_list():
 
 
 def safe_name(name):
-    """사이트에서 읽은 파일 이름(페이지 제목)을 저장 이름으로: 폴더 부분은 떼고, '..', ':', 절대 경로 및 빈 이름이면 None"""
+    """사이트에서 읽은 파일 이름(페이지 제목)을 저장 이름으로: 폴더 부분은 떼고, '..', ':', 절대 경로 또는 빈 이름이면 None"""
     if not name or ':' in name or '..' in name or os.path.isabs(name):
         return None
     return os.path.basename(name.replace('\\', '/')) or None

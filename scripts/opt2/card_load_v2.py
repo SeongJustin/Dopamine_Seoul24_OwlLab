@@ -125,7 +125,7 @@ def rec_check(ntype='평일', seed=1000, k=0.25):
 def verify():
     """시험 셋 → <OPT2_LOGS>/card_load_v2_verify.json
     1) 기록기를 넣은 평가 = cap=50 평가(승객 및 버스 표가 똑같음, 두 밤 유형) 2) 기록한 떠날 때 인원의 차마다 최댓값 = 버스 표 maxload(짝 맞춤)
-    3) 손 계산(원자료): 2026-09 평일 N26, 01시 및 지난 횟수가 가장 많은 우리 순번 칸을 원자료에서 따로 셈 → agg2 칸과 견줌"""
+    3) 손 계산(원자료): 2026-09 평일 N26 01시에서 지난 횟수가 가장 많은 우리 순번 칸을 원자료에서 따로 셈 → agg2 칸과 견줌"""
     import sim
     import eval_v6 as ev
     out = {'made': time.strftime('%Y-%m-%d %H:%M')}
@@ -377,7 +377,7 @@ def cmp_all():
 
 
 def month_view(c, nights, used, h, cap):
-    """달 × 밤 유형: 밤 승차, 차 안 인원, 지난 횟수 및 50명 넘는 몫: 2026-08~10 대비"""
+    """달 × 밤 유형: 밤 승차, 차 안 인원, 지난 횟수 및 50명 넘는 몫(2026-08~10 대비)"""
     g = c.groupby(['ym', 'ntype'])[SUMS].sum()
     n = used.groupby(['ym', 'ntype']).size().rename('nights')
     g = g.join(n)
@@ -424,7 +424,7 @@ def month_view(c, nights, used, h, cap):
 
 
 def dec_view(g):
-    """카드 달 수요(card_month od_cm<YYYYMM>)로 돌린 평가기: 12월(2024 및 2025) vs 8~10월: 현행 및 최종 안"""
+    """카드 달 수요(card_month od_cm<YYYYMM>)로 돌린 평가기: 12월(2024 및 2025) vs 8~10월(현행 및 최종 안)"""
     rows = []
     for sfx in ('_cm202412', '_cm202512', '_cm202608', '_cm202609', '_cm202610'):
         for nt in NT:
@@ -572,12 +572,12 @@ def supply_view():
           + (f", 연말 수요로 다시 짠 안 jointgye25_add{', '.join(str(x) for x in YE_ADDS)}(표에서 '연말 addN': cc1과 같은 vec_grad 설정에 "
              "2025-12 카드 수요 OPT2_ODSFX=_cm202512로 다시 짬)" if has_ye else '') + '. 모두 시간표만(거점 기다리기 없음).',
           f'- 수요: 기준(od_휴일전날), 카드 2024-12, 2025-12 달 수요(OPT2_ODSFX=_cm202412, _cm202512, card_month.py). 평가기 설정은 위 절과 같음(eval_v6, k 0.25). '
-          f'난수 {seeds[0]}~{seeds[-1]}({n}벌): 모든 안, 수요가 같은 짝(sim_supply_*).',
+          f'난수 {seeds[0]}~{seeds[-1]}({n}벌): 모든 안과 수요가 같은 짝(sim_supply_*).',
           '- 평소 = 기준 수요, 현행(같은 ' + str(n) + '벌): ' + ', '.join(f'{l_} {R0[l_]:,.1f}' for l_ in R0)
           + ('' if R100 is None else f' (위 절의 {R100[0]}벌: ' + ', '.join(f'{R100[1][l_]:,.1f}' for l_ in R0) + ')') + '.',
-          '- 차량: 운행 수, 차량 시간, 최소 필요 차량 수(바퀴 잇기, 규정 휴식, 제 노선, 제 기점 = own / 같은 곳 공용 차고지 돌려씀 = site)는 '
+          '- 차량: 운행 수, 차량 시간, 최소 필요 차량 수(바퀴 잇기, 규정 휴식, 제 노선 및 제 기점 = own / 같은 곳 공용 차고지 돌려씀 = site)는 '
           'block_min_fleet.py 함수를 읽기만 해서 이 절 몫으로 셈(card_load_v2_supply_fleet.csv). 괄호 안 = 현행보다 더한 것.',
-          '- ± = 표준오차(50벌). "평소 이하" 판정: 점 추정 = 평균 ≤ 평소, 95% 위쪽 끝 = 같은 짝 차이(안, 그 수요 − 현행, 기준 수요) + 1.96 se ≤ 0.', '',
+          '- ± = 표준오차(50벌). "평소 이하" 판정: 점 추정 = 평균 ≤ 평소, 95% 위쪽 끝 = 같은 짝 차이((안, 그 수요) − (현행, 기준 수요)) + 1.96 se ≤ 0.', '',
           '| 수요 | 안 | 운행 수(+) | 차량 시간(+) | 최소 차량 own(+), site | 50명 넘는 통과/밤 | 꽉 차 지나침 | 못 탐 | 붐빔 사람×시간 | 평균 대기(분) |',
           '|---|---|---|---|---|---|---|---|---|---|']
     for sfx, dn in SUP_DEM:
@@ -622,7 +622,7 @@ def supply_view():
         md += ['- 같은 예산에서 연말 안 − 평소 안(2025-12 카드 수요, 같은 짝 차이 ± se, 음수 = 연말 안이 덜 붐빔): ' + '; '.join(vs) + '.']
     md += ['- 평소 수요로 짠 안(jointgcc1_add*)은 기준 수요로 만든 안(vec_grad 공동 탐색, OPT2_ODSFX 없음)'
            + ('이고, 연말 안(jointgye25_add*)은 같은 설정, 같은 예산에 2025-12 카드 수요로 다시 짠 안. ' if has_ye else '이고 연말 수요에 맞춰 다시 짠 안이 아님. ')
-           + '차량 수는 운행을 늘린 몫만큼의 최소 필요 차량(규정 휴식, 제 기점)이며 예비차, 운수회사 배정은 넣지 않음.', '']
+           + '차량 수는 운행을 늘린 몫만큼의 최소 필요 차량(규정 휴식, 제 기점)이며 예비차와 운수회사 배정은 넣지 않음.', '']
     # 0절 한 줄(2025-12, 셋 다 및 점 추정): 묶음마다
     parts = []
     for fam, cands in fams:
@@ -648,14 +648,14 @@ def write_md(R_o, R_r, R_h, R_p, CR, CRR, KP, MO, cap, nn, ns, smeta, nights, DE
     f3 = lambda v: '-' if pd.isna(v) else f'{v:.3f}'
     pc = lambda v: '-' if pd.isna(v) else f'{v:.2%}'
     meta = json.load(open(os.path.join(OUT, 'card_load_v2_meta.json'), encoding='utf-8'))
-    md = [f'# 카드 재차, 혼잡도와 정밀 평가기 차 안 인원 견주기 v2, 2년 달별 보기: {time.strftime("%Y-%m-%d %H:%M")}', '',
-          '- 카드 = 국토부 재차인원(avg_scdtm_nope), 혼잡도(cgst), 2024-11 ~ 2026-10 730일을 `card_check.py agg2`로 묶음(02_가공데이터/카드검증/card_load_v2_*). '
+    md = [f'# 카드 재차 및 혼잡도와 정밀 평가기 차 안 인원 견주기 v2, 2년 달별 보기: {time.strftime("%Y-%m-%d %H:%M")}', '',
+          '- 카드 = 국토부 재차인원(avg_scdtm_nope)과 혼잡도(cgst), 2024-11 ~ 2026-10 730일을 `card_check.py agg2`로 묶음(02_가공데이터/카드검증/card_load_v2_*). '
           '밤 규칙, 밤 유형, 뺀 밤, 달마다 정류소 맞추기는 card_month.py와 같음.',
           f"- 쓴 밤: 평일 {meta['nights_used'].get('평일')}, 휴일전날 {meta['nights_used'].get('휴일전날')}, 뺀 밤 {len(meta['nights_excluded'])}: "
           + '; '.join(f'{a}({b}) {c_}' for a, b, c_ in meta['nights_excluded']) + '.',
           f"- 평가기 = sim.simulate(고치지 않음: cap 자리에 기록기를 넣어 떠날 때 인원을 받음, cap=50과 같은 결과 확인), eval_v6 설정, k = {smeta['k']}, "
           f"기준 수요(od_<밤 유형>.npz), 난수 {smeta['seed0']}~{smeta['seed0'] + smeta['n'] - 1}({smeta['n']}벌). 현행 = scen_v6_base, "
-          f"최종 안 = 평일 {FINAL['평일']}, 휴일전날 {FINAL['휴일전날']}(시간표만, 거점 기다리기, 갈아타기 없음).",
+          f"최종 안 = 평일 {FINAL['평일']}, 휴일전날 {FINAL['휴일전날']}(시간표만, 거점 기다리기 및 갈아타기 없음).",
           f"- 견준 카드 밤: 2026-08~10(수요를 맞춘 때) 평일 {nn.get('평일')}, 휴일전날 {nn.get('휴일전날')}밤. 칸 = 노선, 우리 순번, 밤 유형, 시(23~05).",
           '- r = 칸끼리 상관(카드 지난 횟수/밤 무게), 비 = Σ무게×카드 ÷ Σ무게×평가기(한 번 지날 때 평균 인원). 카드 인원 = 재차 × 그날 지난 횟수의 합 ÷ 지난 횟수(두 차고지 노선 ID를 지남 무게로 합침).']
     md += verify_lines() + ['']
@@ -727,7 +727,7 @@ def write_md(R_o, R_r, R_h, R_p, CR, CRR, KP, MO, cap, nn, ns, smeta, nights, DE
 
 
 def cgst_study():
-    """(원자료가 있어야 함) cgst의 뜻을 자료로: 매달 1 및 15일 파일(48일):
+    """(원자료가 있어야 함) cgst의 뜻을 자료로 봄(매달 1일과 15일 파일, 48일):
     1) 재차는 정수인가 2) 한 번만 지난 칸(혼잡도 1줄)에서 C = 100 × 재차 ÷ cgst(그 통과의 사람 수 그대로)의 분포 및 47과 맞는 몫(반올림 폭 안)
     3) 달마다 100 × Σ재차×통과 ÷ Σcgst 4) 자체 점검: Σ재차×통과 ÷ Σ(승차 - 하차 누적)(노선 ID 및 날마다, 순번 1에서 빈 차)"""
     import datetime as dt
@@ -782,7 +782,7 @@ def cgst_study():
              '평가기의 편한 정원 50명은 cgst 약 106, 꽉 찬 정원 70명은 cgst 약 149에 해당.',
              f'- **자체 점검(주의)**: 같은 날, 같은 노선 ID에서 Σ(재차 × 지난 횟수) ÷ Σ(승차 − 하차를 순번대로 누적한 값) = {ratio:.3f} '
              f'(노선 ID-날 가운데 {rid["50%"]:.3f}, 사분위 {rid["25%"]:.3f}~{rid["75%"]:.3f}). 카드 승하차로 낸 사람×정류소의 약 3분의 1만 재차 × 지난 횟수에 잡힘: '
-             '지나간 통과 일부만 혼잡도 줄로 남거나(카드 통과/밤이 평가기 통과/밤보다 적음, 2절) 재차가 낮게 잡힘. 그래서 카드 재차의 크기(비)는 참고로만, 모양(r), 달별 변화(비)를 씀.']
+             '지나간 통과 일부만 혼잡도 줄로 남거나(카드 통과/밤이 평가기 통과/밤보다 적음, 2절) 재차가 낮게 잡힘. 그래서 카드 재차의 크기(비)는 참고로만, 모양(r)과 달별 변화(비)를 씀.']
     json.dump({'made': time.strftime('%Y-%m-%d %H:%M'), 'days': days, 'integer_share': integer, 'single_pass_cells': int(len(one)), 'C_quantiles': q,
                'fit_share_by_C': fit, 'C_median_by_route': byr, 'C_by_month': bym.round(2).to_dict(), 'selfcheck_ratio': ratio,
                'selfcheck_rteid_day': rid.round(4).to_dict(), 'max_cgst': int(v.index.max()), 'lines': lines},
@@ -803,7 +803,7 @@ def summary_lines(R_o, R_h, R_p, CR, KP, MO, DEC):
     gi = g.set_index(['ym', 'ntype'])
     L_ = ['## 0. 요약', '',
           f"- cgst = 그 통과의 차 안 인원 ÷ 차 기준 인원 × 100(%): 기준 인원은 거의 47명(한 번만 지난 칸 가운데 값 {j['C_quantiles'].get('0.5', float('nan')):.1f}명, N30은 약 55명). 1절.",
-          f"- 카드 재차 × 지난 횟수는 같은 카드의 승하차 누적(사람×정류소)의 {j['selfcheck_ratio']:.2f}배뿐(48일 자체 점검) → 카드 재차의 크기는 낮게 잡힌 값, 모양, 달별 변화로만 씀.",
+          f"- 카드 재차 × 지난 횟수는 같은 카드의 승하차 누적(사람×정류소)의 {j['selfcheck_ratio']:.2f}배뿐(48일 자체 점검) → 카드 재차의 크기는 낮게 잡힌 값이라 모양과 달별 변화로만 씀.",
           f"- 평가기(현행, 기준 수요 k 0.25) vs 카드(2026-08~10): 칸 r 평일 {o.loc['평일', 'r_떠날때']:.3f}, 휴일전날 {o.loc['휴일전날', 'r_떠날때']:.3f}, "
           f"정류소 모양 r {p.loc['평일', 'r']:.3f}, {p.loc['휴일전날', 'r']:.3f}(노선마다 가운데 {p.loc['평일', 'r_노선마다_가운데']:.3f}, {p.loc['휴일전날', 'r_노선마다_가운데']:.3f}). "
           f"한 번 지날 때 인원 비(카드 ÷ 평가기) {o.loc['평일', '비_떠날때']:.3f}, {o.loc['휴일전날', '비_떠날때']:.3f}, 통과/밤 비 "

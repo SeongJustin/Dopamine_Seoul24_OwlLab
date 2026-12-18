@@ -24,7 +24,7 @@ def table():
             return None
         d = pd.read_csv(FILE, dtype=str, encoding='utf-8-sig')
         key = next((c for c in ('stop', 'stop_id', 'node_id', 'NODE_ID', 'id', '정류소ID') if c in d.columns), None)
-        assert key is not None and COL in d.columns, f'{FILE}: 정류소 ID 열, {COL} 열을 못 찾음 ({list(d.columns)[:12]})'
+        assert key is not None and COL in d.columns, f'{FILE}: 정류소 ID 열이나 {COL} 열을 못 찾음 ({list(d.columns)[:12]})'
         v = pd.to_numeric(d[COL], errors='coerce')
         if 'in_seoul' in d.columns:                            # 서울 밖 정류소(4곳)는 안전 자료가 서울 것뿐이라 '모름' → 가운데 값(stop_safety_설명.md)
             v = v.where(pd.to_numeric(d['in_seoul'], errors='coerce') != 0)

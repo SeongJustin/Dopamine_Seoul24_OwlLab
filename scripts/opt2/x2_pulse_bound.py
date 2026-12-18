@@ -6,9 +6,9 @@
   승객은 '걸어서 닿은 뒤 처음 오는 rb 운행'을 탐: 후보 운행 c마다 y_ec ∈ {0,1}, Σ_c y_ec + y_e0 = 1(y_e0 = 이어지는 운행 없음 → 대기 cap 40분),
      wait_e ≥ (d_c + δ_c) − (a_e + δ_ka) − w − M(1 − y_ec),  (d_c + δ_c) − (a_e + δ_ka) − w ≥ −M(1 − y_ec)  → 최소화가 첫 운행을 고름.
   비용: 평가기와 같은 갈아타기 벌점 c_x(w) = w(10분까지), 10 + 10(e^{(w−10)/10} − 1)(넘으면, 40분에서 멈춤)을 접선 여러 개로(볼록).
-  제약: N30은 움직이지 않음(공동 탐색과 같음). 같은 노선, 같은 기점 출발 순서 유지 및 앞뒤 출발 간격 ≥ 3분.
+  제약: N30은 움직이지 않음(공동 탐색과 같음). 같은 노선 및 같은 기점의 출발 순서 유지, 앞뒤 출발 간격 ≥ 3분.
         --mode even이면 앞뒤 간격을 현행의 0.7~1.3배로 묶음(처음 대기를 크게 해치지 않는 '이룰 수 있는' 상한), free면 간격 제한 없음(순수 상한).
-  목적: Σ f_e, c_x(wait_e) 최소. 같은 셈으로 현행 및 비교 안(공동 탐색 결과 등)의 값도 냄 → 공동 탐색이 상한의 몇 %를 얻었는지.
+  목적: Σ f_e × c_x(wait_e) 최소. 같은 셈으로 현행 및 비교 안(공동 탐색 결과 등)의 값도 냄 → 공동 탐색이 상한의 몇 %를 얻었는지.
 쓰기: python scripts/opt2/x2_pulse_bound.py <wd|he> [--plan base] [--cover 0.8] [--delta 10] [--mode even|free] [--time 900] [--compare a,b]
 출력: <OPT2_LOGS>/x2_pulse_bound_<밤>.md(덧붙임) 및 x2_shift_<밤>_<mode>_d<Δ>.json(운행별 δ)
 """
@@ -73,7 +73,7 @@ def build_events(X, st, cover):
 
 
 def det_cost(ev, st, shift=None, buffer=0.0):
-    """사건마다 첫 운행 대기 → Σ f 및 c_x, 평균 대기(분)"""
+    """사건마다 첫 운행 대기 → Σ f × c_x, 평균 대기(분)"""
     shift = shift or {}
     tot = wsum = fsum = 0.0
     for ra, ka, a0, rb, ib, w, f in ev:
@@ -153,10 +153,10 @@ def solve(ev, st, plan, delta, mode, tlim, bnd=None):
             g0 = d0 - a0 - w
             m1 = max(g0 + 2 * delta, 0.0)          # 제약마다 가장 작은 M(전체 M이면 풀이가 시간 안에 해를 못 찾음)
             m2 = max(2 * delta - g0, 0.0)
-            # wait ≥ g0 + δb − δa − m1(1 − y)  →  wait − δb + δa − m1 및 y ≥ g0 − m1
+            # wait ≥ g0 + δb − δa − m1(1 − y)  →  wait − δb + δa − m1 × y ≥ g0 − m1
             add([(W0 + e, 1.0), (db, -1.0), (da, 1.0), (c, -m1)], g0 - m1, np.inf)
             if m2 > 0:
-                # g0 + δb − δa ≥ −m2(1 − y)  →  δb − δa − m2 및 y ≥ −m2 − g0
+                # g0 + δb − δa ≥ −m2(1 − y)  →  δb − δa − m2 × y ≥ −m2 − g0
                 add([(db, 1.0), (da, -1.0), (c, -m2)], -m2 - g0, np.inf)
             else:
                 always = True                       # 어떻게 옮겨도 탈 수 있는 운행: 그 뒤 후보는 필요 없음
@@ -259,7 +259,7 @@ def local_search(ev, st, delta, mode, secs, seed=0, buffer=0.0, bnd=None):
                 nb[g] = (gl[i - 1] if i > 0 else -1, gl[i + 1] if i + 1 < len(gl) else -1)
     LO = np.array([bnd[rk][0] if bnd else (0.0 if rk[0] == 'N30' else -delta) for rk in runs])
     HI = np.array([bnd[rk][1] if bnd else (0.0 if rk[0] == 'N30' else delta) for rk in runs])
-    fixed = (HI - LO) < 0.5                                                     # 정수 옮김이 0뿐인 운행(첫차, N30 및 막차 범위가 좁은 것)
+    fixed = (HI - LO) < 0.5                                                     # 정수 옮김이 0뿐인 운행(첫차, N30 또는 막차 범위가 좁은 것)
 
     def ok(g, v, dl):
         if not (LO[g] - 1e-9 <= v <= HI[g] + 1e-9):
@@ -372,7 +372,7 @@ def main():
         c2, w2 = det_cost(ev2, st2, buffer=a.buffer)
         lines.append(f'| 비교: {cp}(같은 셈, 그 안의 운행으로 사건을 다시 만듦) | {c2:.1f} | {100 * (c2 - c0) / c0:+.1f}% | {w2:.2f} |')
     lines += ['', '읽는 법: 결정적(흔들림 없음) 셈이라 절대값은 평가기와 다름: 같은 셈 안에서 비율만 봄. even = 앞뒤 간격 현행의 0.7~1.3배(처음 대기를 크게 해치지 않음), '
-              'free = 간격 제한 없음(갈아타기만 본 순수 상한). 처음 대기, 혼잡은 목적에 없음.', '']
+              'free = 간격 제한 없음(갈아타기만 본 순수 상한). 처음 대기와 혼잡은 목적에 없음.', '']
     p = os.path.join(L, f'x2_pulse_bound_{nt}.md')
     with open(p, 'a', encoding='utf-8') as fh:
         fh.write('\n'.join(lines) + '\n')

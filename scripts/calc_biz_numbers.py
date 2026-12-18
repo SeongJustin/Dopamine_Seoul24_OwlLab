@@ -126,7 +126,7 @@ lines = [f'=== 사업성 숫자  {dt.datetime.now(KST):%Y-%m-%d %H:%M} ===',
          f'→ 세 출처 범위: 남은 역 {", ".join(GAP_ALL)}, 하룻밤 {M_LO}~{M_HI}분, 연 {man(Y_LO)}~{man(Y_HI)}원',
          f'비교: 버스 1대를 1년 더 두는 비용 {TOTAL_DAY:,}원(대당 하루) × 365 = {eok(BUS_YEAR)}원',
          f'가격(가정): 광역 지자체 연 {man(PRICE_METRO)}원, 특례시 연 {man(PRICE_CITY)}원, 사업자 리포트 건당 {man(PRICE_REPORT)}원',
-         f'시장: 1차 고객 광역 {N_METRO}곳 + 특례시 {N_CITY}곳 → 연 {eok(SAM)}원(구독), 3년 차 목표 연 {eok(SOM)}원 = 구독 {eok(SOM_SUB)}원(서울+광역 2, 특례시 2, 1차 시장의 {SOM_SUB / SAM:.0%})'
+         f'시장: 1차 고객 광역 {N_METRO}곳 + 특례시 {N_CITY}곳 → 연 {eok(SAM)}원(구독), 3년 차 목표 연 {eok(SOM)}원 = 구독 {eok(SOM_SUB)}원(서울+광역 2 및 특례시 2, 1차 시장의 {SOM_SUB / SAM:.0%})'
          f' + 사업자 리포트 {eok(SOM_REP)}원(연 20건, 1차 시장 밖)']
 print('\n'.join(lines))
 with open(os.path.join(MEMO, '사업성_숫자_결과.txt'), 'a', encoding='utf-8') as fh:

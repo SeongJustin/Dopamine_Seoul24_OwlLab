@@ -1,0 +1,1 @@
+{"v":1,"geo":false,"crowd_fc":false,"recs":true,"note":"public build (tools/build_repo.py): no '내 위치' button, no geolocation; no N-bus crowd forecast; recs = suggested times to head home (false to turn off)"}

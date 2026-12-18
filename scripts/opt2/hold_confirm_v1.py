@@ -12,7 +12,7 @@
       와 처음 대기, 갈아탈 때 대기, 못 탄 승객(갈아타다 못 탄 승객) 및 기다린 버스 분.
 사용: python hold_confirm_v1.py <wd|he> <정책 json 이름 또는 경로> [--start goal] [--n 200] [--workers 0] [--k 0.25]
       [--seed0 7000] [--plan-load] [--xmass alight|uniform] [--tag 이름]
-  xmass: 갈아탈 손님 기댓값: alight(그 차의 그 정류소행 승객 × 갈아탈 확률, 빠른 평가기와 같음) 및 uniform(시간대 흐름 ÷ 운행 수)
+  xmass: 갈아탈 손님 기댓값. alight(그 차의 그 정류소행 승객 × 갈아탈 확률, 빠른 평가기와 같음) 또는 uniform(시간대 흐름 ÷ 운행 수)
 출력: <OPT2_LOGS>/hold_confirm_v1_<이름>.md, _mean.csv 및 _diff.csv
 """
 import os, sys
@@ -177,7 +177,7 @@ def main():
                   f"{r.get('d_xfer_mean_wait', np.nan):.3f} ± {r['se_xfer_mean_wait']:.3f} | {r.get('d_stranded', np.nan):.2f} | "
                   f"{r.get('d_xfer_stranded', np.nan):.2f} | {r.get('d_hold_bus_min', np.nan):.1f} |")
     open(os.path.join(L_dir, base_nm + '.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print('저장:', base_nm + '.md', ', 끝', round(time.time() - t0), 's', flush=True)
+    print('저장:', base_nm + '.md', '/ 끝', round(time.time() - t0), 's', flush=True)
 
 
 if __name__ == '__main__':

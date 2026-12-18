@@ -242,7 +242,7 @@ def main():
         log(f'[{nt}] 밤 승차 합(23~05시, 밤 평균): 전체 8~10월 {a.sum():,.0f} → 11월 {b.sum():,.0f} (비 {b.sum() / a.sum():.3f})')
         log(tab.to_string())
         log('IPF 맞춤(노선, 승차, 하차, 재차 오차): ' + ' '.join(f'{r[0]}:{r[3]}' for r in rep))
-    log(f'저장 → {DATA}: board/runs/load_2611.parquet, stop_hour_2611.parquet(+meta), od_nov_평일, 휴일전날.npz')
+    log(f'저장 → {DATA}: board/runs/load_2611.parquet, stop_hour_2611.parquet(+meta), od_nov_<평일|휴일전날>.npz')
 
 
 if __name__ == '__main__':

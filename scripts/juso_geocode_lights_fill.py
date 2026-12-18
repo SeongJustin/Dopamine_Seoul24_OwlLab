@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """juso_geocode_lights.py 캐시에서 좌표가 빈 주소만 다시: 검색은 됐는데 좌표 API가 거절한 것은 천천히 재시도,
- 검색 결과 0건은 부번을 떼고 본번(예: 개포동 1057)으로 다시 검색(가까운 건물 근사: found 열에 'B:' 표시).
+ 검색 결과 0건은 부번을 떼고 본번(예: 개포동 1057)으로 다시 검색(가까운 건물 근사, found 열에 'B:' 표시).
  끝나면 juso_geocode_lights.py를 다시 돌려 좌표보충판을 만듦(캐시만 씀)."""
 import csv, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 from pyproj import Transformer

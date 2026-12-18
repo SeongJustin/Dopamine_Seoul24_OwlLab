@@ -48,7 +48,7 @@ def tm(lon, lat):
 
 
 def tmin(s):
-    """'23:30' 및 '27:12' → 21시부터 분(없으면 NaN)"""
+    """'23:30', '27:12' → 21시부터 분(없으면 NaN)"""
     out = []
     for v in s:
         m = re.match(r'^(\d{1,2}):(\d{2})', str(v)) if isinstance(v, str) else None
@@ -136,7 +136,7 @@ def main():
     f['routes_at_stop'] = gj['nroutes'].fillna(0).to_numpy()
     f['regular_last_max'] = gj['last_max'].to_numpy()
     f['regular_n_after24'] = gj['n_after24'].fillna(0).to_numpy()
-    # 장소 및 상권: 인허가(영업 중): 좌표정보는 중부원점 TM(EPSG:5174 및 Bessel) → 5186
+    # 장소 및 상권: 인허가(영업 중). 좌표정보는 중부원점 TM(EPSG:5174, Bessel) → 5186
     t5174 = Transformer.from_crs('EPSG:5174', 'EPSG:5186', always_xy=True)
     for nm, key in (('일반음식점', 'food'), ('단란주점영업', 'danran'), ('유흥주점영업', 'yuheung')):
         df = rd(RAW + f'인허가_야간영업/LOCALDATA_{nm}_서울_20261128.csv')

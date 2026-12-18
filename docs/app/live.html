@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="js/gzfetch.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N버스 위치 재생</title>
+<meta name="description" content="기록한 하룻밤의 N버스, 일반 버스, 반딧불이 위치 재생(실시간 아님)">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/live.css">
+</head>
+<body class="lv">
+<div class="lv-banner" role="note" aria-label="안내">
+  <p class="lv-btxt"><b>기록한 밤 재생: 실시간 아님</b> <span id="lv-bdate"></span></p>
+  <p class="lv-bsrc">위치 출처: 서울특별시 버스위치정보조회(getBusPosByRtid, getBusPosByRouteSt)</p>
+</div>
+<div id="lv-app">
+  <main id="lv-mapwrap">
+    <div id="lv-map" role="region" aria-label="버스 위치 재생 지도"></div>
+    <div class="lv-pick" id="lv-pick" hidden></div>
+    <div class="lv-hover" id="lv-hover" hidden></div>
+    <section class="lv-play" id="lv-play" aria-label="재생 조절">
+      <button type="button" class="lv-pp" id="lv-pp" aria-label="재생" title="재생 및 멈춤(스페이스)"><span class="ic-play" aria-hidden="true"></span></button>
+      <div class="lv-clock" aria-live="off">
+        <b id="lv-time">--:--</b>
+        <small id="lv-day">&nbsp;</small>
+      </div>
+      <div class="seg lv-speed" id="lv-speed" role="group" aria-label="재생 배속">
+        <button type="button" data-x="30" aria-pressed="false">×30</button>
+        <button type="button" data-x="120" aria-pressed="true">×120</button>
+        <button type="button" data-x="300" aria-pressed="false">×300</button>
+      </div>
+      <div class="lv-bar">
+        <canvas id="lv-spark" aria-hidden="true"></canvas>
+        <input type="range" id="lv-slider" min="0" max="1" step="30" value="0" aria-label="재생 시각">
+        <div class="lv-ticks" id="lv-ticks" aria-hidden="true"></div>
+      </div>
+    </section>
+    <div class="lv-loading" id="lv-loading" role="status">기록을 불러오는 중…</div>
+  </main>
+
+  <aside id="lv-panel" aria-label="재생 정보 및 거르기">
+    <header class="top">
+      <h1>N버스 위치 재생</h1>
+      <p class="sub"><b id="lv-night">그 밤</b> 기록 <a href="index.html">막차계산기로 →</a></p>
+    </header>
+
+    <section id="lv-detail" class="lv-detail" aria-live="polite" aria-label="고른 버스 및 정류소">
+      <p class="lv-empty">지도에서 <b>버스</b>나 <b>N버스 정류소</b>를 눌러 보세요.</p>
+    </section>
+
+    <section class="lv-sec" aria-labelledby="lv-h-kind">
+      <h2 id="lv-h-kind">버스 종류 <small id="lv-at">재생 시각 운행 대수</small></h2>
+      <div class="lv-kinds" id="lv-kinds" role="group" aria-label="버스 종류 거르기">
+        <button type="button" data-kind="n" aria-pressed="true"><i class="sw n" aria-hidden="true"></i><span class="k">N버스</span><b id="lv-cn">0</b><small>대</small></button>
+        <button type="button" data-kind="r" aria-pressed="true"><i class="sw r" aria-hidden="true"></i><span class="k">일반 버스</span><b id="lv-cr">0</b><small>대</small></button>
+        <button type="button" data-kind="f" aria-pressed="true"><i class="sw f" aria-hidden="true"></i><span class="k">반딧불이</span><b id="lv-cf">0</b><small>대</small></button>
+      </div>
+      <p class="lv-note" id="lv-rnote">일반 버스: 막차 기록 노선 및 시간대만</p>
+    </section>
+
+    <section class="lv-sec" aria-labelledby="lv-h-route">
+      <h2 id="lv-h-route">N버스 노선</h2>
+      <div class="chips lv-routes" id="lv-routes" role="group" aria-label="N버스 노선 거르기"></div>
+    </section>
+
+    <section class="lv-sec lv-legend" aria-labelledby="lv-h-leg">
+      <h2 id="lv-h-leg">지도 보기</h2>
+      <ul>
+        <li><i class="dot n" aria-hidden="true"></i>N버스(꼬리: 지나온 길)<i class="dot n last" aria-hidden="true"></i>막차</li>
+        <li><i class="dot r" aria-hidden="true"></i>일반 버스<i class="dot f" aria-hidden="true" style="margin-left:12px"></i>반딧불이(심야 맞춤버스)</li>
+        <li><i class="dot n hold" aria-hidden="true"></i>흐린 점: 마지막 기록 위치(최대 15분)</li>
+        <li><i class="stopm" aria-hidden="true"></i>N버스 정류소(확대 또는 노선 선택 시)</li>
+      </ul>
+    </section>
+
+    <details class="foot lv-about" id="lv-about">
+      <summary>자료 및 출처</summary>
+      <div id="lv-aboutx"></div>
+    </details>
+  </aside>
+</div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/protomaps-leaflet.js"></script>
+<script src="js/live.js"></script>
+<script src="js/backlink.js" data-home="console"></script>
+</body>
+</html>

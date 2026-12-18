@@ -97,7 +97,7 @@ if __name__ == '__main__':
     with contextlib.redirect_stdout(buf):
         print(f'=== 신경망 예측용(nn) 대 XGBoost 예측용(gb), 지금 방법(cm): 밤 단위 짝 붓스트랩 {B:,}번 '
               f'({time.strftime("%Y-%m-%d %H:%M")}) ===')
-        print('차이 = 앞 - 뒤(작을수록 앞이 나음), [95% 구간], P(앞<뒤). 노선-밤, 망-시간은 %p')
+        print('차이 = 앞 - 뒤(작을수록 앞이 나음), [95% 구간], P(앞<뒤). 노선-밤과 망-시간은 %p')
         main()
     print(buf.getvalue(), end='')
     with open(out, 'w', encoding='utf-8') as f:

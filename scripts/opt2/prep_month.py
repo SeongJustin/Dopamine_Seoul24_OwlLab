@@ -17,7 +17,7 @@
   공휴일(밤 유형): prep_nov는 불러올 때 01_원천데이터/달력_특일의 공휴일 표를 읽는다(모듈 맨 위 'HOL = holidays()').
     이 스크립트는 01_원천데이터를 읽지 않으려고 환경 변수 PREP_NOV_HOL_EXTERNAL로 prep_nov의 표 읽기를 건너뛰고 HOL만 바꿔 넣으며(나머지 코드는 그대로),
     공휴일은 딥러닝 패널 달력(패널/panel_v1.npz의 CAL today_off 및 next_off: 같은 공휴일 표 + 2023-12-25)에서 얻는다.
-    밤 유형 규칙(다음 날이 토, 일 및 공휴일이면 휴일전날)은 prep_nov.night_type 그대로. 패널 범위 밖의 달은 --hol-file로 공휴일 표를 줌.
+    밤 유형 규칙(다음 날이 토, 일 또는 공휴일이면 휴일전날)은 prep_nov.night_type 그대로. 패널 범위 밖의 달은 --hol-file로 공휴일 표를 줌.
   정류장 순서 확인: 노선마다 TOPIS 순서별 정류소 ID가 routes.json과 다른 칸(승차 및 재차)과 그 칸의 밤 승차 몫을 meta에 적음
     (옛 달은 노선이 바뀌었을 수 있음. 대상표의 승차는 지금 N버스 정류소만 남긴 표라, 없어진 정류소의 승차는 아예 없음 → 재차로 봄).
   노선 모양이 바뀐 노선 옮기기(기본 켬, --no-remap으로 끔): 재차 표의 순서별 출발 정류소가 routes.json과 다른 노선만(2026-08~11은 없음 →
@@ -30,8 +30,8 @@
   --rule opb(변형): 밤을 뺄지 볼 때 운행 표 대신 승차 및 재차 표를 봄(stop_hour_b). 2025년 12월은 대상표에 운행 줄이 빠진 날이 많아
     op로는 평일 2 및 휴일 전날 1밤만 남음 → opb로 만든 파일은 꼬리표 끝에 b(od_m202512b_*). 기본(op)과 섞지 말고 따로 견줄 것.
 
-입력: 02_가공데이터/딥러닝/대상/{승차,운행,재차}/*.parquet 및 02_가공데이터/2단계_최적화/routes.json(prep_opday와 같음)
-      - 02_가공데이터/딥러닝/패널/panel_v1.npz(CAL만) 및 panel_v1_meta.json
+입력: 02_가공데이터/딥러닝/대상/{승차,운행,재차}/*.parquet, 02_가공데이터/2단계_최적화/routes.json(prep_opday와 같음),
+      02_가공데이터/딥러닝/패널/panel_v1.npz(CAL만) 및 panel_v1_meta.json
 출력(--out, 기본 02_가공데이터/2단계_최적화_운행일: 이미 있는 파일은 건너뛰고 덮어쓰지 않음):
   od_m<YYYYMM>_<평일|휴일전날>.npz        평가기(sim.Net)는 OPT2_ODSFX=_m<YYYYMM>로 읽음
   od_m<YYYYMM>_<평일|휴일전날>_meta.json  밤 수, 밤 목록, 뺀 밤과 까닭, 밤 승차(23~05시) 밤마다, 평균, 노선별, IPF 오차, 정류장 순서 확인 및 입력 파일
@@ -211,7 +211,7 @@ def seq_check(pn, R, board, load):
 def align_load(sub, ids, occ):
     """한 노선의 재차 줄(그 날짜 TOPIS 순서)을 지금 노선(routes.json) 순서로 맞춤: 날짜마다 따로.
     옛 정류소 줄을 순서대로 보며 지금 노선에도 있는 정류소(닻, 순서가 늘어나는 것만)끼리 짝짓고,
-    닻 a → 다음 닻 b 사이의 옛 구간 g_old개를 지금 구간 g_cur개에 비례로 붙임(i번째 지금 구간 ← 옛 구간 floor(i 및 g_old/g_cur)).
+    닻 a → 다음 닻 b 사이의 옛 구간 g_old개를 지금 구간 g_cur개에 비례로 붙임(i번째 지금 구간 ← 옛 구간 floor(i × g_old/g_cur)).
       g_old = g_cur = 1: 그대로 옮김 / 새 정류소만 낌(g_old 1 < g_cur): 앞 구간 값을 이어 씀(그 정류소에서 타고 내린 사람 0)
       정류소 ID만 바뀜(g_old = g_cur): 순서대로 이름만 바꿈 / 옛 정류소 여럿이 다른 정류소 여럿으로 바뀜(예: N75 2026-07 전 회차 쪽):
       비례로 나눔: 옛 회차 정류소에서 내린 사람이 지금 노선의 비슷한 자리에서 내림(앞 구간 값을 그대로 이으면 회차를 지나 타는 사람이 생김)
@@ -256,7 +256,7 @@ def align_load(sub, ids, occ):
 
 
 def remap(pn, R, board, runs, load):
-    """노선 모양이 routes.json과 다른 노선(재차 표의 순서별 출발 정류소 ID가 하나라도 다름: 예: N61 및 N75는 2026년 7월 전, N16은 6월 전)만
+    """노선 모양이 routes.json과 다른 노선(재차 표의 순서별 출발 정류소 ID가 하나라도 다름. 예: N61 및 N75는 2026년 7월 전, N16은 6월 전)만
     지금 노선 순서로 옮김. 노선 모양이 같은 노선 및 날짜는 손대지 않음(2026-08~11은 해당 없음 → 8~10월 회귀 시험에 영향 없음).
       재차: align_load(닻 정류소 사이를 비례로 붙임).
       승차 및 운행: 정류소 ID로 지금 노선 순서에 붙임(같은 정류소가 두 번이면 순서가 가까운 쪽: 딥러닝 패널 map_nodes와 같은 규칙).
@@ -430,7 +430,7 @@ def build_window(pn, po, R, n0, n1, tag, types_, out_dir, label, hol_src, rule='
     else:
         H, meta = po.stop_hour(runs, board, load, 'op', n0, n1)
     log(f"밤({rule}): 평일 {meta['nights'].get('평일', 0)}, 휴일전날 {meta['nights'].get('휴일전날', 0)}, 뺀 밤 {meta['dropped']}"
-        f" (반쪽 {meta['dropped_half']}, 낮음 {meta['dropped_low']}, d, d+1 줄 나쁨 {meta['dropped_rows']})"
+        f" (반쪽 {meta['dropped_half']}, 낮음 {meta['dropped_low']}, d나 d+1 줄 나쁨 {meta['dropped_rows']})"
         f", 밤 승차(23~05시) 평균 {meta['board_23_05_per_night_mean']}")
     sh = os.path.join(out_dir, f'stop_hour{tag}.parquet')
     if not os.path.exists(sh):
@@ -563,7 +563,7 @@ def main():
     ap.add_argument('--out', default=OUT_DEF)
     ap.add_argument('--compare', default=None, help='--range 뒤 운행일 폴더 od<이 꼬리표>_<밤 유형>.npz와 견줌("" = 8~10월 op)')
     ap.add_argument('--hol-file', default='', help='패널 달력 범위 밖 달용 공휴일 표(locdate, isHoliday)')
-    ap.add_argument('--rule', choices=['op', 'opb'], default='op', help='op = prep_opday와 같음(기본), opb = 밤 고르기에 운행 대신 승차, 재차(꼬리표 끝에 b)')
+    ap.add_argument('--rule', choices=['op', 'opb'], default='op', help='op = prep_opday와 같음(기본), opb = 밤 고르기에 운행 대신 승차 및 재차(꼬리표 끝에 b)')
     ap.add_argument('--no-remap', action='store_true', help='노선 모양이 다른 달도 정류소 순서 그대로(옮기지 않음, 확인용)')
     ap.add_argument('--table', action='store_true')
     a = ap.parse_args()

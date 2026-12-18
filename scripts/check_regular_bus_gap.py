@@ -207,7 +207,7 @@ with open(os.path.join(OUT, '토요일공백_일반버스포함.csv'), 'w', enco
 KST = dt.timezone(dt.timedelta(hours=9))
 fmt = lambda m: f'{m // 60:02d}:{m % 60:02d}'
 lines = [f'=== 1단계 점검: 토요일 막차 공백에 일반 버스 넣기  {dt.datetime.now(KST):%Y-%m-%d %H:%M} ===',
-         f'자료: OA-21220 정류장, 노선별 시간대별 운행횟수 {", ".join(MONTHS)}, 토요일 {len(sat)}일({sat[0] if sat else "-"}~{sat[-1] if sat else "-"}), 역 {NEAR_M}m 안 모든 정류장, N, 심야 노선 뺀 모든 노선',
+         f'자료: OA-21220 정류장 및 노선별 시간대별 운행횟수 {", ".join(MONTHS)}, 토요일 {len(sat)}일({sat[0] if sat else "-"}~{sat[-1] if sat else "-"}), 역 {NEAR_M}m 안 모든 정류장, N 및 심야 노선을 뺀 모든 노선',
          '[확인] 00시, 01시 칸은 그 날짜 밤(운행일 기준): 휴일 다음 평일 00시가 평소 수준, 휴일 당일 00시가 줄어듦']
 for src in SRC:
     v = res[src]
@@ -234,7 +234,7 @@ if med_all:
     lines.append('서울 전체 토요일 밤 정류장 통과 횟수(토요일 중앙값): N 아닌 모든 노선(경기, 인천 포함): ' + ' → '.join(f'{int(h) % 24:02d}시 {med_all["일반"][h]:,.0f}' for h in hs)
                  + ' | 서울 시내버스(간선, 지선, 순환, 마을)만: ' + ' → '.join(f'{int(h) % 24:02d}시 {med_all["시내"][h]:,.0f}' for h in hs)
                  + ' | N 노선: ' + ' → '.join(f'{int(h) % 24:02d}시 {med_all["N"][h]:,.0f}' for h in hs))
-    lines.append('주의: 03시 칸 일반 노선 운행에는 그 운행일 아침 첫차(03:5x)가 섞임: 이어지는 칸은 02시까지만 봄')
+    lines.append('주의: 03시 칸 일반 노선 운행에는 그 운행일 아침 첫차(03:5x)가 섞여, 이어지는 칸은 02시까지만 봄')
 lines.append('범위 뜻: 하한=일반 버스가 마지막 운행 칸 끝까지 다녔다고 볼 때, 상한=그 칸 시작(또는 막차 시각)에 끊겼다고 볼 때. 방향은 따지지 않음(아무 노선이나)')
 summ = {'months': MONTHS, 'saturdays': sat, 'citywide_sat_median': med_all, 'by_source': {}}
 for src in SRC:

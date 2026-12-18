@@ -12,18 +12,18 @@
 출력
   02_가공데이터/딥러닝/패널/static_nodes_v2.parquet 및 static_nodes_v2_meta.json
   02_가공데이터/2단계_최적화/stop_safety.csv(utf-8-sig, stop = 9자리 정류소 ID 글자) 및 stop_safety_설명.md
-새 열(반경 및 거리는 WGS84 → EPSG:5186 미터, cKDTree: static_nodes.py와 같은 방법, 반경 경계 포함)
+새 열(반경 및 거리는 WGS84 → EPSG:5186 미터, cKDTree(static_nodes.py와 같은 방법), 반경 경계 포함)
   s2_<자료>_250 및 _500: 반경 안 개수(보안등 표준은 설치개수 합, 스마트폴은 수량 합, 나머지는 점 수)
-      light_std 보안등(표준데이터), light_poi 보안등(공통POI), streetlight 가로등, smartpole 스마트폴 및 anshim_fac 안심귀갓길 시설물
-      jikimi 안심지킴이집, cvs 영업 중 편의점 및 rest 영업 중 휴게음식점 전체
-  s2_dist_<자료>: 가장 가까운 곳까지 m: streetlight, cvs, taxi(택시승차대), police(지구대 및 파출소, 좌표 파일이 없으면 NaN)
-      - anshim_route(안심귀갓길 뼈대: 시설물 점을 길마다 최소 신장 트리로 이은 선, 300m 넘는 연결은 끊음)
-  s2_taas_<종류>_300 및 _500: TAAS 다발지 곳 수(조회 연도가 달라도 중심 30m 안이면 한 곳): ped 보행자, old 보행노인, drunk 음주 및 risk 사고위험지역
+      light_std 보안등(표준데이터), light_poi 보안등(공통POI), streetlight 가로등, smartpole 스마트폴, anshim_fac 안심귀갓길 시설물,
+      jikimi 안심지킴이집, cvs 영업 중 편의점, rest 영업 중 휴게음식점 전체
+  s2_dist_<자료>: 가장 가까운 곳까지 거리(m). streetlight, cvs, taxi(택시승차대), police(지구대 및 파출소, 좌표 파일이 없으면 NaN),
+      anshim_route(안심귀갓길 뼈대: 시설물 점을 길마다 최소 신장 트리로 이은 선, 300m 넘는 연결은 끊음)
+  s2_taas_<종류>_300 및 _500: TAAS 다발지 곳 수(조회 연도가 달라도 중심 30m 안이면 한 곳). ped 보행자, old 보행노인, drunk 음주, risk 사고위험지역
   s2_gu_cctv_km2: 소속 구의 범죄예방 및 수사용 CCTV 대수 ÷ 구 넓이(가장 최근 시점). 서울 밖 노드는 NaN
   s2_light_std_dense 및 s2_light_poi_dense: 소속 구가 그 보안등 자료로 '촘촘'(서울 경계 안 점이 ㎢당 100개 이상)이면 1, 아니면 0(서울 밖 0)
   s2_crime_<층>_<값>: 범죄주의구간 정류소 파일이 있을 때만(정류소 ID로 붙임, 없으면 열 없음: 파일이 생긴 뒤 다시 돌리면 붙음)
 시험(돌 때마다. 하나라도 어긋나면 멈추고 아무것도 쓰지 않음)
-  ① 노드 20개를 무작위로 골라 모든 개수, 거리 열을 전수 계산과 비교 ② 기존 열 및 행 순서가 static_nodes.parquet와 같음
+  ① 노드 20개를 무작위로 골라 모든 개수 및 거리 열을 전수 계산과 비교 ② 기존 열 및 행 순서가 static_nodes.parquet와 같음
   ③ 모든 자료 점이 서울 상자 안 ④ stop_safety의 stop이 routes.json 정류소와 1:1, 점수 0~1
 돌리기(프로젝트 맨 위): python scripts/dl/static_nodes_v2.py   (필요: numpy, pandas, pyarrow, shapely, scipy, openpyxl 및 pyproj)
   한 프로세스(병렬 없음), 1분 안팎.
@@ -198,7 +198,7 @@ def stop_safety(L, crime):
             xy_conflict += int((r['lon'], r['lat']) != (float(s['x']), float(s['y'])))
             r['routes'].add(rn)
     st = pd.DataFrame(list(rows.values())).sort_values('stop').reset_index(drop=True)
-    st['routes'] = st['routes'].map(lambda x: ', '.join(sorted(x)))
+    st['routes'] = st['routes'].map(lambda x: '·'.join(sorted(x)))
     st['gu'] = gu_names(st['lon'], st['lat']).fillna('').to_numpy()
     st['in_seoul'] = (st['gu'] != '').astype(int)
     P = S.tm(st['lon'], st['lat'])
@@ -245,7 +245,7 @@ def write_md(st, U, L, meta_s):
     none_d = sorted(set(G['names']) - set(std_d) - set(poi_d))
     sl = L['streetlight']['meta']
     kor = {'p_cctv': 'CCTV 카메라 대수(방범 목적)', 'p_bell': '안전비상벨 수', 'p_cvs': '영업 중 편의점 수',
-           'p_police': '가장 가까운 지구대, 파출소까지 거리(가까울수록 높음)', 'p_crime': '범죄주의구간 등급(전체, 66m 안 최고: 낮을수록 높음)'}
+           'p_police': '가장 가까운 지구대 및 파출소까지 거리(가까울수록 높음)', 'p_crime': '범죄주의구간 등급(전체, 66m 안 최고: 낮을수록 높음)'}
     q = st['safety_u'].quantile([0.1, 0.5, 0.9]).round(3).tolist()
     pol = L.get('police', {}).get('meta', {})
     lines = [
@@ -278,7 +278,7 @@ def write_md(st, U, L, meta_s):
         f'- 가로등(OA-22205, {sl["kept"]:,}개): 점이 있는 구 {sl["gu_covered"]}개(강북구 0개), 구별 ㎢당 '
         f'{min(sl["gu_per_km2"].values()):.1f}~{max(sl["gu_per_km2"].values()):.1f}개로 고르지 않음. 관리번호가 올림픽대로, 강변북로, 교량, 지하차도 등 '
         '서울시 관리 도로 위주라 골목 밝기를 뜻하지 않습니다 → 점수에서 뺌(값은 `streetlight_250`에 참고로 둠).',
-        '- 지구대, 파출소: 좌표 파일이 있으면 씁니다' + (f'(이 결과: {pol.get("kept", 0)}곳, 주소와 다른 곳을 찾은 {len(pol.get("dropped_address_mismatch", []))}곳은 뺌).' if pol else '(이 결과에는 없어 뺌).'),
+        '- 지구대 및 파출소: 좌표 파일이 있으면 씁니다' + (f'(이 결과: {pol.get("kept", 0)}곳, 주소와 다른 곳을 찾은 {len(pol.get("dropped_address_mismatch", []))}곳은 뺌).' if pol else '(이 결과에는 없어 뺌).'),
         '- 범죄주의구간: `01_원천데이터/안전_야간/범죄주의구간/범죄주의구간_N버스정류소_*.csv`가 있으면 `p_crime`으로 들어갑니다'
         + (' (이 결과에 들어감).' if 'p_crime' in U else ' (이 결과에는 파일이 없어 빠짐: 파일이 생긴 뒤 코드를 다시 돌리면 들어감).'),
         '',
@@ -296,14 +296,14 @@ def write_md(st, U, L, meta_s):
         '|---|---|',
         '| stop, name, routes, lon, lat, gu | 정류소 ID(글자), 이름, 지나는 N노선, 좌표, 구 |',
         '| in_seoul | 서울 경계 안이면 1, 밖이면 0(밖은 자료가 없어 점수가 낮게 나옴) |',
-        f'| cctv_cam_250 | 반경 {R_STOP} m 안 CCTV 카메라 대수(생활방범, 어린이보호, 다목적, 차량방범, v7 막차계산기와 같은 거르기) |',
-        f'| bell_250 | 반경 {R_STOP} m 안 안전비상벨(화장실, 건물, 주차장 안 제외, v7과 같음) |',
+        f'| cctv_cam_250 | 반경 {R_STOP} m 안 CCTV 카메라 대수(생활방범, 어린이보호, 다목적, 차량방범, 막차계산기 build_walk_safe_cb.py와 같은 거르기) |',
+        f'| bell_250 | 반경 {R_STOP} m 안 안전비상벨(화장실, 건물, 주차장 안 제외, build_walk_safe_cb.py와 같음) |',
         f'| cvs_250 | 반경 {R_STOP} m 안 영업 중 편의점(휴게음식점 인허가, 2026-12-09) |',
-        '| police_m | 가장 가까운 지구대, 파출소까지 m(좌표 파일 없으면 빈칸) |',
+        '| police_m | 가장 가까운 지구대 및 파출소까지 m(좌표 파일 없으면 빈칸) |',
         '| crime_all_max66 | 범죄주의구간 전체 층 66m 안 최고 등급(파일이 있을 때만, 주의구간이 없으면 0) |',
         f'| streetlight_250 | 반경 {R_STOP} m 안 가로등(참고, 점수에 안 씀) |',
         f'| light_std_250, light_poi_250 | 반경 {R_STOP} m 안 보안등: 표준데이터 설치개수 합, 공통POI 점 수 |',
-        '| light_src, light_250 | 이 정류소 구에서 쓰는 보안등 자료(std, poi, 빈칸)와 그 개수 |',
+        '| light_src, light_250 | 이 정류소 구에서 쓰는 보안등 자료(std, poi 또는 빈칸)와 그 개수 |',
         '| p_* | 요소별 백분위(0~1, 높을수록 안전) |',
         '| n_u, n_all | safety_u, safety_all에 들어간 요소 수 |',
         '| safety_u_mean, safety_all_mean | 백분위 평균 |',
@@ -312,8 +312,8 @@ def write_md(st, U, L, meta_s):
         '## 4. 결과',
         f'- 정류소 {len(st):,}곳, safety_u 10% / 50% / 90% = {q[0]} / {q[1]} / {q[2]}',
         f'- safety_all에 보안등이 들어간 정류소 {int(st["p_light"].notna().sum()):,}곳 (std {int((st["light_src"] == "std").sum())}, poi {int((st["light_src"] == "poi").sum())})',
-        '- 점수는 시설이 "얼마나 있는가"를 잰 것이지 실제 범죄, 사고 위험을 잰 것이 아닙니다(범죄주의구간이 들어가면 그 몫만큼 위험을 반영).',
-        '- 자료 날짜: CCTV, 비상벨 2026-11-28, 편의점 2026-12-09, 지구대 좌표 2026-12-09, 보안등 표준 기관별 2018-05~2026-11(동대문 없음), 공통POI 2026-12-09.',
+        '- 점수는 시설이 "얼마나 있는가"를 잰 것이지 실제 범죄나 사고 위험을 잰 것이 아닙니다(범죄주의구간이 들어가면 그 몫만큼 위험을 반영).',
+        '- 자료 날짜: CCTV 및 비상벨 2026-11-28, 편의점 2026-12-09, 지구대 좌표 2026-12-09, 보안등 표준 기관별 2018-05~2026-11(동대문 없음), 공통POI 2026-12-09.',
     ]
     write_text(SAFE_MD, '\n'.join(lines) + '\n')
 
@@ -336,12 +336,12 @@ def col_meta(L, gm, rg_info, crime_meta, U):
         if key in L:
             C[f's2_dist_{key}'] = dict(desc=f'가장 가까운 {L[key]["name"]}까지 거리', unit='m', **src(key))
         else:
-            C[f's2_dist_{key}'] = dict(desc='가장 가까운 지구대, 파출소까지 거리', unit='m', files=[], date='',
+            C[f's2_dist_{key}'] = dict(desc='가장 가까운 지구대 및 파출소까지 거리', unit='m', files=[], date='',
                                        notes=['좌표 파일(01_원천데이터/안전_야간/경찰_지구대파출소/*좌표*.csv)이 없어 NaN'])
     C['s2_dist_anshim_route'] = dict(desc='가장 가까운 안심귀갓길 뼈대(시설물 점을 길마다 최소 신장 트리로 이은 선)까지 거리', unit='m',
                                      **src('anshim_fac'), skeleton=rg_info,
                                      caveat='안심귀갓길 선 자료가 없음(OA-21697도 점 자료). 시설물이 성긴 길은 실제 길과 수십 m 다를 수 있음')
-    C['s2_gu_cctv_km2'] = dict(desc='소속 구 범죄예방, 수사용 CCTV 대수 ÷ 구 넓이', unit='대/㎢', files=gm['files'],
+    C['s2_gu_cctv_km2'] = dict(desc='소속 구 범죄예방 및 수사용 CCTV 대수 ÷ 구 넓이', unit='대/㎢', files=gm['files'],
                                date=f'{gm["latest_file_asof"]} 파일의 {gm["latest_column"]} 열', notes=[gm['rule'], '서울 밖 노드는 NaN'])
     for k in ('light_std', 'light_poi'):
         C[f's2_{k}_dense'] = dict(desc=f'소속 구가 {L[k]["name"]} 자료로 촘촘하면 1(서울 경계 안 점 ㎢당 {S.DENSE_KM2:.0f}개 이상), 아니면 0(서울 밖 0)',
@@ -371,7 +371,7 @@ def main():
     bt = brute_test(F, P, L, rgeoms)
     tests['brute_force_20_nodes'] = bt
     assert not bt['mismatches'], f'전수 계산과 다름: {bt["mismatches"][:5]}'
-    assert out[list(base.columns)].equals(base), '기존 열, 행 순서가 바뀜'
+    assert out[list(base.columns)].equals(base), '기존 열 및 행 순서가 바뀜'
     tests['row_order_and_old_columns_unchanged'] = True
     bb = {k: dict(kept=v['meta']['kept'], dropped_outside_bbox=v['meta']['dropped_outside_bbox'], dropped_no_xy=v['meta']['dropped_no_xy'],
                   all_inside_bbox=bool(S.in_bbox(v['lon'], v['lat']).all())) for k, v in L.items()}
@@ -404,7 +404,7 @@ def main():
     meta = dict(made=f'{datetime.now():%Y-%m-%d %H:%M}', script='scripts/dl/static_nodes_v2.py', sources_module='scripts/dl/night_safety_sources.py',
                 input=S.rel(IN), output=S.rel(OUT), rows=int(len(out)), old_columns=len(base.columns), new_columns=newcols,
                 crs='반경, 거리: WGS84 → EPSG:5186(서울 중부 TM) 미터, cKDTree 반경 경계 포함',
-                bbox=dict(lon=S.BBOX[:2], lat=S.BBOX[2:], rule='열린 구간, 밖의 점은 버림(v7과 같은 상자)'),
+                bbox=dict(lon=S.BBOX[:2], lat=S.BBOX[2:], rule='열린 구간, 밖의 점은 버림(build_walk_safe_cb.py와 같은 상자)'),
                 dense_rule=f'보안등 자료가 구 단위로 촘촘: 서울 경계 안 점 수 ÷ 구 넓이 ≥ {S.DENSE_KM2:.0f}/㎢ (자연 경계: 표준 노원 164, 서대문 27, POI 도봉 162, 강남 30)',
                 columns=col_meta(L, gm, rg_info, crime_meta, U), column_stats=desc.to_dict(orient='index'),
                 sources={k: v['meta'] for k, v in L.items()}, gu_cctv=gm, crime_caution=crime_meta,

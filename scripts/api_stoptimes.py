@@ -227,7 +227,7 @@ def targets():
                 seen.append(ars)
             elif st not in out[ars][4]:
                 out[ars][4].append(st)
-    return [out[a][:4] + [', '.join(out[a][4]), out[a][5]] for a in seen], order, missing
+    return [out[a][:4] + ['·'.join(out[a][4]), out[a][5]] for a in seen], order, missing
 
 
 def done_ids(path):
@@ -254,7 +254,7 @@ def main():
     cap = 985 if test else CAP_STA                       # 동작 확인은 3회뿐이라 로거와 같은 상한(985)
     tg, order, missing = targets()
     if test:
-        tg = [next(t for t in tg if s in t[4].split(', ')) for s in TEST_ST if any(s in t[4].split(', ') for t in tg)]
+        tg = [next(t for t in tg if s in t[4].split('·')) for s in TEST_ST if any(s in t[4].split('·') for t in tg)]
     folder = os.path.join(OUT, ('test_' + now.strftime('%Y%m%d_%H%M')) if test else f'{now:%Y%m%d}_{dt_}')
     os.makedirs(folder, exist_ok=True)
     LOGFILE = os.path.join(folder, '기록_로그.txt')
@@ -279,7 +279,7 @@ def main():
             w.writerow(['조회시각', '운행표', '조회_arsId'] + COLS)
         for k, (ars, sid, nm, grp, sts, d) in enumerate(todo):
             if used('sta') >= cap:
-                note = f'오늘 정류소 조회가 상한({cap}회)에 닿아 멈춤: 같은 날 다시 실행하면 이어받고, 다른 날은 그날 운행표로 새 폴더에 받습니다.'
+                note = f'오늘 정류소 조회가 상한({cap}회)에 닿아 멈춤. 같은 날 다시 실행하면 이어받고, 다른 날은 그날 운행표로 새 폴더에 받습니다.'
                 break
             st, body = call(f'{WS}stationinfo/getStationByUid?serviceKey={KEY}&arsId={ars}&resultType=json')
             add_count('sta')

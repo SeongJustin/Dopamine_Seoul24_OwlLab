@@ -7,18 +7,18 @@
 fastcost5.plan_matrix, sim.Net(speed=True) 구간 시간). 한 대가 한 바퀴를 마치고 쉰 뒤에 다음 바퀴를 탈 수 있다고 보고
 동시에 묶여 있는 차량 수의 최댓값을 셈(구간 그래프라 이 값이 그 노선 혼자서 쓰는 최소 차량 수).
   conc10  = 바퀴마다 10분 쉼(opt_v6.max_conc 및 policy_trim과 같은 셈)
-  conclaw = 바퀴 시간에 따라 10, 15 및 30분 쉼(규정)
+  conclaw = 바퀴 시간에 따라 10, 15 또는 30분 쉼(규정)
   _dep    = 출발 끝(기점)마다 따로 셈해 더함(차가 제 기점으로 돌아오는 경우의 필요 대수, 위의 값보다 크거나 같음)
 현행(base)보다 차가 더 드는 노선을 따로 적음. 종점에서 쉬는 노선이면 1회 운행이 반 바퀴라 규정 휴식이 더 짧을 수 있음:
 여기 셈은 한 바퀴 기준(보수적인 쪽).
   conc_rule 및 conc_rule_dep = 아래 휴식 규칙(REST_RULE)으로 센 값
 
-휴식 규칙 한 곳: opt_v6(시간표 목적식의 차량 벌점), rest_law_fix(규정 맞춤) 및 fare_offset(증차 비용),
-final_rank(마지막 가능성 검사), duty_gap_check(근무 점검)가 모두 이 파일의 rest_rule, rest_min 및 need를 씀.
-  LAW_RT  (기본 및 적용 규칙) 시행규칙 제44조의6 제1항 괄호: 종점에서 쉬지 않고 회차하면 1회 운행 = 기점→종점→기점 한 바퀴, 그 시간으로 10, 15 및 30분, 기점에서 쉼(우리 시간표의 운영).
-  LAW_OW  종점에서도 쉬는 운영으로 바꿀 때(제1항 본문): 1회 운행 = 기점→종점, 종점→기점. 편도마다 그 시간으로 10, 15 및 30분을 쉼.
+휴식 규칙 한 곳: opt_v6(시간표 목적식의 차량 벌점), rest_law_fix(규정 맞춤), fare_offset(증차 비용),
+final_rank(마지막 가능성 검사) 및 duty_gap_check(근무 점검)가 모두 이 파일의 rest_rule, rest_min 및 need를 씀.
+  LAW_RT  (기본 및 적용 규칙) 시행규칙 제44조의6 제1항 괄호: 종점에서 쉬지 않고 회차하면 1회 운행 = 기점→종점→기점 한 바퀴, 그 시간으로 10, 15 또는 30분, 기점에서 쉼(우리 시간표의 운영).
+  LAW_OW  종점에서도 쉬는 운영으로 바꿀 때(제1항 본문): 1회 운행 = 기점→종점, 종점→기점. 편도마다 그 시간으로 10, 15 또는 30분을 쉼.
           반대쪽 끝에서 쉰 만큼 뒤 반 바퀴가 늦어지므로 같은 기점의 다음 출발 전 쉼을 둘의 합으로 셈(차량 수가 같게 나옴).
-  FIXED10 10분 고정 셈: 한 바퀴 뒤 10분(opt_v6.TURN 및 fare_offset.LAYOVER): 비교용.
+  FIXED10 10분 고정 셈: 한 바퀴 뒤 10분(opt_v6.TURN 및 fare_offset.LAYOVER), 비교용.
   R15, R30  15분 및 30분 일괄(민감도).
   정하는 법: 각 스크립트의 --rule 또는 환경 변수 REST_RULE(둘 다 없으면 LAW_RT).
   규정 맞춘 안 이름 꼬리표(LAW_SUFFIX): LAW_RT '_law', LAW_OW '_lawow', R15 '_r15', R30 '_r30'.
@@ -59,7 +59,7 @@ def rest_rule(rule=None):
     r = str(rule or os.environ.get('REST_RULE') or DEFAULT_RULE).strip().upper()
     r = _ALIAS.get(r, r)
     if r not in REST_RULES:
-        raise ValueError(f'REST_RULE {r!r}는 모름:{", ".join(REST_RULES)} 가운데 하나')
+        raise ValueError(f'REST_RULE {r!r}는 모름: {", ".join(REST_RULES)} 가운데 하나')
     return r
 
 
@@ -165,14 +165,14 @@ def main():
     ap.add_argument('nights', nargs='*', default=['he', 'wd'])
     ap.add_argument('--plans', default='')
     ap.add_argument('--rule', default=None, help='휴식 규칙(LAW_RT, LAW_OW, FIXED10, R15, R30, 없으면 환경 변수 REST_RULE, 그것도 없으면 LAW_RT)')
-    ap.add_argument('--tag', default='', help='출력 이름 꼬리표(rest_fleet_<꼬리표>_<밤>.csv): 비우면 옛 이름')
+    ap.add_argument('--tag', default='', help='출력 이름 꼬리표(rest_fleet_<꼬리표>_<밤>.csv): 비우면 꼬리표 없는 이름')
     a = ap.parse_args()
     rule = rest_rule(a.rule)
     sfx = f'_{a.tag}' if a.tag else ''
     import pandas as pd
     md = [f'# 휴식 규정으로 다시 센 필요 차량 수 ({time.strftime("%Y-%m-%d %H:%M")})', '',
           '규정: 한 바퀴 2시간 미만 10분, 2~4시간 15분, 4시간 이상 30분 쉼(시행규칙 제44조의6). '
-          'conc10 = 10분 쉼(옛 최적화 셈), conclaw = 규정 쉼(LAW_RT), _dep = 기점별로 따로 셈. 값은 노선별 최댓값의 합(대). '
+          'conc10 = 10분 쉼(opt_v6 및 policy_trim과 같은 셈), conclaw = 규정 쉼(LAW_RT), _dep = 기점별로 따로 셈. 값은 노선별 최댓값의 합(대). '
           f'conc_rule = 휴식 규칙 {rule}({REST_RULES[rule]})로 센 값.', '']
     for nk in a.nights:
         nt = NT[nk]

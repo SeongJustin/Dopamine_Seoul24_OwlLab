@@ -1,7 +1,7 @@
 """평가기 표본점을 밤 인구 가중으로 만들기
 
 동 다각형 안에 고르게 뿌린 점은 산, 공원 및 캠퍼스에 떨어져 '못 가는 수요'를 가짜로 만듦. 그래서 서울 생활인구 250m 격자(내국인, 01 및 02시, 11/21 및 22 = 휴일 전날 밤, 11/24~27 = 평일 밤 평균; pop/pop250_night.parquet)의
-격자 가운데를 동 다각형으로 나눠, 동마다 밤 인구 누적 분포에서 황금비 수열 u_k = frac(0.5 + 0.618034 및 k)로 30점을 고름
+격자 가운데를 동 다각형으로 나눠, 동마다 밤 인구 누적 분포에서 황금비 수열 u_k = frac(0.5 + 0.618034 × k)로 30점을 고름
 (앞 K개만 써도 인구 분포를 고르게 대표). 같은 격자가 여러 번 뽑히면 격자 안에서 정해진 작은 거리(≤ 90m)만큼 옮겨 겹치지 않게 함.
 밤 인구 격자가 없는 동은 동 안에 고르게 뿌린 점을 씀.
 결과: data/dong_pts_pop.parquet(dong, k, x, y; EPSG:5186), data/pt_stop_pop.parquet(pt, node_id, d_m: 800m 안 정류소, 마을버스만 서는 곳 뺌)
@@ -9,7 +9,7 @@
 
 인구판 선택(셈 방법은 그대로):
   - 환경변수 RR_POP(rrcfg.POP, 예: v2 = 8/1~10/30 밤 전부, pop250_prep_v2.py)이면 data/pop250_night_<판>.parquet를 읽고
-    결과 이름 뒤에 _<판>을 붙임(dong_pts_pop_v2, pt_stop_pop_v2 및 pop_cells_dong_v2). 비우면 기본 v1 인구판 이름: 이미 있으면 멈춤
+    결과 이름 뒤에 _<판>을 붙임(dong_pts_pop_v2, pt_stop_pop_v2 및 pop_cells_dong_v2). 비우면 기본 v1 인구판 이름을 쓰고, 이미 있으면 멈춤
     (v1 결과 보존, 다시 만들려면 RR_ALLOW_V1_OVERWRITE=1).
   - 행정동 경계: <BASE>/geo/HangJeongDong_ver20261001.geojson이 없으면 01_원천데이터/경계/admdongkor_HangJeongDong_ver20261001.geojson.
   - geopandas가 없으면 shapely STRtree로 같은 '점이 다각형 안(within)' 결합을 함(결과 열 및 순서 같음).
@@ -131,4 +131,4 @@ cov = PS.groupby('pt').d_m.min().reindex(range(len(DP)))
 print('표본점', len(DP), '| 800m 안 정류소 없는 점', int(cov.isna().sum()), '(이전 판', end=' ')
 PS0 = pd.read_parquet(os.path.join(RRD, 'pt_stop.parquet'))
 print(int(len(old) - PS0.pt.nunique()), ') | 가장 가까운 정류소 중앙값 m', round(float(cov.median())), '(이전 판', round(float(PS0.groupby('pt').d_m.min().median())), ')')
-print('저장', os.path.basename(OUT_CELLS), os.path.basename(OUT_PTS), os.path.basename(OUT_PS), ', ', SOURCE)
+print('저장', os.path.basename(OUT_CELLS), os.path.basename(OUT_PTS), os.path.basename(OUT_PS), '|', SOURCE)

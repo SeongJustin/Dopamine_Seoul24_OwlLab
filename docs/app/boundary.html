@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="js/gzfetch.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="btitle">시 경계 환승 안내: 올빼미랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app_extra.css">
+<style>
+html,body{height:auto;min-height:100%}
+.bnd-page{max-width:1040px;margin:0 auto;padding:16px 16px 32px}
+.bnd-form{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.bnd-form .lbl{width:64px}
+.bnd-form input[type=date],.bnd-form input[type=time]{width:auto;min-height:36px;padding:4px 8px}
+.bnd-form .btn{min-height:36px}
+.bnd-form select{min-height:36px;max-width:100%;padding:4px 8px;border-radius:10px;border:1px solid var(--edge);background:var(--field,#111);color:var(--ink);font:inherit}
+.bnd-chips{display:flex;gap:6px;flex-wrap:wrap}
+.bnd-chips button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--mute);font:inherit;font-size:13.5px;cursor:pointer}
+.bnd-chips button[aria-pressed=true]{background:var(--acc);color:var(--onacc);font-weight:700;border-color:var(--acc)}
+</style>
+</head>
+<body>
+<main id="bnd-page" class="bnd-page">
+  <header class="top">
+    <nav class="langbar" data-langbar aria-label="언어, Language"></nav>
+    <h1 data-i18n="bh1">시 경계 환승 안내</h1>
+    <p class="sub" data-i18n="bsub">N버스로 서울 시 경계(시범 남태령, 복정과 경계 가까운 N버스 정류소)까지 와서 경기도로 갈아탈 때, 다음 경기 버스가 언제 오는지와 막차를 놓쳤는지 보여 드려요. 경기 버스 시각은 추정이에요. <a href="index.html">막차계산기로 돌아가기</a></p>
+    <p class="i18n-note" data-i18n="i18n_note" data-i18n-x hidden></p>
+  </header>
+
+  <section class="bnd-form" aria-label="거점, 밤, 시각" data-i18n-attr="aria-label:bform">
+    <div class="row"><span class="lbl" data-i18n="bl_hub">거점</span><select id="bhub" aria-label="경계 거점" data-i18n-attr="aria-label:bhub"></select></div>
+    <div class="row">
+      <span class="lbl" data-i18n="bl_night">밤</span>
+      <div class="seg" id="bnt" role="group" aria-label="밤 유형" data-i18n-attr="aria-label:bnt">
+        <button type="button" data-nt="wd" data-i18n="bwd">평일 밤</button><button type="button" data-nt="he" data-i18n="bhe">휴일 전날 밤</button>
+      </div>
+      <input id="bdate" type="date" aria-label="밤 날짜(고르면 그날 시각표)" data-i18n-attr="aria-label:bdate">
+      <button type="button" class="btn ghost" id="btonight" data-i18n="btonight">오늘 밤</button>
+    </div>
+    <p class="hint" id="bhint"></p>
+    <div class="row">
+      <span class="lbl" data-i18n="bl_time">도착 시각</span>
+      <input id="btime" type="time" aria-label="N버스가 거점에 닿는 시각" data-i18n-attr="aria-label:btime">
+      <button type="button" class="btn ghost" id="bnotime" data-i18n="bclear">지우기</button>
+    </div>
+    <div class="row"><span class="lbl" data-i18n="bl_city">가는 곳</span><div class="bnd-chips" id="bcity" role="group" aria-label="가는 시군" data-i18n-attr="aria-label:bcity"></div></div>
+  </section>
+
+  <div id="bout" aria-live="polite"></div>
+</main>
+<script src="js/i18n.js"></script>
+<script src="js/boundary.js"></script>
+<script src="js/backlink.js" data-home="calc"></script>
+</body>
+</html>

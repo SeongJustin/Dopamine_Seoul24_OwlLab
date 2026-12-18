@@ -11,7 +11,7 @@ hold_rl.py의 정책 경사 학습은 작은 H에서 비용만 들고 큰 H에�
     일 때만 기다림(λ도 거점 × 시간대로 학습, 로그 눈금). vec_torch.evaluate(lam=…)
  ④ 여러 수요(--demands base,nov,dlnn,…): 수요 파일(od<접미>_<밤>.npz)마다 평가기를 따로 만들어 같은 난수에서
     J 평균(--dmode mean) 또는 반복마다 돌아가며(cycle) 학습. 접미: base='', nov, dlnn, dlgb, dlcm, dlact, ttdlnn, ttdlcm, ttdlact
-확인: 기다리기 없음, 고정 H 및 학습한 정책을 같은 난수 짝으로: 학습 수요마다 확인 난수 9,000,000부터(hold_rl과 같은 번호라 견줄 수 있음)와
+확인: 기다리기 없음, 고정 H 및 학습한 정책을 같은 난수 짝으로 견줌. 학습 수요마다 확인 난수 9,000,000부터(hold_rl과 같은 번호라 견줄 수 있음)와
       따로 둔 9,500,000부터 각 --confirm벌, 다른 수요(--rdemands)는 9,500,000부터 --rconfirm벌. 실측 궤적 되짚기(상황 반응형 조건 포함)
 사용: python hold_rl2.py <wd|he> [시작 안=goal] [--algo cem|pg] [--iters 400] [--C 64] [--S 8] [--seed 1] [--hmax 5]
       [--init fixed|zero|<json>] [--sd0 1.5] [--state] [--lam0 1.0] [--lsd0 1.0] [--demands base] [--dmode mean|cycle]
@@ -184,7 +184,7 @@ def main():
     vn0, te0, _ = envs[demands[0]]
     hubs = hub_list(vn0); nh = len(hubs)
     for d in demands[1:]:
-        assert hub_list(envs[d][0]) == hubs and [R['n'] for R in envs[d][0].R] == [R['n'] for R in vn0.R], f'수요 {d}의 거점, 운행이 다름'
+        assert hub_list(envs[d][0]) == hubs and [R['n'] for R in envs[d][0].R] == [R['n'] for R in vn0.R], f'수요 {d}의 거점이나 운행이 다름'
     fixed = fixed_table(vn0, start, nt, hmax)
     lam_init = None
     if init == 'fixed':

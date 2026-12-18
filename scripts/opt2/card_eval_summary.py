@@ -2,8 +2,8 @@
 """카드 수요 평가 모으기: 시간표, 거점 기다리기 및 나쁜 조건 결과를 한 문서로
 
 무엇:
- 1) 시간표 안 × 카드 달별 수요(scen_grid_cm1000_<YYYYMM>[b]_<he|wd>, 달마다 1,000밤) 및 한 해 평균(scen_grid_cy12_4000_<he|wd>, 4,000밤)
-    - 8~10월 카드 맞춤(scen_grid_molit4000_<he|wd>, 4,000밤): 안마다 현행 대비 ΔJ_user %(k 0.25 및 0.5), 최종 안 순위(현행 포함),
+ 1) 시간표 안 × 카드 달별 수요(scen_grid_cm1000_<YYYYMM>[b]_<he|wd>, 달마다 1,000밤), 한 해 평균(scen_grid_cy12_4000_<he|wd>, 4,000밤)
+    및 8~10월 카드 맞춤(scen_grid_molit4000_<he|wd>, 4,000밤): 안마다 현행 대비 ΔJ_user %(k 0.25 및 0.5), 최종 안 순위(현행 포함),
     최종 안 − optx(공동 탐색 몫) 및 최종 1안 − 2안의 같은 밤 짝 차이 ± se(_nights.csv).
  2) 거점 기다리기 × 카드 수요(hold_holdout_hcard_<he|wd>_<cm달|cy12>_n<N>_diff.csv 및 _mean.csv): R1, R2, sel0 및 table_H − 기다림 없음.
  3) 나쁜 조건 겹침 × 카드 수요(stress_worst_final_<cm202512|cy12>_<평일|휴일전날>.csv): 수요 × 결행 칸마다 최종 안 ΔJ 및 못 탄 차이.

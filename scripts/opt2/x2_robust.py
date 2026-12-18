@@ -131,7 +131,7 @@ def first_wait_setup(net, plan, nt):
 
 
 def fw_cost(M, lam, d):
-    """정류소마다 통과 시각을 줄 세워 앞뒤 간격 h → 승차율 λ(앞 통과 시각의 시간대) × (h²/2 + 20 및 max(h−20, 0)) 합: 처음 대기 + 20분 넘김 벌점 어림"""
+    """정류소마다 통과 시각을 줄 세워 앞뒤 간격 h → 승차율 λ(앞 통과 시각의 시간대) × (h²/2 + 20 × max(h−20, 0)) 합: 처음 대기 + 20분 넘김 벌점 어림"""
     T = np.sort(M + d[:, None], axis=0)
     h = np.diff(T, axis=0)
     ok = (T[1:] < 1e5)
@@ -304,7 +304,7 @@ def main():
             continue
         a_, _ = part(c0, w0, m); b_, _ = part(c1, w1, m); ao, wa = part(co0, wo0, m); bo, wb = part(co1, wo1, m)
         lines.append(f'| {nm} | {a_:.0f} → {b_:.0f} ({100 * (b_ - a_) / a_:+.1f}%) | {ao:.0f} → {bo:.0f} ({100 * (bo - ao) / ao:+.1f}%) | {wa:.2f} → {wb:.2f} |')
-    lines.append(f'| 처음 대기 어림(결정적, λ, (h²/2 + 20, (h−20)+)) | {fw0:.0f} → {fw1:.0f} ({100 * (fw1 - fw0) / fw0:+.2f}%, {fw1 - fw0:+.0f}) | | 무게 {a.first_weight:g} |')
+    lines.append(f'| 처음 대기 어림(결정적, λ × (h²/2 + 20 × (h−20)+)) | {fw0:.0f} → {fw1:.0f} ({100 * (fw1 - fw0) / fw0:+.2f}%, {fw1 - fw0:+.0f}) | | 무게 {a.first_weight:g} |')
     mv = dl[:-1][[rt != 'N30' for rt, k in runs[:-1]]]
     lines += ['', f'옮김: |δ| 평균 {np.mean(np.abs(mv)):.2f}분, 3분 넘게 옮긴 운행 {int((np.abs(mv) > 3).sum())}개 / {len(mv)}개']
     if a.save:

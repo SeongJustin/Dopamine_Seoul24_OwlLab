@@ -90,7 +90,7 @@ def main():
         for r in pool.imap_unordered(_one, jobs, chunksize=2):
             rows.append(r)
     df = pd.DataFrame(rows)
-    lines = [f'=== 스트레스 시험, {nt}, 안 {names}, {a.nights}밤(6000번대), k {a.k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}s']
+    lines = [f'=== 스트레스 시험, {nt}, 안 {names}, {a.nights}밤(6000번대) · k {a.k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}s']
     out = []
     for s in scales:
         for p in ps:

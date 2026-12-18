@@ -3,7 +3,7 @@
 
 왜: 시간표, 거점 기다리기는 TOPIS 승차 및 재차에 IPF로 맞춘 수요(운행일 폴더 od_<밤 유형>.npz)로 골랐다.
     내리는 곳(하차)은 재차 차이로만 정해지므로, 국토부 자료의 실측 하차(goff_nope)와 승차 및 재차로 수요를 따로 확인한다.
-밤 규칙: 밤 d = 파일 d의 23시, 00~03시(재차는 23 및 24~27) + 파일 d+1의 04~06시. prep_opday의 op 규칙(04시에 운행일이 바뀜)과 같다.
+밤 규칙: 밤 d = 파일 d의 23시, 00~03시(재차는 23, 24~27) + 파일 d+1의 04~06시. prep_opday의 op 규칙(04시에 운행일이 바뀜)과 같다.
     재차 파일이 자정 뒤를 24~27로, 04~06시는 그대로 적는 것이 그 근거다.
 밤 목록: 운행일 폴더 stop_hour_meta.json의 nights_list(수요를 만든 밤과 같음).
 노선 맞추기: 국토부는 같은 N노선을 기점(차고지)마다 다른 노선 ID로 주고 정류소 순번도 그 기점부터 센다.
@@ -282,7 +282,7 @@ def loadcmp():
 
 # 재차인원 및 혼잡도 2년(2024-11 ~ 2026-10, 730일) 집계: 단계 agg2
 # 밤 규칙은 위(NIGHT_A, NIGHT_B)와 같고 평가기 시(23, 00~05시)만 씀. 밤 유형, 뺀 밤 및 달마다 정류소 맞추기는 card_month.py와 같음:
-#   밤 유형 = prep_nov.night_type(다음 날이 토, 일 및 공휴일이면 휴일전날, 공휴일은 딥러닝 패널 달력),
+#   밤 유형 = prep_nov.night_type(다음 날이 토, 일 또는 공휴일이면 휴일전날, 공휴일은 딥러닝 패널 달력),
 #   뺀 밤 = d+1 파일이 없거나(마지막 밤 20261031) 그 달 같은 유형 밤 승차 합의 가운데 값 절반 미만,
 #   맞추기 = card_month.seq_map(그 달 경유 정류장 이용량의 노선 ID, 순번 및 정류소 이름 → 우리 순번).
 # 혼잡도 파일에는 노선 이름, 정류소 이름이 없어 같은 날 이용량 및 재차 파일의 (rte_id, sttn_seq, sttn_id)로 이름을 붙인 뒤 같은 맞춤표를 씀.
@@ -364,7 +364,7 @@ def agg2_month(ym):
             q['hour'] = q['tzon'].map(hmap)
             ps.append(q[q['hour'].isin(H7)])
         x = pd.concat(ps, ignore_index=True)
-        if i == 0:                                           # 이용량은 이용자 유형(일반 및 청소년 …)마다 줄이 있음 → card_month.night처럼 합침
+        if i == 0:                                           # 이용량은 이용자 유형(일반, 청소년 …)마다 줄이 있음 → card_month.night처럼 합침
             x = x.groupby(['route', 'rte_id', 'rte_nm', 'sttn_seq', 'sttn_nm', 'hour'], as_index=False)[['ride_nope', 'goff_nope']].sum()
         return x
 

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>올빼미랩: 막차를 놓치지 않는 서울의 밤</title>
+<meta name="description" content="서울 열린데이터와 교통카드, 통신 이동 자료로 심야버스(N버스) 시간표를 다시 짜고, 새 노선을 제안하고, 시민에게 집까지 가는 막차를 알려 주는 올빼미랩의 시연 사이트입니다.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="올빼미랩: 막차를 놓치지 않는 서울의 밤">
+<meta property="og:description" content="시민용 막차계산기와 서울시용 올빼미랩 콘솔. 로그인 없이 바로 써 보세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23192D60'/%3E%3Cpath fill='%23FFD34E' d='M10 5.5C6 15 14 25 25.5 21C21 28 11 28 6.5 21C3 15.5 4.5 9 10 5.5Z'/%3E%3Crect x='13' y='5' width='13' height='13' rx='3.5' fill='white'/%3E%3Crect x='15' y='8' width='9' height='5' rx='1.5' fill='%23192D60'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app/lib/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{
+  --bg:#fff;--card:#fff;--cardh:#f5f9ff;--edge:#e2e6ec;--ink:#192332;--mute:#465366;--dim:#647083;--acc:#1264df;--r:14px;
+  --font:"Pretendard Variable","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;width:100%}
+header.top .wrap{display:flex;align-items:center;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.01em}
+.brand svg{flex:none;display:block}
+.brand small{font-weight:600;color:var(--dim);margin-left:2px}
+main{flex:1}
+.hero{padding:64px 0 36px}
+h1{font-size:clamp(36px,6.5vw,64px);line-height:1.12;letter-spacing:-.03em;margin:0 0 18px;font-weight:900}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:clamp(17px,2.2vw,20px);color:var(--mute);margin:0}
+@media (min-width:900px){.lead{white-space:nowrap}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;padding-bottom:20px}
+.app{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:26px;text-decoration:none;transition:border-color .12s ease,transform .12s ease,background .12s ease}
+.app:hover{border-color:var(--acc);background:var(--cardh);transform:translateY(-2px)}
+.app:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.app .who{font-size:13px;font-weight:800;color:var(--acc);letter-spacing:.02em}
+.app h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.app p{margin:0;color:var(--mute)}
+.app .go{margin-top:auto;align-self:flex-start;padding:12px 20px;border-radius:12px;background:var(--acc);color:#fff;font-weight:800}
+.cycle{padding:28px 0 56px}
+.cycle h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;margin:0 0 6px;font-weight:850}
+.cycle .sub{color:var(--mute);margin:0 0 22px;font-size:16px}
+.loop{display:grid;grid-template-columns:1fr 64px 1fr;grid-template-rows:auto 64px auto;grid-template-areas:"n1 a12 n2" "a41 . a23" "n4 a34 n3";gap:0;align-items:center}
+.step{background:#f7f9fc;border:1px solid var(--edge);border-radius:var(--r);padding:18px 20px}
+.step b{display:block;font-size:13px;color:var(--acc);font-weight:800;letter-spacing:.02em;margin-bottom:4px}
+.step strong{display:block;font-size:18px;letter-spacing:-.01em;margin-bottom:4px}
+.step span{color:var(--mute);font-size:14.5px}
+.n1{grid-area:n1}.n2{grid-area:n2}.n3{grid-area:n3}.n4{grid-area:n4}
+.arw{display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.arw svg{width:34px;height:34px}
+.a12{grid-area:a12}.a23{grid-area:a23}.a34{grid-area:a34}.a41{grid-area:a41}
+.a23 svg{transform:rotate(90deg)}.a34 svg{transform:rotate(180deg)}.a41 svg{transform:rotate(-90deg)}
+.a41 em{display:none}
+@media (max-width:720px){
+  .loop{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"n1" "a12" "n2" "a23" "n3" "a34" "n4" "a41"}
+  .arw{height:40px}
+  .a12 svg,.a23 svg,.a34 svg{transform:rotate(90deg)}
+  .a41 svg{transform:none;width:22px;height:22px}
+  .a41 em{display:inline;font-style:normal;font-weight:700;font-size:14px;margin-left:6px}
+}
+footer{border-top:1px solid var(--edge);padding:24px 0 36px;color:var(--dim);font-size:13px}
+footer p{margin:6px 0}
+footer a{color:var(--mute)}
+@media (max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:44px 0 28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="올빼미랩 첫 화면"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#192D60"/><path fill="#FFD34E" d="M10 5.5C6 15 14 25 25.5 21C21 28 11 28 6.5 21C3 15.5 4.5 9 10 5.5Z"/><rect x="13" y="5" width="13" height="13" rx="3.5" fill="white"/><rect x="15" y="8" width="9" height="5" rx="1.5" fill="#192D60"/><path stroke="#192D60" stroke-width="2" stroke-linecap="round" d="M16 15.5h.1m6.9 0h.1"/></svg>올빼미랩<small>Owl-Lab</small></a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>막차를 놓치지 않는<br><em>서울의 밤</em></h1>
+      <p class="lead">서울 시민의 막차 뒤 귀가 경로를 산출하고, 그 수요를 교통망 최적화로 환류하는 서비스입니다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid">
+        <a class="app" href="app/">
+          <span class="who">시민</span>
+          <h2>막차계산기</h2>
+          <p>막차 전에는 막차를 타기 위한 추천 출발 시각을 알려 주고 출발 알림을 보냅니다. 막차를 놓친 뒤에는 N버스, 반딧불이버스, 따릉이, 택시를 조합한 귀가 경로를 도착 시각과 환승 대기 시간으로 비교해 안내하고, 버스 도착 시각은 실측 위치로 보정한 범위로 보여 줍니다.</p>
+          <span class="go">막차계산기 열기</span>
+        </a>
+        <a class="app" href="app/console.html">
+          <span class="who">서울시, 운송사업자</span>
+          <h2>올빼미랩 콘솔</h2>
+          <p>심야 이동 수요로 N버스로 한 번에 갈 수 없는 이동이 많은 지역과 공급 공백을 지도에 보여 주고, 시간표 조정, 거점 대기, 노선 추가 같은 개선안을 시뮬레이션해 승객 대기 시간과 운행비로 비교합니다.</p>
+          <span class="go">올빼미랩 콘솔 열기</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="cycle" aria-labelledby="cycle-h">
+    <div class="wrap">
+      <h2 id="cycle-h">올빼미랩이 만드는 선순환</h2>
+      <p class="sub">시민의 검색이 노선 개편으로, 개편이 다시 더 나은 귀갓길로 이어집니다.</p>
+      <div class="loop">
+        <div class="step n1"><b>1. 시민</b><strong>막차계산기로 귀갓길 검색</strong><span>막차 전 추천 출발 시각, 막차 뒤 조합 경로</span></div>
+        <div class="arw a12"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step n2"><b>2. 익명 수요</b><strong>검색이 심야 수요 자료로</strong><span>보내기에 동의한 검색만, 출발 및 도착 행정동, 30분 단위 시각, 밤 유형, 고른 수단만 모음</span></div>
+        <div class="arw a23"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step n3"><b>3. 서울시, 운송사업자</b><strong>올빼미랩 콘솔로 개편안 결정</strong><span>공백 진단, 시간표와 노선 개선안 비교</span></div>
+        <div class="arw a34"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step n4"><b>4. 개편 시행</b><strong>바뀐 운행이 막차계산기에 반영</strong><span>새 시간표와 노선으로 더 편한 귀가, 더 긴 서울의 밤</span></div>
+        <div class="arw a41"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><em>다시 1로</em></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>이 사이트의 경로와 분석 결과는 서울특별시 공공데이터를 사용한 결과입니다. 자료는 주로 서울 열린데이터광장과 공공데이터포털(국토교통부 교통카드 등)에서 받았고, 모든 출처와 수집 기간은 <a href="https://github.com/SeongJustin/Dopamine_Seoul24_OwlLab/blob/main/DATA_SOURCES.md">데이터 출처 목록</a>에 있습니다. 생활이동, 생활인구 결과의 출처: 서울특별시·KT, 서울시 통신데이터. 지도와 길 자료 © OpenStreetMap 기여자(ODbL 1.0), 행정동 경계: 통계청 SGIS(vuski/admdongkor, CC BY 4.0).</p>
+    <p>© 2026 올빼미랩 (Owl-Lab). 팀이 만든 코드, 문서, 화면의 권리는 올빼미랩에 있습니다.</p>
+  </div>
+</footer>
+</body>
+</html>

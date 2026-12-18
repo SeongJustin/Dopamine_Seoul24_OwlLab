@@ -110,8 +110,8 @@ def main():
     db = DG[DG.plan == 'base'].set_index('dong')
     low = db[db['n'] >= 1.0].sort_values('mean_wait', ascending=False)
     low20 = list(low.index[:max(1, int(round(len(low) * 0.2)))])           # 현행에서 평균 대기가 긴 위 20% 동(밤 1명 이상 타는 동)
-    md = [f'# X7 형평: 자치구, 행정동별 ({nt}, {time.strftime("%Y-%m-%d %H:%M")})', '',
-          f'정밀 평가기(sim_v1, joint_validate와 같은 설정), {a.n}밤(난수 {a.seed0}~, 안끼리 같은 짝), k {a.k}, 처음 타는 승객을 타는 정류소의 자치구, 행정동으로 모음. '
+    md = [f'# X7 형평: 자치구 및 행정동별 ({nt}, {time.strftime("%Y-%m-%d %H:%M")})', '',
+          f'정밀 평가기(sim_v1, joint_validate와 같은 설정), {a.n}밤(난수 {a.seed0}~, 안끼리 같은 짝), k {a.k}, 처음 타는 승객을 타는 정류소의 자치구 및 행정동으로 모음. '
           f'자치구를 못 찾은 승객 몫 {unk:.1%}. {time.time() - t0:.0f}초.', '',
           '| 안 | 평균 대기(분) | 20분 넘김 | 못 탄 사람/밤 | 자치구 지니(평균 대기, 승객 무게) | 가장 나쁜 자치구 | 나빠진 자치구(+0.2분 넘게) | 대기 긴 동 20%의 평균 대기 | 갈아타기 평균 대기 |',
           '|---|---|---|---|---|---|---|---|---|']

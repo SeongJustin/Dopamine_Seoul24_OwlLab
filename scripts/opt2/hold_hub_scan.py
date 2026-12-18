@@ -5,7 +5,7 @@
 1단계(훑기): 거점 × 시간대 묶음 2개(a = 23, 0 및 1시, b = 2~5시) 칸 하나씩만 표 H로 기다리는 후보(표 H가 모두 0인 칸은 뺌)를
       탐색 밤(--seed-search부터 --n-search벌)에서 없음과 같은 난수 짝으로 비교.
 2단계(고르기): sel = ΔJ < −z × se(득이 뚜렷한 칸), sel0 = ΔJ < 0인 칸.
-3단계(확인): 없음, 고정 H 및 표 그대로(table_H = hold_confirm_v1의 learned_H), sel 및 sel0을 확인 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 비교.
+3단계(확인): 없음, 고정 H, 표 그대로(table_H = hold_confirm_v1의 learned_H), sel 및 sel0을 확인 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 비교.
       J_user 및 지표는 hold_confirm_v1._one 그대로(정책만 바꿔 끼움, hold_precise_cem과 같은 방식).
 사용: python hold_hub_scan.py <wd|he> [--table 정책 json] [--start goal] [--n-search 400] [--seed-search 8000] [--n 800] [--seed0 7000]
       [--z 1.0] [--k 0.25] [--workers 0] [--max-cells 0] [--tag 이름]
@@ -151,7 +151,7 @@ def main():
     HB = h_rows(pick[1], tables) if pick[1] else {}
     pol = {'hubs': [[rt, ib] for rt, ib in HB], 'hours': HOURS, 'theta': th_tab, 'hmax': 5.0,
            'H_by_hour': [HB[h] for h in HB], 'lam_by_hour': None,
-           'method': f'hold_hub_scan (정밀 평가기로 거점, 시간대 칸별 기여를 재고 득이 되는 칸만 남김, 표 {tabn}, λ 없음)',
+           'method': f'hold_hub_scan (정밀 평가기로 거점 × 시간대 칸별 기여를 재고 득이 되는 칸만 남김, 표 {tabn}, λ 없음)',
            'settings': {'start': start, 'table': tabn, 'n_search': ns_s, 'seed_search': s_s, 'n_confirm': ns, 'seed0': seed0, 'z': z, 'k': k,
                         'picked': 'sel' if sel[1] else 'sel0', 'cells': list(pick[1])},
            'confirm': O.to_dict('records'), 'note': '탐색 결과: 확인 밤 값으로 판단'}
@@ -162,7 +162,7 @@ def main():
           f'확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), z {z}, k {k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           f'- 고른 칸: sel(ΔJ < −{z:g} se) {len(sel[1])}개, sel0(ΔJ < 0) {len(sel0[1])}개. 탐색 밤 ΔJ: 표 그대로 {insum(allc)}, sel {insum(sel) if sel[1] else "-"}, '
           f'sel0 {insum(sel0) if sel0[1] else "-"}, 칸 하나씩의 합 {Sc["dJ"].sum():+.1f}',
-          '- 탐색 밤에서 고른 칸은 낙관적이므로 확인 밤 값으로 판단. 확인 밤은 hold_confirm_v1과 같아 없음, 고정 H 값이 같아야 함.',
+          '- 탐색 밤에서 고른 칸은 낙관적이므로 확인 밤 값으로 판단. 확인 밤은 hold_confirm_v1과 같아 없음과 고정 H 값이 같아야 함.',
           '', '## 확인 밤 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for a in order:
         md.append(f'| {a} | ' + ' | '.join(f'{M.loc[a, c]:.3f}' for c in cols) + ' |')
@@ -178,7 +178,7 @@ def main():
         md.append(f"| {r['노선']} | {r['정류소']} | {r['묶음']} | {r['H']} | {r['dJ']:+.1f} ± {r['se']:.1f} | {r['d_xfer_wait']:+.4f} | {r['d_first_wait']:+.4f} | "
                   f"{r['d_xfer_stranded']:+.3f} | {r['n_hold']:.2f} | {r['hold_bus_min']:.2f} |")
     open(os.path.join(L_dir, base_nm + '.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print('저장:', base_nm + '.md', ', 끝', round(time.time() - t0), 's', flush=True)
+    print('저장:', base_nm + '.md', '/ 끝', round(time.time() - t0), 's', flush=True)
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@
     승차율 lam(정류소 × 시)과 승차는 카드 승차로, 내릴 곳은 기준 수요(8~10월 od_<밤 유형>)의 OD를 씨앗으로 카드 승차 및 하차에 IPF로 맞춘다.
     카드에 안 맞은 정류소는 씨앗의 몫을 쓴다. L, Lhat 및 runs는 씨앗 것을 그대로 둔다(평가기는 쓰지 않음).
 밤: 달 안의 저녁 날짜 d = 파일 d의 23 및 00~03시 + 파일 d+1의 04~06시(평가기 시간 23~05시만 씀).
-    밤 유형은 prep_nov.night_type(다음 날이 토, 일 및 공휴일이면 휴일전날), 공휴일은 딥러닝 패널 달력(prep_month.panel_holidays).
+    밤 유형은 prep_nov.night_type(다음 날이 토, 일 또는 공휴일이면 휴일전날), 공휴일은 딥러닝 패널 달력(prep_month.panel_holidays).
     d+1 파일이 없거나, 승차 합이 그 달 같은 유형 밤의 가운데 값의 절반 미만인 밤은 뺀다.
 정류소 맞추기: card_check.align(국토부는 차고지마다 노선 ID가 따로이고 순번도 그 차고지부터): 달마다 다시 맞춘다(노선이 바뀐 달 대비).
 사용: python scripts/opt2/card_month.py --months 202501-202610 --y12 202511-202610
@@ -103,7 +103,7 @@ def seq_map(frames, R):
 
 
 def month_sums(F, R, ym):
-    """한 달 → (정류소, 유형 및 시 합 표, 유형별 밤 수, 기록)"""
+    """한 달 → (정류소 × 유형 × 시 합 표, 유형별 밤 수, 기록)"""
     y, m = int(ym[:4]), int(ym[4:])
     days = [f'{y}{m:02d}{d:02d}' for d in range(1, calendar.monthrange(y, m)[1] + 1)]
     fr, miss = {}, []

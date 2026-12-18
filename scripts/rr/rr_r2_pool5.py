@@ -1,9 +1,9 @@
 """노선 후보 여러 벌 만들기 (노선을 망에 더한 효과는 계산하지 않음)
 
 후보 규칙(rr5.py 머리말과 함께 봄):
-  - 도로선(rr_geo.py)으로 길이, 방향, 유턴, 고리, 되돌아감 및 같은 길 검사, 도시고속도로 구간 제외(data/expwy_bad.pkl: rr_expwy.py가 만듦:
+  - 도로선(rr_geo.py)으로 길이, 방향, 유턴, 고리, 되돌아감 및 같은 길 검사, 도시고속도로 구간 제외(data/expwy_bad.pkl, rr_expwy.py가 만듦:
     한강 다리 아닌 구간은 지상 고속도로 300m 이상, 다리 건너는 구간은 1km 이상이면 뺌)
-  - 차고지: 노선기본정보 기점명으로 확인('공식' 차고지 및 공영 / '종점'), 300m 안 하나로, 양방향 드나들기, 둘레 맴돎 ≤ 1.5km
+  - 차고지: 노선기본정보 기점명으로 확인('공식' 차고지나 공영 / '종점'), 300m 안 하나로, 양방향 드나들기, 둘레 맴돎 ≤ 1.5km
   - 회차 끝: 공식 회차지(경유 정류소 API transYn = Y) + 기존 버스 P턴 및 블록 돌기 구간
   - 같은 길: 150m 안 몫 ≥ 0.8 그리고 갈라진 연속 구간 ≤ 500m
   - 수요: 평가기 표본점을 밤 인구 가중(pop_points.py, RR_PTS=pop), 못 가는 수요 = out/od_gap_pop.csv(rr_gap.py)
@@ -495,7 +495,7 @@ def main():
     log(f'겹침 묶기(같은 차고지 안): 후보 {n}개 → {len(keep)}개')
     for m in METHODS:
         log(f'  {m}: 만든 {sum(r["method"] == m for r in pool)}, 남은 대표 {sum(r["method"] == m for r in keep)}')
-    log('버린 까닭(방법, 까닭): 개수: ', {f'{k[0]} {k[1]}': v for k, v in sorted(why.items())})
+    log('버린 까닭(방법, 까닭)별 개수:', {f'{k[0]} {k[1]}': v for k, v in sorted(why.items())})
     json.dump(keep, open(os.path.join(OUT, f'pool_{nt}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     df = pd.DataFrame([{k: v for k, v in r.items() if k not in ('stops', 'members')} for r in keep])
     if len(df):

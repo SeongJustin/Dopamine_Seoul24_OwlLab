@@ -154,9 +154,9 @@ def main():
     bad = sorted({f"{r['밤']} {r['노선']}" for r in route_rows if r['믿을만함'] == 'N'})
     lines = [f'=== 배차 간격 고르기(CV) 실측  {dt.datetime.now():%Y-%m-%d %H:%M} ===',
              f'로거 밤 {len(nights)}개: ' + ', '.join(f"{n}({next((r['기록시간(시간)'] for r in route_rows if r['밤'] == n), 0)}시간)" for n in nights),
-             f'믿을 만한 노선, 밤으로 본 노선 CV(정류소 중앙값): 전체 중앙값 {statistics.median(allcv):.2f}' if allcv else '믿을 만한 자료 없음',
+             f'믿을 만한 노선과 밤 조합으로 본 노선 CV(정류소 중앙값): 전체 중앙값 {statistics.median(allcv):.2f}' if allcv else '믿을 만한 자료 없음',
              '노선별: ' + ', '.join(f"{s['노선']} {s['CV_정류소중앙값']:.2f}({s['밤수']}밤)" for s in summ),
-             f'뺀 노선, 밤(기록이 {MIN_HOURS}시간 미만이거나 평균 간격이 계획의 0.75~1.3배 밖): {len(bad)}개' + (': ' + ', '.join(bad[:12]) if bad else ''),
+             f'뺀 노선과 밤 조합(기록이 {MIN_HOURS}시간 미만이거나 평균 간격이 계획의 0.75~1.3배 밖): {len(bad)}개' + (': ' + ', '.join(bad[:12]) if bad else ''),
              '참고: s1_optimize_runs.py는 이 요약의 노선별 값을 쓴다.',
              f'출력: {os.path.relpath(OUT, P)}']
     print('\n'.join(lines), flush=True)
