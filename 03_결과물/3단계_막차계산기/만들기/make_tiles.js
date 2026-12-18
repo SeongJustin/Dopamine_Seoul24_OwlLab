@@ -1,4 +1,4 @@
-// OSM 추출(ndjson) → 서울 벡터 타일(z10~14, {z}/{x}/{y}.mvt): 막차계산기 다운로드판 지도
+// OSM 추출(ndjson) → 서울 벡터 타일(z10~14, {z}/{x}/{y}.mvt): 막차계산기 다운로드 버전 지도
 // 사용: node --max-old-space-size=6000 make_tiles.js <osm 폴더> <tiles 폴더>
 const fs = require('fs');
 const path = require('path');

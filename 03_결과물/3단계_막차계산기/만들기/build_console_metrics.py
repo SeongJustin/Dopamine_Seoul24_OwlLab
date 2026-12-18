@@ -152,7 +152,7 @@ ind.append({'id': 'crowd', 'name': "N15에서 '혼잡'으로 표시된 비율", 
             'target': '10% 이하', 'status': 'out' if he15['pct'].max() > 10 else 'in',
             'how': "버스 위치 기록(AVL)의 혼잡도 표시: 여유, 보통, 혼잡 가운데 '혼잡'의 몫",
             'detail': f"평일 밤 {len(wd15)}개는 {wd15['pct'].min():.1f}~{wd15['pct'].max():.1f}%. 기록 밤 {crow['night'].min()}~{crow['night'].max()} 가운데 5.5시간 넘게 기록한 밤만.",
-            'data': f"버스 위치 기록(서울시 버스위치정보, 밤 {crow['night'].nunique()}개)", 'src': ['N15 혼잡 비율 집계(위치 기록 11밤)'],
+            'data': f"버스 위치 기록(서울시 버스위치정보, 밤 {crow['night'].nunique()}개)", 'src': [f"N15 혼잡 비율 집계(위치 기록 {crow['night'].nunique()}밤)"],
             'nights': [{'night': r.night, 'nt': r.nt, 'pct': r.pct} for r in n15.sort_values('night').itertuples()]})
 
 # 5) 배차 간격 변동계수(노선별 중앙값의 중앙값)
@@ -194,7 +194,7 @@ if len(pop):
     ind.append({'id': 'night_pop', 'ref': True, 'name': '시범 구역 장소 00~03시 실시간 인구(참고)', 'unit': '명',
                 'now': f"{pv['wd'].mean():,.0f}, {pv['he'].mean():,.0f}", 'now_sub': '평일, 휴일 전날 밤 평균, 다섯 곳 합',
                 'target': '시행 전후 비교(참고 지표)', 'status': 'later',
-                'how': '실시간 도시데이터 장소별 인구(최소, 최대의 가운데)를 00~03시(0, 1, 2시 기록)에 평균해 다섯 곳을 더함, 상권 밤 추정매출도 같은 방식으로 견줌',
+                'how': '실시간 도시데이터 장소별 인구(최소, 최대의 가운데)를 00~03시(0, 1, 2시 기록)에 평균해 다섯 곳을 더함',
                 'detail': f"{', '.join(ZONE_PLACE)}. 기록 밤 {len(pop)}개(평일 {len(pv['wd'])}, 휴일 전날 {len(pv['he'])}).",
                 'data': f"서울시 실시간 도시데이터 인구 {pop['night'].min()}~{pop['night'].max()} 밤, 출처: 서울특별시·KT, 서울시 통신데이터", 'src': []})
 print('성과 지표', len(ind), f'{time.time() - t0:.0f}초')

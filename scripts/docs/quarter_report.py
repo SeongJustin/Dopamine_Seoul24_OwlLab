@@ -274,7 +274,7 @@ def main():
     ap.add_argument('--name')
     ap.add_argument('--no-pdf', action='store_true')
     ap.add_argument('--no-final', action='store_true')
-    ap.add_argument('--redo', action='store_true', help='최종 안 평가를 새로 돌림')
+    ap.add_argument('--redo', action='store_true', help='최종 안 평가를 새로 실행함')
     ap.add_argument('--workers', type=int, default=3)
     ap.add_argument('--pdf-tries', type=int, default=3, help='PDF 만들기 시도 횟수(파이프라인에서는 1)')
     a_ = ap.parse_args()
@@ -283,7 +283,7 @@ def main():
 
     mds = sorted(glob.glob(os.path.join(LOGS, '월파이프라인_*.md')))
     if not mds:
-        sys.exit(f'[ERROR] 월 파이프라인 보고가 없음: {rr.rel(LOGS)}/월파이프라인_*.md. monthly_pipeline.py를 먼저 끝까지 돌림')
+        sys.exit(f'[ERROR] 월 파이프라인 보고가 없음: {rr.rel(LOGS)}/월파이프라인_*.md. monthly_pipeline.py를 먼저 끝까지 실행함')
     pmd = mds[-1]
     ptag = re.search(r'월파이프라인_(\d{8})_(\d{4})', pmd)
     name = a_.name or f'분기운영계획_{ptag.group(1)}'
@@ -464,7 +464,7 @@ def main():
             cells.append(f'{rr.z0(q["pct_f1"].mean(), 2):+.2f}%' if len(q) else '-')
         a(f'| {bl[0][:4]}-{bl[0][4:]} ~ {bl[-1][:4]}-{bl[-1][4:]} | ' + ' | '.join(cells) + ' |')
     a('')
-    a('- 밤 승차: 국토부 교통카드, 운행일 규칙의 밤 평균(14개 노선 정류소에 맞춘 승차). J 차이: 최종 안 − 현행, 정밀 평가(갈아타기 포함) 달마다 1,000밤, k 0.25.')
+    a('- 밤 승차: 국토부 교통카드, 운행일 규칙의 밤 평균(14개 노선 정류소에 맞춘 승차). J 차이: 최종 안 − 현행, 정밀 평가(환승 포함) 달마다 1,000밤, k 0.25.')
     a('')
     a('## 5. 다음 분기 운영안(권고)')
     a('')
@@ -509,8 +509,8 @@ def main():
     a('## 6. 월 파이프라인 상태')
     a('')
     a('| 단계 | 상태 | 근거 |'); a('|---|---|---|')
-    a(f'| 0 새 달 자료(--refresh) | 아직 돌리지 않음(패널은 {pmade} 자료) | 실행 기록(새 달 자료 단계 없음) |'
-      if run and not any('build_panel' in x for x in run['steps']) else f'| 0 새 달 자료(--refresh) | 돌림 | 실행 기록 |')
+    a(f'| 0 새 달 자료(--refresh) | 아직 실행하지 않음(패널은 {pmade} 자료) | 실행 기록(새 달 자료 단계 없음) |'
+      if run and not any('build_panel' in x for x in run['steps']) else f'| 0 새 달 자료(--refresh) | 실행함 | 실행 기록 |')
     if run:
         a(f'| 1 재학습 | 끝: 앙상블 {mt["seeds"]}개 | 실행 기록 |')
         a(f'| 2 수요 표본 | 끝: 밤 유형마다 {K}개 | 수요표본_nb{S}.json |')
@@ -518,14 +518,14 @@ def main():
         a(f'| 4 강건 선택 및 보고 | 끝 | {os.path.basename(pmd)} |')
         a(f'| 전체 | {run["start"]} ~ {run["end"][11:]}, 정상 종료, {run["min"]:.0f}분 | 실행 기록 |')      # run = 종료 코드 0인 기록만
     else:
-        a(f'| 1~4 | 끝까지 돈 기록 {NA} | 작업 기록 {len(tried)}개 |')
+        a(f'| 1~4 | 끝까지 실행한 기록 {NA} | 작업 기록 {len(tried)}개 |')
     a(f'| 5 분기 보고서 | 이 문서({now[:10]}) | - |')
     a('')
     a('- 다음 실행: 새 달 TOPIS 자료가 들어오면 `monthly_pipeline.py --from 0 --refresh`(패널부터 다시 만듦). 끝나면 이 보고서가 다시 만들어짐.')
     a('')
     a('## 부록. 근거 파일과 방법')
     a('')
-    alias = [('[F5]', rr.rel(LOGS) + '/'), ('[가공]', rr.rel(D) + '/'), ('[결과]', rr.rel(L) + '/'), ('[딥러닝]', rr.rel(DL) + '/')]
+    alias = [('[파이프라인]', rr.rel(LOGS) + '/'), ('[가공]', rr.rel(D) + '/'), ('[결과]', rr.rel(L) + '/'), ('[딥러닝]', rr.rel(DL) + '/')]
     a('폴더 줄임: ' + ', '.join(f'{k} = {v}' for k, v in alias))
     a('')
     a('| 항목 | 파일 |'); a('|---|---|')
@@ -539,7 +539,7 @@ def main():
     for what, ps in grp.items():
         a(f'| {what} | ' + '<br>'.join(ps) + ' |')
     a('')
-    a('- 평가는 모두 모형 값(간이 평가기 sim.py는 갈아타기 없음, 정밀 평가기 sim_v1은 갈아타기 포함). 시범 운영의 교통카드와 버스 위치 자료로 다시 확인해야 함.')
+    a('- 평가는 모두 모형 값(간이 평가기 sim.py는 환승 없음, 정밀 평가기 sim_v1은 환승 포함). 시범 운영의 교통카드와 버스 위치 자료로 다시 확인해야 함.')
     a('- 강건 최적화는 이미 만든 안 가운데 고르기임(시간표를 수요 표본으로 다시 찾지는 않음).')
     a('- 출처: 교통카드는 국토교통부(공공데이터포털 15142057). 버스 위치와 승하차는 TOPIS. 수요 신경망 입력의 생활인구는 서울특별시·KT, 서울시 통신데이터.')
     a('')
