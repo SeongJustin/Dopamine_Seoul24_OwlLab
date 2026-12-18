@@ -120,7 +120,7 @@ def ff_route(data):
     if not fs:
         return []
     f = pd.read_csv(fs[-1], encoding='utf-8-sig')
-    f = f.drop_duplicates('seq').sort_values('seq')              # 기록기가 같은 날 두 번 켜져 목록이 두 번 붙은 파일도 한 바퀴로
+    f = f.drop_duplicates('seq').sort_values('seq')              # 기록기가 같은 날 두 번 켜져 목록이 두 번 붙은 파일도 한 번만 씀
     f = f[~f.stationNm.astype(str).str.contains('가상')]
     st = [int(x) for x in pd.to_numeric(f.station, errors='coerce').dropna().astype('int64') if int(x) in data.stop_xy]
     return [{'name': 'FF01', 'stops': st, 'headway': FF_HW}] if len(st) > 5 else []
@@ -245,7 +245,7 @@ def first_core(NS, mine):
 
 def donor_seq(NS, n_cur, add, kmax=8):
     """'+0': 지금 망(현행 + 이미 더한 노선)에서 현행 노선 차를 한 대씩 '빼서 가장 덜 손해 보는' 곳에서 kmax대까지 차례로 뺀 상태 목록.
-    한 대 뺄 때마다 모든 노선의 손해를 다시 평가. 후보는 n대가 필요하면 n번째 상태를 씀(후보 없이 잰 손해: 근사)"""
+    한 대 뺄 때마다 모든 노선의 손해를 다시 평가. 후보는 n대가 필요하면 n번째 상태를 씀(후보 없이 평가한 손해: 근사)"""
     n = {nt: n_cur[nt].copy() for nt in NIGHTS}
     Vb = V(NS, n, add)
     seq = []

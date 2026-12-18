@@ -16,7 +16,7 @@
 결과는 out/eval5_<태그>/alloc/에 작업마다 파일 하나로 남음(있으면 건너뛰므로 끊겨도 이어 돎).
   로그는 alloc/tasklog/, 요약은 alloc/alloc_summary.csv.
 사용: python rr_alloc.py run --settings base,alpha1 [--budgets 10,20,40,60,80,120,160] [--workers 4]
-      python rr_alloc.py merge        (나눠 돌린 결과를 모은 뒤 alloc_summary.csv: run은 자기 몫만 alloc_summary_<설정>.csv)
+      python rr_alloc.py merge        (나눠 돌린 결과를 모은 뒤 alloc_summary.csv: run은 맡은 설정분만 alloc_summary_<설정>.csv)
 환경 변수는 본 계산과 같게 줌: RR_POP=v2 RR_PTS=pop RR_EVAL_TAG=op_p2 OPT2_DATA=02_가공데이터/2단계_최적화_운행일
 시험용 환경 변수: RR_ALLOC_DIR(결과 폴더), RR_ALLOC_POOLMAX(첫 평가 후보 수를 줄임), RR_ALLOC_MOVES(옮기기 횟수, 기본 20)
 """
@@ -233,7 +233,7 @@ def run():
                 print(f"[{time.time() - t0:.0f}s] {'끝' if ok else '실패(기록: tasklog)'} {t} {sec}s (남음 {len(pending)}, 도는 중 {len(futs)})", flush=True)
     if pending:
         print(f'[알림] 앞 작업이 실패해 못 한 작업 {len(pending)}개: {pending[:6]}', flush=True)
-    merge('alloc_summary_' + '-'.join(sets) + '.csv')     # 나눠 돌리므로 이 실행이 맡은 몫(sets)만의 이름(모두 합친 요약은 merge 단계)
+    merge('alloc_summary_' + '-'.join(sets) + '.csv')     # 나눠 돌리므로 이 실행이 맡은 설정분(sets)만의 이름(모두 합친 요약은 merge 단계)
     if failed or pending:
         sys.exit(1)
 
@@ -284,7 +284,7 @@ def merge(out_name='alloc_summary.csv'):
                 o = json.load(open(fr, encoding='utf-8'))
                 r[f'{w}_rb_gain_pct'] = _pct(o['V0'], o['V'])
                 r[f'{w}_rb_moves'] = len(o['moves'])
-                r[f'{w}_plan_drift'] = o['V_plan'] - o['V_plan_ref']      # 다시 잰 계획 V − 고를 때 V(0이어야 함)
+                r[f'{w}_plan_drift'] = o['V_plan'] - o['V_plan_ref']      # 재평가한 계획 V − 고를 때 V(0이어야 함)
         g = {'new': r.get('new_rb_gain_pct'), 'cur': r.get('cur_gain_pct'), 'mix': r.get('mix_rb_gain_pct')}
         g = {k: v for k, v in g.items() if v is not None}
         r['best'] = max(g, key=g.get) if g else ''      # 셋 다 옮기기까지 한 값으로 견줌

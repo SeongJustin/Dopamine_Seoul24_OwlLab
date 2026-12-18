@@ -475,7 +475,7 @@ def cmd_test(a):
         tot = {b: sum(card_target(nt, AUG_OCT, b).values()) for b in LAM_IDX}
         print(f'[참고] {nt} 시간대 카드 목표(밤당): ' + ', '.join(f'{b} {v:.1f}' for b, v in tot.items()), f'→ 23~05/01~03 = {sum(tot.values()) / tot["h0103"]:.4f}')
     if os.path.isdir(V3):
-        # 4) OD 규칙 회귀: 2026-08~10 01~03시로 다시 만들면 od_0103 242,000줄이 모두 값까지 같음(짝 평균 거리로 거르던 옛 규칙과 다른 KNOWN_ODD 한 줄 차이도 받아들임)
+        # 4) OD 규칙 회귀: 2026-08~10 01~03시로 다시 만들면 od_0103 242,000줄이 모두 값까지 같음(짝 평균 거리로 거르는 규칙과 다른 KNOWN_ODD 한 줄 차이도 받아들임)
         R, nights = build_od(AUG_OCT, {'h0103': BANDS['h0103']})
         P = R['h0103']
         ref = _rp0(os.path.join(DATA, 'od_0103.parquet'))

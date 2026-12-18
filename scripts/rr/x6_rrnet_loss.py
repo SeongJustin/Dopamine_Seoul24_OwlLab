@@ -34,7 +34,7 @@ def main():
     new_str = ' + '.join(f'{r.cid}({int(r.n)})' for r in g.itertuples())
     lines = [f'## {time.strftime("%Y-%m-%d %H:%M")} R2 budget {budget:g}, {crit}: {new_str}', '',
              '- 차를 내준 노선: ' + ', '.join(f'{n} {int(n0["평일"][i])} → {int(nd["평일"][i])}' for i, n in enumerate(names) if nd['평일'][i] < n0['평일'][i]),
-             '- R2 평가기(rr_net, eval5_op 배율), 01~03시 OD, 사람×분(가중). 같은 손해를 정밀 평가기로 잰 값은 `scen_grid_x6_<wd|he>.md`(x6d − x6c).', '',
+             '- R2 평가기(rr_net, eval5_op 배율), 01~03시 OD, 사람×분(가중). 같은 손해를 정밀 평가기로 평가한 값은 `scen_grid_x6_<wd|he>.md`(x6d − x6c).', '',
              '| 밤 | J 현행 | J 내준 뒤(새 노선 없음) | 내준 손해 | J 내준 뒤 + 새 노선 | 새 노선 편익 | 순편익(현행 − 내준 뒤 + 새 노선) | 노선별 내준 손해 |',
              '|---|---|---|---|---|---|---|---|']
     for nt in ev.NIGHTS:

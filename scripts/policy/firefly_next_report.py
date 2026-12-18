@@ -104,7 +104,7 @@ def write_md(R, path, png_name):
     w('')
     w(f'### 4-1. 반딧불이01은 지금 이렇게 다닙니다 (위치 기록 {len(fx)}밤)')
     w('')
-    w('| 밤 | 차량(순환 횟수) | 첫 출발 | 마지막 출발 | 마지막 차 끝 | 순환 시간(중앙값) | 동시에 가장 많이 |')
+    w('| 밤 | 차량(완주 차량) | 첫 출발 | 마지막 출발 | 마지막 차 끝 | 순환 시간(중앙값) | 동시에 가장 많이 |')
     w('|---|---|---|---|---|---|---|')
     for r in fx.itertuples(index=False):
         w(f'| {r.night[4:6]}/{r.night[6:]} | {r.veh}대({r.full_loops}대 완주) | {hhmm(r.dep_first)} | {hhmm(r.dep_last)} | {hhmm(r.end_last)} | {r.loop_med:.0f}분 | {r.max_conc}대 |')
