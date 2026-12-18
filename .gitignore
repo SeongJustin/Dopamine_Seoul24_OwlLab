@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+# 키, 서버 저장소 및 원자료는 올리지 않음
+*key*.txt
+server/db/
+*.sqlite
+*.sqlite-journal
+01_원천데이터/
+
+# 돌리면 생기는 결과 폴더
+02_가공데이터/
+03_결과물/
+04_실행파일_메모/
+_이전판/
