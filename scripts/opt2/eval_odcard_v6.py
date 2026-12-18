@@ -1,6 +1,6 @@
 """v6 시나리오를 카드 OD(8~10월, 추정 OD와 같은 기간)로 다시 평가(eval_v6과 같은 평가기 설정): 내릴 곳 분포가 바뀌어도 결론이 같은지
 승차율(정류소 및 시간대)은 그대로 TOPIS, 내릴 곳만 카드 OD 줄(추정 OD 쪽으로 3명분 당겨 섞음).
-사용: python3 eval_odcard_v6.py <평일|휴일전날>"""
+사용: python scripts/opt2/eval_odcard_v6.py <평일|휴일전날>"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import opt2cfg

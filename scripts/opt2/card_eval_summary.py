@@ -4,15 +4,15 @@
 무엇:
  1) 시간표 안 × 카드 달별 수요(scen_grid_cm1000_<YYYYMM>[b]_<he|wd>, 달마다 1,000밤), 한 해 평균(scen_grid_cy12_4000_<he|wd>, 4,000밤)
     및 8~10월 카드 맞춤(scen_grid_molit4000_<he|wd>, 4,000밤): 안마다 현행 대비 ΔJ_user %(k 0.25 및 0.5), 최종 안 순위(현행 포함),
-    최종 안 − optx(공동 탐색 기여분) 및 최종 1안 − 2안의 같은 밤 짝 차이 ± se(_nights.csv).
+    최종 안 − optx(공동 탐색 기여분) 및 최종 1안 − 2안의 같은 밤 대응 차이 ± se(_nights.csv).
  2) 거점 기다리기 × 카드 수요(hold_holdout_hcard_<he|wd>_<cm달|cy12>_n<N>_diff.csv 및 _mean.csv): R1, R2, sel0 및 table_H − 기다림 없음.
  3) 나쁜 조건 겹침 × 카드 수요(stress_worst_final_<cm202512|cy12>_<평일|휴일전날>.csv): 수요 × 결행 칸마다 최종 안 ΔJ 및 승차 실패 차이.
-최종 안: 휴일 전날 1안 s16 및 2안 s15(jointgms10p15s<씨앗>_optx_law), 평일 1안 s16 및 2안 s5(..._optx_law_rb_final_wd): 이름에 씨앗 번호로 찾음.
+최종 안: 휴일 전날 1안 s16 및 2안 s15(jointgms10p15s<시드>_optx_law), 평일 1안 s16 및 2안 s5(..._optx_law_rb_final_wd): 이름의 시드 번호로 찾음.
 출력: <결과 폴더>/card_eval_summary.md, card_eval_summary_plans.csv, card_eval_summary_holds.csv 및 card_eval_summary_worst.csv
 사용(프로젝트 맨 위에서, numpy 및 pandas가 있는 Python):
   python scripts/opt2/card_eval_summary.py [--dir 04_실행파일_메모/결과메모/2단계_최적화_운행일]
 주의: J_user는 밤 한 번의 합(승객 수에 비례)이라 달끼리 크기를 그대로 견주지 말고 Δ% 및 순위로 봄.
-      같은 달 안의 안끼리는 같은 밤(141000~) 짝이라 짝 차이 ± se가 안 차이의 불확실성.
+      같은 달 안의 안끼리는 같은 밤(141000~) 대응이라 대응 차이 ± se가 안 차이의 불확실성.
 """
 import argparse, os, re, time
 import numpy as np, pandas as pd
@@ -187,7 +187,7 @@ def write_md(dr, P, H, W):
             p['_o'] = p['key'].map(lambda x: (1, x) if x[0].isdigit() else (2 if x == 'cy12_4000' else 3, x))
             p = p.sort_values('_o')
             L += [f'## 시간표 안 × 카드 수요: {nt}, k {k}', '',
-                  '| 수요 | 현행 J | tt ΔJ % | optx ΔJ % | 최종 1안 ΔJ % | 최종 2안 ΔJ % | 1안 순위 | 1안 − optx(짝) | 1안 − 2안(짝) | 1안 처음 대기 Δ분 | 1안 못 탄 Δ |',
+                  '| 수요 | 현행 J | tt ΔJ % | optx ΔJ % | 최종 1안 ΔJ % | 최종 2안 ΔJ % | 1안 순위 | 1안 − optx(짝) | 1안 − 2안(짝) | 1안 처음 대기 Δ분 | 1안 승차 실패 Δ |',
                   '|---|---|---|---|---|---|---|---|---|---|---|']
             for _, r in p.iterrows():
                 L.append(f'| {label(r["key"])} | {r["J_base"]:,.0f} | {r.get("pct_tt", np.nan):.2f} | {r.get("pct_optx", np.nan):.2f} | '
@@ -238,7 +238,7 @@ def write_md(dr, P, H, W):
             if w.empty:
                 continue
             L += [f'## 나쁜 조건 겹침 × 카드 수요: {nt} (800밤, k 0.5)', '',
-                  '| 수요 | 수요 배 | 결행 | 현행 J | 현행 못 탄 | optx ΔJ | 최종 1안 ΔJ | 1안 Δ % | 1안 못 탄 Δ |',
+                  '| 수요 | 수요 배 | 결행 | 현행 J | 현행 승차 실패 | optx ΔJ | 최종 1안 ΔJ | 1안 Δ % | 1안 승차 실패 Δ |',
                   '|---|---|---|---|---|---|---|---|---|']
             for _, r in w.sort_values(['key', 'scale', 'cancel']).iterrows():
                 lab = '한 해 평균(cy12)' if r['key'] == 'cy12' else label(r['key'][2:])

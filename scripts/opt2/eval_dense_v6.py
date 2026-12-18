@@ -1,5 +1,5 @@
-"""밀집 정류소(01~03시 승차 상위 50칸) 출발 승객의 지표: v6 시나리오, eval_v6과 같은 평가기 설정(창 고정, 출발 변동 1.1분 및 현행은 잔여 변동분)
-사용: python3 eval_dense_v6.py <평일|휴일전날>"""
+"""밀집 정류소(01~03시 승차 상위 50칸) 출발 승객의 지표: v6 시나리오, eval_v6과 같은 평가기 설정(창 고정, 출발 시각 변동 σ는 dep_jitter_v4.json, 현행은 잔여 변동분). 안: 현행, 시간표만, +40시간, +80시간 및 목표 우선안(base, tt, add40, add80, goal)
+사용: python scripts/opt2/eval_dense_v6.py <평일|휴일전날>"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import opt2cfg

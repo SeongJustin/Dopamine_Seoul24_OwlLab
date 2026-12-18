@@ -9,7 +9,7 @@
      분자는 실제 출발(첫 통과)부터
  (e) 출발 변동: 기점 출발 − 현행안 출발(같은 노선, 같은 끝 및 순서대로 짝, |차이| > 20분은 재구성 오류로 뺌) 평균 및 표준편차
 실측은 맞춤에 쓴 밤(opt_v6.NIGHTS)과 그 뒤 처음 보는 밤을 나눔. 평가기는 현행안(scen_v6_base) 및 승객 도착 창 현행 고정,
-출발 변동 = 평가기가 현행 노선에 주는 잔여 변동분(eval_v6.dep_sigma의 둘째 값), 구간 변동 k(0.25 = 지금 평가 기준, 0.5 = 민감도).
+출발 변동 = 평가기가 현행 노선에 주는 잔여 변동분(eval_v6.dep_sigma의 둘째 값), 구간 변동 k(0.25 = 기본 평가, 0.5 = 민감도).
 재구성한 실측은 위치를 노선마다 약 8분 간격으로 부른 사이를 선형으로 이은 것이라 몰림 및 짧은 간격은 덜 보일 수 있음(한계에 적음).
 
 쓰기: python scripts/opt2/e4_validate.py [--seeds 40] [--ks 0.25,0.5] [--workers 4]
@@ -172,13 +172,13 @@ def _one(sd):
     return sd, rows
 
 
-METRICS = [('cv', '배차 간격 CV'), ('bunch', f'몰림 몫(간격 < 중앙값 × {BUNCH:g})'), ('gap', f'큰 틈 몫(간격 > 중앙값 × {GAP:g})'),
+METRICS = [('cv', '배차 간격 CV'), ('bunch', f'몰림 비율(간격 < 중앙값 × {BUNCH:g})'), ('gap', f'큰 틈 비율(간격 > 중앙값 × {GAP:g})'),
            ('loop_mean', '한 바퀴 비율 평균(실측 ÷ 계획)'), ('loop_sd', '한 바퀴 비율 표준편차'), ('dep_mean', '출발 − 계획 평균(분)'),
-           ('dep_sd', '출발 흔들림 표준편차(분)'), ('dep_cover', '기점 출발이 잡힌 몫(현행 운행 수 대비)')]
+           ('dep_sd', '출발 변동 표준편차(분)'), ('dep_cover', '기점 출발이 잡힌 비율(현행 운행 수 대비)')]
 
 
 def net_median(rows):
-    """{route: {metric: v}} → {metric: 노선 중앙값}"""
+    """{route: {metric: v}} → {metric: 노선 대푯값(몰림, 큰 틈은 노선 평균, 나머지는 노선 중앙값)}"""
     df = pd.DataFrame(rows).T
     return {k: (float(df[k].mean()) if k in ('bunch', 'gap') else float(df[k].median())) if k in df else np.nan for k, _ in METRICS}
 
@@ -250,7 +250,7 @@ def write_md(summ, night_rows, route_rows, a, nights):
     for nt, s in summ.items():
         md += [f'## {nt}', '',
                f'맞춤 밤: {", ".join(n for n, _ in s["groups"]["맞춤 밤"]) or "-"}, 새 밤: {", ".join(n for n, _ in s["groups"]["새 밤"]) or "-"}, '
-               f'평가기 출발 흔들림 한 밤 {s["sig"]:.2f}분, 현행 노선에 주는 남은 몫 {s["sig_b"]:.2f}분', '']
+               f'평가기 출발 변동 한 밤 {s["sig"]:.2f}분, 현행 노선에 주는 잔여 변동분 {s["sig_b"]:.2f}분', '']
         head = ['지표', '실측 맞춤 밤', '실측 새 밤(밤마다 범위)'] + [f'평가기 k {k:g}(벌 사이 표준편차)' for k in s['sims']]
         md += ['| ' + ' | '.join(head) + ' |', '|' + '|'.join(['---'] * len(head)) + '|']
         sub = NR[NR.ntype == nt]
@@ -265,7 +265,7 @@ def write_md(summ, night_rows, route_rows, a, nights):
             md.append('| ' + ' | '.join(cells) + ' |')
         md.append('')
     RR = pd.DataFrame(route_rows)
-    md += ['## 노선별 배차 간격 CV와 몰림 몫 (실측 새 밤 평균 ↔ 평가기 k 0.25)', '']
+    md += ['## 노선별 배차 간격 CV와 몰림 비율 (실측 새 밤 평균 ↔ 평가기 k 0.25)', '']
     for nt in summ:
         md += [f'### {nt}', '', '| 노선 | CV 실측(새 밤) | CV 평가기 | 몰림 실측 | 몰림 평가기 | 한 바퀴 비율 실측 | 평가기 |', '|---|---|---|---|---|---|---|']
         o = RR[(RR.ntype == nt) & (RR.group == '새 밤')].groupby('route')[['cv', 'bunch', 'loop_mean']].mean()
@@ -278,8 +278,8 @@ def write_md(summ, night_rows, route_rows, a, nights):
     md += ['## 읽는 법과 한계', '',
            '- 실측 통과 시각은 노선마다 약 8분 간격으로 부른 차량 위치 사이를 선형으로 이은 값입니다. 짧은 간격과 몰림은 실제보다 덜 보이고, '
            '간격 CV도 조금 작게 나올 수 있습니다.',
-           '- 평가기는 현행안(여러 밤 중앙값 시간표)에 출발 흔들림과 구간 흔들림을 줍니다. 실제 밤마다 달라지는 운행 수(빠진 운행)는 평가기에 없습니다.',
-           '- 맞춤 밤은 구간 시간 보정(speed_factor), 출발 흔들림, k를 맞출 때 쓴 밤이라, 새 밤 값이 평가기와 가까운지가 검증입니다.',
+           '- 평가기는 현행안(여러 밤 중앙값 시간표)에 출발 변동과 구간 변동을 줍니다. 실제 밤마다 달라지는 운행 수(빠진 운행)는 평가기에 없습니다.',
+           '- 맞춤 밤은 구간 시간 보정(speed_factor), 출발 변동, k를 맞출 때 쓴 밤이라, 새 밤 값이 평가기와 가까운지가 검증입니다.',
            '- 한 바퀴는 실측, 평가기, 계획 모두 첫 정류소부터 닫는 구간 앞 마지막 정류소까지(N−1 구간). 회차 B 바로 앞 구간에는 '
            'N15, N26, N31, N61, N72, N75에서 10~16분(회차지 쉼)이 들어 있어, 닫는 구간을 넣으면 B 출발 바퀴만 3~6% 길어 보임.', '']
     open(os.path.join(L, '평가기검증_E4.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')

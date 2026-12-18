@@ -1,7 +1,7 @@
 """최종 평가에서 '나빠지는 노선'으로 표시된 (안, 노선)을 노선 하나만 난수 200벌(새 난수 20000~20199)로 다시 확인
 노선별 난수라 노선 하나만 돌려도 전체 평가와 같은 값. 같은 시간표를 쓰는 (안, 노선)은 한 번만 셈.
 변동 std(현행은 잔여 변동분) 및 eq(모두 같게) 둘 다, k = 0.25 및 0.5, 첫차 전 도착 폭은 표시가 나온 평가와 같게.
-사용: python3 confirm_flags_v6.py <평일|휴일전날> [난수 벌 수=200]
+사용: python scripts/opt2/confirm_flags_v6.py <평일|휴일전날> [난수 벌 수=200]
 결과: <OPT2_LOGS>/confirm_flags_v6_<밤유형>.csv: 평균 대기, 20분 초과, 승차 실패 및 만차 통과 차이 ± 표준오차와 '200벌에서도 걸림' 여부
 첫 묶음(20000~)에서 걸리면 둘째 묶음(30000~)으로 한 번 더 보고, 두 묶음 모두 걸릴 때만 '남음'.
 """
@@ -69,5 +69,5 @@ df = pd.DataFrame(rows)
 df.to_csv(f"{L}/confirm_flags_v6_{nt}.csv", index=False, encoding='utf-8-sig')
 if len(df):
     g = df.groupby(['route', 'timetable', 'lead']).still_flag.any()
-    print('200벌에서도 걸리는 (노선, 시간표, 폭):', [k for k, v in g.items() if v], '/ 모두', len(g))
+    print(f'{NS}벌에서도 걸리는 (노선, 시간표, 폭):', [k for k, v in g.items() if v], '/ 모두', len(g))
 print('done', round(time.time() - t0), 's')

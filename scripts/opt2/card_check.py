@@ -11,9 +11,11 @@
 단계: agg    원자료 → 02_가공데이터/카드검증/card_stop_hour.parquet(노선 ID, 순번, 밤 유형, 시, 밤 평균 승차, 하차 및 재차)
       match  순번 맞춤표 → 02_가공데이터/카드검증/card_seq_map.csv
       cmp    평가기 수요(od_*.npz의 B, A)와 TOPIS(stop_hour.parquet)를 견줌 → <OPT2_LOGS>/card_check.md 및 card_check_stops.csv
+      build  카드 실측 하차로 내릴 곳을 다시 맞춘 수요 → <OPT2_DATA>/od_molit_<밤 유형>.npz(평가는 OPT2_ODSFX=_molit)
+      load   카드 재차인원과 TOPIS 재차를 정류소 및 시마다 비교 → <OPT2_LOGS>/card_load.md
       agg2   재차인원 및 혼잡도 2년(2024-11 ~ 2026-10, 730일)을 달, 노선, 우리 순번, 밤 유형 및 시(23~05)로 묶음 → 02_가공데이터/카드검증/card_load_v2_*
-             (아래 agg2 머리 주석. 평가기 재차와의 비교는 scripts/opt2/card_load_v2.py)
-사용: python scripts/opt2/card_check.py agg|match|cmp|all|agg2
+             (둘째 인자 = 프로세스 수, 기본 6. 아래 agg2 머리 주석. 평가기 재차와의 비교는 scripts/opt2/card_load_v2.py)
+사용: python scripts/opt2/card_check.py agg|match|cmp|all|build|load|agg2 [프로세스 수, 기본 6]
 """
 import ast, datetime as dt, difflib, json, os, re, sys, time
 import numpy as np
@@ -186,9 +188,9 @@ def cmp():
         hc = hc.reindex([23, 0, 1, 2, 3, 4, 5, 6], fill_value=0)
         tt = th[th.ntype == ntype].groupby('hour')['board'].sum().reindex(hc.index, fill_value=0)
         md += ['| 시 | ' + ' | '.join(f'{h:02d}' for h in hc.index) + ' |', '|---|' + '---|' * len(hc),
-               '| 카드 승차 몫 | ' + ' | '.join(f'{v:.1%}' for v in hc.ride_nope / hc.ride_nope.sum()) + ' |',
-               '| TOPIS 승차 몫 | ' + ' | '.join(f'{v:.1%}' for v in tt / max(tt.sum(), 1e-9)) + ' |',
-               '| 카드 하차 몫 | ' + ' | '.join(f'{v:.1%}' for v in hc.goff_nope / hc.goff_nope.sum()) + ' |', '']
+               '| 카드 승차 비율 | ' + ' | '.join(f'{v:.1%}' for v in hc.ride_nope / hc.ride_nope.sum()) + ' |',
+               '| TOPIS 승차 비율 | ' + ' | '.join(f'{v:.1%}' for v in tt / max(tt.sum(), 1e-9)) + ' |',
+               '| 카드 하차 비율 | ' + ' | '.join(f'{v:.1%}' for v in hc.goff_nope / hc.goff_nope.sum()) + ' |', '']
     pd.DataFrame(out).to_csv(os.path.join(L, 'card_check_stops.csv'), index=False, encoding='utf-8-sig')
     open(os.path.join(L, 'card_check.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
     print('\n'.join(md))
@@ -230,7 +232,7 @@ def build(iters=500):
         np.savez(os.path.join(D, f'od_molit_{ntype}.npz'), **z)
         mv = [v['moved_share'] for v in meta['routes'][ntype].values()]
         ce = [v['col_err'] for v in meta['routes'][ntype].values()]
-        print(f'build {ntype}: 통행 중 내릴 곳이 바뀐 몫 {min(mv):.1%}~{max(mv):.1%}, 칸 합 오차 최대 {max(ce):.2%}')
+        print(f'build {ntype}: 통행 중 내릴 곳이 바뀐 비율 {min(mv):.1%}~{max(mv):.1%}, 칸 합 오차 최대 {max(ce):.2%}')
     json.dump(meta, open(os.path.join(D, 'od_molit_meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 

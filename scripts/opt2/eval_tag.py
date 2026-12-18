@@ -1,5 +1,5 @@
-"""안 여러 개를 정밀 평가기(sim.py, eval_v6과 같은 설정)로 공통 난수 짝 비교
-사용: python3 eval_tag.py <he|wd> <결과 이름> <안1> <안2> ... [--ns 40] [--k 0.25]
+"""안 여러 개를 정밀 평가기(sim.py, eval_v6과 같은 설정)로 공통 난수 대응 비교
+사용: python scripts/opt2/eval_tag.py <he|wd> <결과 이름> <안1> <안2> ... [--ns 40] [--k 0.25]
   안 = data/scen_<안>_<밤>.json 의 <안> (예: v6_base v6_tt v6w_tt v6pm_tt). 첫 안이 비교 기준.
 결과: <OPT2_LOGS>/eval_<결과 이름>_<밤>.csv(안별 평균), _diff_(기준 대비 차이 및 표준오차), _routes_(노선별 평균 대기 차이)
 """

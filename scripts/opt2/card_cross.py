@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""카드 수요로 다시 찾은 시간표의 교차 평가: final_pick_<tag>.json의 위 안을 지금 최종 안과 여러 수요에서 같은 밤 짝으로 견줌
+"""카드 수요로 다시 찾은 시간표의 교차 평가: final_pick_<tag>.json의 위 안을 최종 안(기준)과 여러 수요에서 공통 난수로 비교
 
-왜: 지금 최종 안은 8~10월 수요(od_<밤 유형>)로 찾았다. 카드 수요(한 해 평균 cy12 및 카드 하차로 다시 맞춘 molit,
+왜: 최종 안(기준)은 8~10월 수요(od_<밤 유형>)로 찾았다. 카드 수요(한 해 평균 cy12 및 카드 하차로 다시 맞춘 molit,
     2025-12 cm202512)로 다시 찾은 안(final_rank.py --tag final_<수요>_<밤>, OPT2_ODSFX)이 다른 수요(카드 24달 및 8~10월)에서도
-    나은지 본다. 같은 밤(seed0~)을 모든 안이 같이 쓰므로 안끼리 차이는 같은 짝 차이로 셈.
-순서: 수요마다 scen_grid_eval.py --plans tt,optx,<지금 최종 안>,<다시 찾은 안> (OPT2_ODSFX) → 밤마다 값(_nights.csv)으로
-    현행 대비 ΔJ_user와 '다시 찾은 안 − 지금 최종 안 첫째' 차이 ± 표준오차를 표에 모음.
+    나은지 본다. 같은 밤(seed0~)을 모든 안이 같이 쓰므로 안끼리 차이는 공통 난수 대응 차이로 셈.
+순서: 수요마다 scen_grid_eval.py --plans tt,optx,<최종 안(기준)>,<다시 찾은 안> (OPT2_ODSFX) → 밤마다 값(_nights.csv)으로
+    현행 대비 ΔJ_user와 '다시 찾은 안 − 최종 안(기준) 첫째' 차이 ± 표준오차를 표에 모음.
 이어 돌기: 수요마다 <OPT2_LOGS>/card_cross_<tag>__<수요>.done. 한 수요가 실패해도 다음으로 감(끝에 실패 수를 돌려줌).
 사용: python scripts/opt2/card_cross.py <wd|he> --tag final_cy12_he --ref a,b --dems cy12,base,molit,cm202411,...
       [--n 1000] [--seed0 141000] [--ks 0.25] [--workers 4] [--top 2] [--part A] [--small]
@@ -46,7 +46,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('night', choices=['he', 'wd'])
     ap.add_argument('--tag', required=True, help='final_rank 꼬리표(final_pick_<tag>.json을 읽음)')
-    ap.add_argument('--ref', required=True, help='지금 최종 안(쉼표, 첫째가 견줄 기준)')
+    ap.add_argument('--ref', required=True, help='최종 안(기준, 쉼표, 첫째가 비교 기준)')
     ap.add_argument('--dems', required=True, help='수요(쉼표): base, cy12, molit, cm<YYYYMM> …')
     ap.add_argument('--n', type=int, default=1000)
     ap.add_argument('--seed0', type=int, default=141000)
@@ -119,9 +119,9 @@ def main():
           + time.strftime('%Y-%m-%d %H:%M') + (', [작게 시험]' if a.small else ''), '',
           f'- 다시 찾은 안(final_pick_{a.tag}.json 위 {a.top}개): {", ".join(picks)}',
           f'- 지금 최종 안(기준 = 첫째): {", ".join(refs)}',
-          f'- 수요: {", ".join(dems)}, 밤 {a.seed0}~ {n}벌(안끼리 같은 짝), k {", ".join(ks)}, J_user(정밀 평가기 sim_v1, 거점 기다리기 없음)',
-          '- dJ_현행 = 그 안 − 현행(base), dJ_기준 = 그 안 − 지금 최종 안 첫째. 음수가 좋음. ± 표준오차(같은 밤 짝).', '',
-          '| 수요 | k | 안 | ΔJ_user − 현행 | ΔJ_user − 지금 최종 안 |', '|---|---|---|---|---|']
+          f'- 수요: {", ".join(dems)}, 밤 {a.seed0}~ {n}벌(안끼리 공통 난수 대응), k {", ".join(ks)}, J_user(정밀 평가기 sim_v1, 거점 기다리기 없음)',
+          '- dJ_현행 = 그 안 − 현행(base), dJ_기준 = 그 안 − 최종 안(기준) 첫째. 음수가 좋음. ± 표준오차(공통 난수 대응).', '',
+          '| 수요 | k | 안 | ΔJ_user − 현행 | ΔJ_user − 최종 안(기준) |', '|---|---|---|---|---|']
     for r in rows:
         md.append(f"| {r['수요']} | {r['k']} | {r['안']} | {f(r['dJ_현행'])} | {f(r['dJ_기준'])} |")
     if fails:

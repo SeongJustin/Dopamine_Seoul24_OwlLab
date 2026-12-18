@@ -359,7 +359,7 @@ def cmp_all():
             crr.append(rec)
     CRR = pd.DataFrame(crr)
     CRR.to_csv(os.path.join(L, 'card_load_v2_crowd_routes.csv'), index=False, encoding='utf-8-sig')
-    # 최종 안 vs 현행(평가기 지표, 같은 난수)
+    # 최종 안 vs 현행(평가기 지표, 공통 난수)
     KP = []
     for nt in NT:
         for tag in ('base', 'final'):
@@ -399,7 +399,7 @@ def month_view(c, nights, used, h, cap):
         g[k_ + ' 비'] = g[k_] / g['ntype'].map(v)
     g['p50 비'] = g['p50'] / g['ntype'].map(hr)
     mr = used.assign(mr=used['matched_ride'] * used['ride']).groupby(['ym', 'ntype'])[['mr', 'ride']].sum()
-    g['맞은 승차 몫'] = [mr.loc[(y, t), 'mr'] / mr.loc[(y, t), 'ride'] for y, t in zip(g['ym'], g['ntype'])]
+    g['맞은 승차 비율'] = [mr.loc[(y, t), 'mr'] / mr.loc[(y, t), 'ride'] for y, t in zip(g['ym'], g['ntype'])]
     mf = os.path.join(D, 'od_cm_meta.json')
     if os.path.exists(mf):
         cm = json.load(open(mf, encoding='utf-8')).get('months', {})
@@ -438,11 +438,11 @@ def dec_view(g):
                 y = y[y['hour'].isin(H7)]
                 t2 = y['n'].sum()
                 cm = g[(g['ym'] == sfx[3:]) & (g['ntype'] == nt)]
-                rows.append({'수요': sfx[3:], '밤 유형': nt, '안': tag, '난수': len(k_), '평가기 >50명 몫': y.loc[y['dep'] > 50, 'n'].sum() / t2,
-                             '평가기 70명 몫': y.loc[y['dep'] >= 70, 'n'].sum() / t2, '평가기 평균 인원': (y['dep'] * y['n']).sum() / t2,
+                rows.append({'수요': sfx[3:], '밤 유형': nt, '안': tag, '난수': len(k_), '평가기 >50명 비율': y.loc[y['dep'] > 50, 'n'].sum() / t2,
+                             '평가기 70명 비율': y.loc[y['dep'] >= 70, 'n'].sum() / t2, '평가기 평균 인원': (y['dep'] * y['n']).sum() / t2,
                              '>50명 통과/밤': k_['pass_gt50'].mean(), '붐빔 사람×시간': k_['crowd_pax_hours'].mean(), '꽉 차 지나침': k_['passed_by_full'].mean(),
-                             '못 탐': k_['stranded'].mean(), '평균 대기': k_['mean_wait'].mean(), '승객': k_['pax'].mean(),
-                             '카드 >50명 몫': float(cm['p50'].iat[0]) if len(cm) else np.nan, '카드 승차/밤': float(cm['승차/밤'].iat[0]) if len(cm) else np.nan})
+                             '승차 실패': k_['stranded'].mean(), '평균 대기': k_['mean_wait'].mean(), '승객': k_['pax'].mean(),
+                             '카드 >50명 비율': float(cm['p50'].iat[0]) if len(cm) else np.nan, '카드 승차/밤': float(cm['승차/밤'].iat[0]) if len(cm) else np.nan})
     d = pd.DataFrame(rows)
     if len(d):
         d.to_csv(os.path.join(L, 'card_load_v2_dec_eval.csv'), index=False, encoding='utf-8-sig')
@@ -456,7 +456,7 @@ SUP_FAM = [('평소 수요로 짠 안', ['final'] + [f'jointgcc1_add{x}' for x i
            ('연말 수요로 다시 짠 안', [f'jointgye25_add{x}' for x in YE_ADDS])]
 SUP_PLANS = ['base', 'final'] + [f'jointgcc1_add{x}' for x in SUP_ADDS] + [f'jointgye25_add{x}' for x in YE_ADDS]
 SUP_DEM = [('', '기준 수요'), ('_cm202412', '2024-12 카드 수요'), ('_cm202512', '2025-12 카드 수요')]
-SUP_M = [('pass_gt50', '50명 넘는 통과/밤'), ('passed_by_full', '꽉 차 지나침'), ('stranded', '못 탐'), ('crowd_pax_hours', '붐빔 사람×시간')]
+SUP_M = [('pass_gt50', '50명 넘는 통과/밤'), ('passed_by_full', '꽉 차 지나침'), ('stranded', '승차 실패'), ('crowd_pax_hours', '붐빔 사람×시간')]
 
 
 def supply_fleet(names, nt='휴일전날'):
@@ -534,8 +534,8 @@ def supply_view():
     fams = [(fam, [p_ for p_ in famp if p_ in have]) for fam, famp in SUP_FAM]
     fams = [(fam, c_) for fam, c_ in fams if c_]
     has_ye = any(p_.startswith('jointgye25_') for p_ in have)
-    sets = [('50명 넘는 통과/밤', [SUP_M[0][1]]), ('꽉 차 지나침', [SUP_M[1][1]]), ('못 탐', [SUP_M[2][1]]),
-            ('셋 다(50명, 지나침, 못 탐)', [x[1] for x in SUP_M[:3]]), ('넷 다(+ 붐빔 사람×시간)', [x[1] for x in SUP_M])]
+    sets = [('50명 넘는 통과/밤', [SUP_M[0][1]]), ('꽉 차 지나침', [SUP_M[1][1]]), ('승차 실패', [SUP_M[2][1]]),
+            ('셋 다(50명, 지나침, 승차 실패)', [x[1] for x in SUP_M[:3]]), ('넷 다(+ 붐빔 사람×시간)', [x[1] for x in SUP_M])]
     short = lambda p_: '최종 안(s16)' if p_ == 'final' else ('현행' if p_ == 'base' else
                                                           ('연말 ' + p_.replace('jointgye25_', '')) if p_.startswith('jointgye25_') else p_.replace('jointgcc1_', ''))
     pick = []
@@ -576,9 +576,9 @@ def supply_view():
           '- 평소 = 기준 수요, 현행(같은 ' + str(n) + '벌): ' + ', '.join(f'{l_} {R0[l_]:,.1f}' for l_ in R0)
           + ('' if R100 is None else f' (위 절의 {R100[0]}벌: ' + ', '.join(f'{R100[1][l_]:,.1f}' for l_ in R0) + ')') + '.',
           '- 차량: 운행 수, 차량 시간, 최소 필요 차량 수(바퀴 잇기, 규정 휴식, 제 노선 및 제 기점 = own / 같은 곳 공용 차고지 돌려씀 = site)는 '
-          'block_min_fleet.py 함수를 읽기만 해서 이 절 몫으로 셈(card_load_v2_supply_fleet.csv). 괄호 안 = 현행보다 더한 것.',
-          '- ± = 표준오차(50벌). "평소 이하" 판정: 점 추정 = 평균 ≤ 평소, 95% 위쪽 끝 = 같은 짝 차이((안, 그 수요) − (현행, 기준 수요)) + 1.96 se ≤ 0.', '',
-          '| 수요 | 안 | 운행 수(+) | 차량 시간(+) | 최소 차량 own(+), site | 50명 넘는 통과/밤 | 꽉 차 지나침 | 못 탐 | 붐빔 사람×시간 | 평균 대기(분) |',
+          'block_min_fleet.py 함수를 불러 이 절에서 따로 계산(card_load_v2_supply_fleet.csv). 괄호 안 = 현행보다 더한 것.',
+          f'- ± = 표준오차({n}벌). "평소 이하" 판정: 점 추정 = 평균 ≤ 평소, 95% 위쪽 끝 = 공통 난수 대응 차이((안, 그 수요) − (현행, 기준 수요)) + 1.96 se ≤ 0.', '',
+          '| 수요 | 안 | 운행 수(+) | 차량 시간(+) | 최소 차량 own(+), site | 50명 넘는 통과/밤 | 꽉 차 지나침 | 승차 실패 | 붐빔 사람×시간 | 평균 대기(분) |',
           '|---|---|---|---|---|---|---|---|---|---|']
     for sfx, dn in SUP_DEM:
         for p_ in have:
@@ -597,7 +597,7 @@ def supply_view():
     for _, r_ in P.iterrows():
         md.append(f"| {r_['묶음']} | {r_['수요']} | {r_['판정']} | " + ' | '.join(short(r_[sn]) if r_[sn] in SUP_PLANS else r_[sn] for sn, _ in sets) + ' |')
     md.append('')
-    # 늘린 안끼리 거꾸로 간 곳(다음 안이 더 나쁨): 같은 짝 차이, 묶음마다
+    # 늘린 안끼리 거꾸로 간 곳(다음 안이 더 나쁨): 공통 난수 대응 차이, 묶음마다
     inv = []
     for fam, cands in fams:
         for sfx, dn in SUP_DEM:
@@ -607,7 +607,7 @@ def supply_view():
                     d_ = K[(b_, sfx)][c_].to_numpy(float) - K[(a_, sfx)][c_].to_numpy(float)
                     if d_.mean() > 0:
                         inv.append(f"{dn} {lab} {short(a_)} → {short(b_)} {d_.mean():+.1f} ± {d_.std(ddof=1) / np.sqrt(n):.1f}")
-    # 같은 예산에서 연말 안 − 평소 안(2025-12 수요, 같은 짝 차이)
+    # 같은 예산에서 연말 안 − 평소 안(2025-12 수요, 공통 난수 대응 차이)
     vs = []
     if has_ye:
         for x_ in YE_ADDS:
@@ -617,19 +617,19 @@ def supply_view():
                     f"{lab} {(K[(b_, '_cm202512')][c_].to_numpy(float) - K[(a_, '_cm202512')][c_].to_numpy(float)).mean():+.1f} ± "
                     f"{(K[(b_, '_cm202512')][c_].to_numpy(float) - K[(a_, '_cm202512')][c_].to_numpy(float)).std(ddof=1) / np.sqrt(n):.1f}"
                     for c_, lab in SUP_M[:3]))
-    md += ['- 늘린 안끼리 거꾸로 간 곳(같은 묶음에서 다음 안이 더 큼, 같은 짝 차이 ± se): ' + ('; '.join(inv) if inv else '없음') + '.']
+    md += ['- 늘린 안끼리 거꾸로 간 곳(같은 묶음에서 다음 안이 더 큼, 공통 난수 대응 차이 ± se): ' + ('; '.join(inv) if inv else '없음') + '.']
     if vs:
-        md += ['- 같은 예산에서 연말 안 − 평소 안(2025-12 카드 수요, 같은 짝 차이 ± se, 음수 = 연말 안이 덜 붐빔): ' + '; '.join(vs) + '.']
+        md += ['- 같은 예산에서 연말 안 − 평소 안(2025-12 카드 수요, 공통 난수 대응 차이 ± se, 음수 = 연말 안이 덜 붐빔): ' + '; '.join(vs) + '.']
     md += ['- 평소 수요로 짠 안(jointgcc1_add*)은 기준 수요로 만든 안(vec_grad 공동 탐색, OPT2_ODSFX 없음)'
            + ('이고, 연말 안(jointgye25_add*)은 같은 설정, 같은 예산에 2025-12 카드 수요로 다시 짠 안. ' if has_ye else '이고 연말 수요에 맞춰 다시 짠 안이 아님. ')
-           + '차량 수는 운행을 늘린 몫만큼의 최소 필요 차량(규정 휴식, 제 기점)이며 예비차와 운수회사 배정은 넣지 않음.', '']
+           + '차량 수는 늘린 운행에 필요한 최소 차량(규정 휴식, 제 기점)이며 예비차와 운수회사 배정은 넣지 않음.', '']
     # 0절 한 줄(2025-12, 셋 다 및 점 추정): 묶음마다
     parts = []
     for fam, cands in fams:
         q = P[(P['묶음'] == fam) & (P['수요'] == '2025-12 카드 수요') & (P['판정'] == '점 추정')]
         if not len(q):
             continue
-        g3 = q.iloc[0]['셋 다(50명, 지나침, 못 탐)']
+        g3 = q.iloc[0]['셋 다(50명, 지나침, 승차 실패)']
         if g3 in SUP_PLANS:
             x = S[(S['안'] == g3) & (S['odsfx'] == '_cm202512')].iloc[0]
             parts.append(f"{fam} **{short(g3)}**(운행 +{x['더한 운행']}, 차량 시간 +{x['더한 차량 시간']:.1f}, 최소 차량 +{x['더한 차량(제 기점)']}대: "
@@ -639,7 +639,7 @@ def supply_view():
     one = None
     if parts:
         one = ('- 연말 휴일전날(2025-12 카드 수요)에 평소(기준 수요, 현행 기준 ' + ', '.join(f"{l_} {R0[l_]:,.1f}" for _, l_ in SUP_M[:3])
-               + ') 수준 이하(50명 넘는 통과, 꽉 차 지나침, 못 탐 셋 다)가 되는 가장 작은 안: ' + '; '.join(parts) + ' (7절).')
+               + ') 수준 이하(50명 넘는 통과, 꽉 차 지나침, 승차 실패 셋 다)가 되는 가장 작은 안: ' + '; '.join(parts) + ' (7절).')
     return md, one
 
 
@@ -675,33 +675,33 @@ def write_md(R_o, R_r, R_h, R_p, CR, CRR, KP, MO, cap, nn, ns, smeta, nights, DE
     md += ['', '### 시마다', '', '| 밤 유형 | 시 | 칸 | r | 비 | 카드 인원 | 평가기 인원 | 카드 통과/밤 | 평가기 통과/밤 |', '|---|---|---|---|---|---|---|---|---|']
     for _, x in R_h.iterrows():
         md.append(f"| {x['밤 유형']} | {int(x['시']):02d} | {x['칸']:,} | {f3(x['r_떠날때'])} | {f3(x['비_떠날때'])} | {f2(x['카드_인원'])} | {f2(x['평가기_인원'])} | {x['카드_통과/밤']:,.0f} | {x['평가기_통과/밤']:,.0f} |")
-    md += ['', '## 3. 붐빔: 50명, 70명 넘는 통과의 몫(23~05시 통과)', '',
+    md += ['', '## 3. 붐빔: 50명, 70명 넘는 통과의 비율(23~05시 통과)', '',
            '- 카드 사람 수 = cgst × C(노선) ÷ 100(1절). 평가기는 떠날 때 인원, 꽉 찬 정원 70명이라 70명을 넘을 수 없어 "70명(꽉 참)" = 70명인 통과.', '',
            '| 밤 유형 | 카드 >50명 | 카드 >70명 | 카드 cgst>100 | 카드 최대 cgst | 평가기 현행 >50명 | 현행 70명 | 최종 안 >50명 | 최종 안 70명 | 현행 평균 인원 | 최종 안 평균 인원 |', '|---|---|---|---|---|---|---|---|---|---|---|']
     for _, x in CR.iterrows():
         md.append(f"| {x['밤 유형']} | {pc(x['카드 >50명'])} | {pc(x['카드 >70명'])} | {pc(x['카드 cgst>100'])} | {x['카드 최대 cgst']} | {pc(x.get('base >50명'))} | {pc(x.get('base 70명(꽉 참)'))} | "
                   f"{pc(x.get('final >50명'))} | {pc(x.get('final 70명(꽉 참)'))} | {f2(x.get('base 평균 인원'))} | {f2(x.get('final 평균 인원'))} |")
-    md += ['', '노선마다(>50명 몫): 표 card_load_v2_crowd_routes.csv', '', '| 밤 유형 | 노선 | C | 카드 >50명 | 현행 >50명 | 최종 안 >50명 | 현행 70명 | 최종 안 70명 |', '|---|---|---|---|---|---|---|---|']
+    md += ['', '노선마다(>50명 비율): 표 card_load_v2_crowd_routes.csv', '', '| 밤 유형 | 노선 | C | 카드 >50명 | 현행 >50명 | 최종 안 >50명 | 현행 70명 | 최종 안 70명 |', '|---|---|---|---|---|---|---|---|']
     for _, x in CRR.iterrows():
         md.append(f"| {x['밤 유형']} | {x['노선']} | {x['C(cgst 100 = 사람)']:.1f} | {pc(x['카드 >50명'])} | {pc(x.get('base >50명'))} | {pc(x.get('final >50명'))} | {pc(x.get('base 70명'))} | {pc(x.get('final 70명'))} |")
-    md += ['', '## 4. 최종 안 vs 현행: 평가기 지표(같은 난수, 시간표만)', '',
-           '| 밤 유형 | 안 | 평균 대기(분) | 20분 넘김 | 못 탐 | 꽉 차 지나침 | 편한 정원 넘은 차 | 붐빔 사람×시간 | >50명 통과 | 70명 통과 | 최대 인원 | 운행 | 차량 시간 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    md += ['', '## 4. 최종 안 vs 현행: 평가기 지표(공통 난수, 시간표만)', '',
+           '| 밤 유형 | 안 | 평균 대기(분) | 20분 넘김 | 승차 실패 | 꽉 차 지나침 | 편한 정원 넘은 차 | 붐빔 사람×시간 | >50명 통과 | 70명 통과 | 최대 인원 | 운행 | 차량 시간 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for _, x in KP.iterrows():
         md.append(f"| {x['밤 유형']} | {x['안']}({x['이름']}) | {x['mean_wait']:.3f} | {x['p_wait_gt20']:.4f} | {x['stranded']:.1f} | {x['passed_by_full']:.1f} | {x['buses_over_cap']:.1f} | "
                   f"{x['crowd_pax_hours']:.1f} | {x['pass_gt50']:.1f} | {x['pass_ge70']:.1f} | {x['max_load']:.1f} | {x['runs']:.0f} | {x['bus_hours']:.1f} |")
     g, top = MO
     md += ['', '## 5. 2년 달별: 2026-08~10 대비(카드)', '',
-           '- 승차/밤 = 맞은 정류소 23~05시 승차(card_month의 밤 승차와 같은 규칙, 오른쪽 끝 열이 card_month 값). 인원/통과 = 재차 지남 무게 평균. >50명 = 혼잡도로 낸 사람 수 50명 넘는 통과 몫.', '']
+           '- 승차/밤 = 맞은 정류소 23~05시 승차(card_month의 밤 승차와 같은 규칙, 오른쪽 끝 열이 card_month 값). 인원/통과 = 재차 지남 무게 평균. >50명 = 혼잡도로 낸 사람 수 50명 넘는 통과 비율.', '']
     for nt in NT:
         x = g[g['ntype'] == nt]
-        md += [f'### {nt}', '', '| 달 | 밤 | 승차/밤 | 비 | 인원/통과 | 비 | 인원×통과/밤 | 비 | 통과/밤 | >50명 | 비 | 맞은 승차 몫 | card_month 승차/밤 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+        md += [f'### {nt}', '', '| 달 | 밤 | 승차/밤 | 비 | 인원/통과 | 비 | 인원×통과/밤 | 비 | 통과/밤 | >50명 | 비 | 맞은 승차 비율 | card_month 승차/밤 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
         for _, y in x.iterrows():
             flag = ' **12월**' if y['ym'].endswith('12') else ''
             md.append(f"| {y['ym']}{flag} | {y['nights']:.0f} | {y['승차/밤']:,.0f} | {y['승차/밤 비']:.3f} | {y['인원/통과']:.2f} | {y['인원/통과 비']:.3f} | {y['인원×통과/밤']:,.0f} | {y['인원×통과/밤 비']:.3f} | "
-                      f"{y['통과/밤']:,.0f} | {pc(y['p50'])} | {y['p50 비']:.2f} | {y['맞은 승차 몫']:.1%} | {y.get('card_month 승차/밤', float('nan')):,.0f} |")
+                      f"{y['통과/밤']:,.0f} | {pc(y['p50'])} | {y['p50 비']:.2f} | {y['맞은 승차 비율']:.1%} | {y.get('card_month 승차/밤', float('nan')):,.0f} |")
         md.append('')
     if top is not None:
-        md += ['### 12월 붐비는 밤(밤마다, 승차 위 5밤) vs 2026-08~10 같은 유형', '', '| 밤 | 유형 | 승차 | 인원/통과 | >50명 몫 |', '|---|---|---|---|---|']
+        md += ['### 12월 붐비는 밤(밤마다, 승차 위 5밤) vs 2026-08~10 같은 유형', '', '| 밤 | 유형 | 승차 | 인원/통과 | >50명 비율 |', '|---|---|---|---|---|']
         for ym in ('202412', '202512'):
             x = top[top['ym'] == ym].sort_values('ride', ascending=False).head(5)
             for _, y in x.iterrows():
@@ -712,13 +712,13 @@ def write_md(R_o, R_r, R_h, R_p, CR, CRR, KP, MO, cap, nn, ns, smeta, nights, DE
                       f"{r_['인원/통과'].median():.2f}, {r_['인원/통과'].quantile(0.9):.2f}, {r_['인원/통과'].max():.2f} | {pc(r_['p50'].median())}, {pc(r_['p50'].quantile(0.9))}, {pc(r_['p50'].max())} |")
         md.append('')
     if DEC is not None and len(DEC):
-        md += ['## 6. 12월 수요로 돌린 평가기(card_month 달 수요 od_cm<YYYYMM>, 같은 시간표, 같은 난수)', '',
+        md += ['## 6. 12월 수요로 돌린 평가기(card_month 달 수요 od_cm<YYYYMM>, 같은 시간표, 공통 난수)', '',
                '- 수요만 그 달 카드 수요로 바꿈(OPT2_ODSFX=_cm<YYYYMM>). 8~10월 줄은 같은 방법으로 만든 카드 달 수요(기준 수요 od_<밤 유형>과 다름).', '',
-               '| 수요 | 밤 유형 | 안 | 승객/밤 | 평균 대기 | 못 탐 | 꽉 차 지나침 | 붐빔 사람×시간 | >50명 통과/밤 | 평가기 >50명 몫 | 70명 몫 | 평균 인원 | 카드 >50명 몫(그 달) | 카드 승차/밤 |',
+               '| 수요 | 밤 유형 | 안 | 승객/밤 | 평균 대기 | 승차 실패 | 꽉 차 지나침 | 붐빔 사람×시간 | >50명 통과/밤 | 평가기 >50명 비율 | 70명 몫 | 평균 인원 | 카드 >50명 비율(그 달) | 카드 승차/밤 |',
                '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
         for _, x in DEC.sort_values(['밤 유형', '안', '수요']).iterrows():
-            md.append(f"| {x['수요']} | {x['밤 유형']} | {x['안']} | {x['승객']:,.0f} | {x['평균 대기']:.3f} | {x['못 탐']:.1f} | {x['꽉 차 지나침']:.1f} | {x['붐빔 사람×시간']:.1f} | "
-                      f"{x['>50명 통과/밤']:.1f} | {pc(x['평가기 >50명 몫'])} | {pc(x['평가기 70명 몫'])} | {x['평가기 평균 인원']:.2f} | {pc(x['카드 >50명 몫'])} | {x['카드 승차/밤']:,.0f} |")
+            md.append(f"| {x['수요']} | {x['밤 유형']} | {x['안']} | {x['승객']:,.0f} | {x['평균 대기']:.3f} | {x['승차 실패']:.1f} | {x['꽉 차 지나침']:.1f} | {x['붐빔 사람×시간']:.1f} | "
+                      f"{x['>50명 통과/밤']:.1f} | {pc(x['평가기 >50명 비율'])} | {pc(x['평가기 70명 비율'])} | {x['평가기 평균 인원']:.2f} | {pc(x['카드 >50명 비율'])} | {x['카드 승차/밤']:,.0f} |")
         md.append('')
     if SUP is not None and SUP[0]:
         md += SUP[0]
@@ -774,7 +774,7 @@ def cgst_study():
              f'- 혼잡도 한 줄 = 한 차가 그 정류소를 한 번 지남(같은 날, 노선 ID, 순번, 시의 줄 수 = 지난 횟수, opr_trntm은 0~2로 운행 번호가 아님). '
              f'재차(avg_scdtm_nope)는 같은 칸 통과들의 평균 인원이고 늘 정수({integer:.1%}).',
              f'- 한 번만 지난 칸(줄 1개, 재차 5명 이상, cgst > 0, {len(one):,}칸)에서 C = 100 × 재차 ÷ cgst: 5, 25, 50, 75, 95% = '
-             + ', '.join(f'{v_:.1f}' for v_ in q.values()) + '. 반올림 폭 안에 47이 드는 몫 ' + f"{fit[47]:.1%}" + '(46 ' + f"{fit[46]:.1%}" + ', 48 ' + f"{fit[48]:.1%}"
+             + ', '.join(f'{v_:.1f}' for v_ in q.values()) + '. 반올림 폭 안에 47이 드는 비율 ' + f"{fit[47]:.1%}" + '(46 ' + f"{fit[46]:.1%}" + ', 48 ' + f"{fit[48]:.1%}"
              + ', 55 ' + f"{fit[55]:.1%}" + '). 노선마다 가운데 값: ' + ', '.join(f'{k} {v_}' for k, v_ in byr.items()) + '.',
              f'- 달마다 100 × Σ재차×통과 ÷ Σcgst = {bym.min():.1f}~{bym.max():.1f}(달 {len(bym)}개): 2년 내내 같은 잣대.',
              f'- **뜻: cgst = 그 통과의 차 안 인원 ÷ 차 기준 인원 × 100(%), 기준 인원은 거의 47명(차마다 44~48명, N30은 약 55명)**. '
@@ -811,10 +811,10 @@ def summary_lines(R_o, R_h, R_p, CR, KP, MO, DEC):
           f"인원×통과/밤 비 {o.loc['평일', '인원×통과 비']:.3f}, {o.loc['휴일전날', '인원×통과 비']:.3f}: 자체 점검 {j['selfcheck_ratio']:.2f}와 비슷해 평가기 크기는 카드 승하차와 맞고 카드 재차가 낮은 쪽.",
           f"- 시마다 비: 23시 {h.loc[('평일', 23), '비_떠날때']:.2f}, {h.loc[('휴일전날', 23), '비_떠날때']:.2f} → 03시 {h.loc[('평일', 3), '비_떠날때']:.2f}, {h.loc[('휴일전날', 3), '비_떠날때']:.2f}, "
           f"04시 {h.loc[('평일', 4), '비_떠날때']:.2f}, {h.loc[('휴일전날', 4), '비_떠날때']:.2f}: 평가기는 03~04시 차 안 인원을 카드보다 상대적으로 많이 둠.",
-          f"- 50명 넘는 통과 몫: 카드 {cr.loc['평일', '카드 >50명']:.2%}, {cr.loc['휴일전날', '카드 >50명']:.2%} vs 평가기 현행 {cr.loc['평일', 'base >50명']:.2%}, {cr.loc['휴일전날', 'base >50명']:.2%} → "
+          f"- 50명 넘는 통과 비율: 카드 {cr.loc['평일', '카드 >50명']:.2%}, {cr.loc['휴일전날', '카드 >50명']:.2%} vs 평가기 현행 {cr.loc['평일', 'base >50명']:.2%}, {cr.loc['휴일전날', 'base >50명']:.2%} → "
           f"최종 안 {cr.loc['평일', 'final >50명']:.2%}, {cr.loc['휴일전날', 'final >50명']:.2%}. 70명 넘음: 카드 {cr.loc['평일', '카드 >70명']:.2%}, {cr.loc['휴일전날', '카드 >70명']:.2%}, "
           f"평가기 70명(꽉 참) 현행 {cr.loc['평일', 'base 70명(꽉 참)']:.2%}, {cr.loc['휴일전날', 'base 70명(꽉 참)']:.2%} → 최종 안 {cr.loc['평일', 'final 70명(꽉 참)']:.2%}, {cr.loc['휴일전날', 'final 70명(꽉 참)']:.2%}.",
-          f"- 최종 안 vs 현행(기준 수요, 같은 난수): 50명 넘는 통과/밤 평일 {kp.loc[('평일', 'base'), 'pass_gt50']:.1f} → {kp.loc[('평일', 'final'), 'pass_gt50']:.1f}, "
+          f"- 최종 안 vs 현행(기준 수요, 공통 난수): 50명 넘는 통과/밤 평일 {kp.loc[('평일', 'base'), 'pass_gt50']:.1f} → {kp.loc[('평일', 'final'), 'pass_gt50']:.1f}, "
           f"휴일전날 {kp.loc[('휴일전날', 'base'), 'pass_gt50']:.1f} → {kp.loc[('휴일전날', 'final'), 'pass_gt50']:.1f}; 꽉 차 지나침 {kp.loc[('평일', 'base'), 'passed_by_full']:.1f} → {kp.loc[('평일', 'final'), 'passed_by_full']:.1f}, "
           f"{kp.loc[('휴일전날', 'base'), 'passed_by_full']:.1f} → {kp.loc[('휴일전날', 'final'), 'passed_by_full']:.1f}; 붐빔 사람×시간 {kp.loc[('평일', 'base'), 'crowd_pax_hours']:.1f} → {kp.loc[('평일', 'final'), 'crowd_pax_hours']:.1f}, "
           f"{kp.loc[('휴일전날', 'base'), 'crowd_pax_hours']:.1f} → {kp.loc[('휴일전날', 'final'), 'crowd_pax_hours']:.1f}.",
@@ -832,10 +832,10 @@ def summary_lines(R_o, R_h, R_p, CR, KP, MO, DEC):
         L_.append(f"- **12월 수요로 돌린 평가기(6절)**: 휴일전날 현행 50명 넘는 통과/밤 2024-12 {x.loc[('202412', '휴일전날', 'base'), '>50명 통과/밤']:.1f}, "
                   f"2025-12 {x.loc[('202512', '휴일전날', 'base'), '>50명 통과/밤']:.1f}(8~10월 카드 수요 {a['>50명 통과/밤'].min():.1f}~{a['>50명 통과/밤'].max():.1f}, 기준 수요 {k0['pass_gt50']:.1f}), "
                   f"꽉 차 지나침 {x.loc[('202412', '휴일전날', 'base'), '꽉 차 지나침']:.1f}, {x.loc[('202512', '휴일전날', 'base'), '꽉 차 지나침']:.1f}"
-                  f"({a['꽉 차 지나침'].min():.1f}~{a['꽉 차 지나침'].max():.1f}, 기준 {k0['passed_by_full']:.1f}), 못 탐 {x.loc[('202412', '휴일전날', 'base'), '못 탐']:.1f}, "
-                  f"{x.loc[('202512', '휴일전날', 'base'), '못 탐']:.1f}({a['못 탐'].min():.1f}~{a['못 탐'].max():.1f}, 기준 {k0['stranded']:.1f}). "
+                  f"({a['꽉 차 지나침'].min():.1f}~{a['꽉 차 지나침'].max():.1f}, 기준 {k0['passed_by_full']:.1f}), 승차 실패 {x.loc[('202412', '휴일전날', 'base'), '승차 실패']:.1f}, "
+                  f"{x.loc[('202512', '휴일전날', 'base'), '승차 실패']:.1f}({a['승차 실패'].min():.1f}~{a['승차 실패'].max():.1f}, 기준 {k0['stranded']:.1f}). "
                   f"최종 안은 2025-12에서 {x.loc[('202512', '휴일전날', 'final'), '>50명 통과/밤']:.1f}, {x.loc[('202512', '휴일전날', 'final'), '꽉 차 지나침']:.1f}, "
-                  f"{x.loc[('202512', '휴일전날', 'final'), '못 탐']:.1f}.")
+                  f"{x.loc[('202512', '휴일전날', 'final'), '승차 실패']:.1f}.")
         for nt in NT:
             b = DEC[(DEC['밤 유형'] == nt) & (DEC['안'] == 'base')]
             dm, am = b[b['수요'].isin(['202412', '202512'])]['>50명 통과/밤'].max(), b[b['수요'].isin(REF)]['>50명 통과/밤'].max()

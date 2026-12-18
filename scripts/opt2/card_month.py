@@ -2,13 +2,13 @@
 """국토부 교통카드(경유 정류장 이용량)로 달별 밤 수요를 만듦: 그 달의 모든 밤(운행일 규칙)
 
 왜: TOPIS 달별 수요(prep_month.py, od_m<YYYYMM>)는 자료가 빠진 밤을 빼서 달마다 1~22밤만 쓴다(2025-12 평일은 2밤).
-    카드 자료는 2025-01~2026-10의 모든 날이 있고, 8~10월 밤 승차가 TOPIS와 사실상 같다(card_check.md: 노선마다 r 0.999 이상).
+    카드 자료는 2024-11~2026-10(730일, card_check.py agg2)이고 이 스크립트는 기본으로 2025-01~2026-10(--months 202501-202610)을 만든다. 8~10월 밤 승차가 TOPIS와 사실상 같다(card_check.md: 노선마다 r 0.999 이상).
 만드는 것(<OPT2_DATA>):
     od_cm<YYYYMM>_<밤 유형>.npz   그 달 수요: 평가는 OPT2_ODSFX=_cm<YYYYMM>
     od_cy12_<밤 유형>.npz          --y12 달들의 평균(한 해): 평가는 OPT2_ODSFX=_cy12
     od_cm_meta.json                달마다 쓴 밤, 뺀 밤, 맞춘 승차 비율 및 IPF 오차
-    승차율 lam(정류소 × 시)과 승차는 카드 승차로, 내릴 곳은 기준 수요(8~10월 od_<밤 유형>)의 OD를 씨앗으로 카드 승차 및 하차에 IPF로 맞춘다.
-    카드에 안 맞은 정류소는 초기 행렬의 비율을 쓴다. L, Lhat 및 runs는 씨앗 것을 그대로 둔다(평가기는 쓰지 않음).
+    승차율 lam(정류소 × 시)과 승차는 카드 승차로, 내릴 곳은 기준 수요(8~10월 od_<밤 유형>)의 OD를 초기 행렬로 카드 승차 및 하차에 IPF로 맞춘다.
+    카드에 안 맞은 정류소는 초기 행렬의 비율을 쓴다. L, Lhat 및 runs는 초기 행렬 것을 그대로 둔다(평가기는 쓰지 않음).
 밤: 달 안의 저녁 날짜 d = 파일 d의 23 및 00~03시 + 파일 d+1의 04~06시(평가기 시간 23~05시만 씀).
     밤 유형은 prep_nov.night_type(다음 날이 토, 일 또는 공휴일이면 휴일전날), 공휴일은 딥러닝 패널 달력(prep_month.panel_holidays).
     d+1 파일이 없거나, 승차 합이 그 달 같은 유형 밤의 가운데 값의 절반 미만인 밤은 뺀다.
@@ -173,7 +173,7 @@ def build(R, s, nn, okseq, sfx):
             fa = alight[ok].sum() / max(A0[ok].sum(), 1e-9)
             lam[~ok] = lam0[~ok] * fb                               # 안 맞은 정류소: 초기 행렬 비율
             alight[~ok] = A0[~ok] * fa
-            dead = (OD0.sum(1) <= 0) & (lam.sum(1) > 0)              # 씨앗에 내릴 곳이 없는 정류소는 태우지 않음
+            dead = (OD0.sum(1) <= 0) & (lam.sum(1) > 0)              # 초기 행렬에 내릴 곳이 없는 정류소는 태우지 않음
             lost = float(lam[dead].sum() / max(lam.sum(), 1e-9))
             lam[dead] = 0
             B = lam.sum(1)
@@ -199,7 +199,7 @@ def main():
     F = Files(set(R))
     mf = os.path.join(D, 'od_cm_meta.json')
     meta = json.load(open(mf, encoding='utf-8')) if os.path.exists(mf) else {}
-    meta['what'] = '국토부 교통카드 달별 밤 수요: scripts/opt2/card_month.py (씨앗: 8~10월 od_<밤 유형>, IPF)'
+    meta['what'] = '국토부 교통카드 달별 밤 수요: scripts/opt2/card_month.py (초기 행렬: 8~10월 od_<밤 유형>, IPF)'
     ys = set(months_of(a.y12)) if a.y12 else set()
     acc, acc_n, acc_ok = [], {t: 0 for t in NT}, {r: set() for r in R}
     for ym in months_of(a.months):
@@ -230,8 +230,8 @@ def main():
 def report(meta):
     md = [f'# 국토부 교통카드 달별 밤 수요(card_month.py), {time.strftime("%Y-%m-%d %H:%M")}', '',
           '- 카드 = 그 달 모든 밤(운행일 규칙)의 경유 정류장 이용량. TOPIS = prep_month 달별 수요(od_m<YYYYMM>)의 meta. 밤 승차 = 23~05시 한 밤 평균.',
-          '- IPF 오차 = 칸 합(내리는 수)과 카드 하차의 차이 ÷ 승차(노선 가운데 가장 큰 값). 승차 몫은 우리 정류소에 맞은 카드 승차의 몫.', '',
-          '| 달 | 카드 밤(평일, 휴일전날) | TOPIS 밤 | 카드 밤 승차(평일, 휴일전날) | TOPIS 밤 승차 | 뺀 밤 | 맞춘 승차 몫 | IPF 칸 오차 최대 |', '|---|---|---|---|---|---|---|---|']
+          '- IPF 오차 = 칸 합(내리는 수)과 카드 하차의 차이 ÷ 승차(노선 가운데 가장 큰 값). 승차 비율은 우리 정류소에 맞은 카드 승차의 비율.', '',
+          '| 달 | 카드 밤(평일, 휴일전날) | TOPIS 밤 | 카드 밤 승차(평일, 휴일전날) | TOPIS 밤 승차 | 뺀 밤 | 맞춘 승차 비율 | IPF 칸 오차 최대 |', '|---|---|---|---|---|---|---|---|']
     for ym, r in sorted(meta.get('months', {}).items()):
         tp, tb = [], []
         for t in NT:
