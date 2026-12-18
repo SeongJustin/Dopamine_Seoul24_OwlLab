@@ -2,7 +2,7 @@
 
 무엇: 고른 시간표 안들을 달마다 다른 수요(prep_month.py가 만든 od_m<YYYYMM>_<밤 유형>.npz)로 잰 결과를 한 표로 모음.
   평가는 scen_grid_eval.py 안 묶음 모드(--plans, 거점 기다리기 없음, 같은 밤 짝)를 달 및 밤 유형마다 한 번씩 돌린 것.
-  달 및 밤 유형마다: 현행 J_user(밤 평균), 안마다 ΔJ_user ± se(같은 밤 짝), Δ%, 처음 대기, 20분 넘김, 못 탐 차이 및 순위(현행 포함, 낮을수록 좋음),
+  달 및 밤 유형마다: 현행 J_user(밤 평균), 안마다 ΔJ_user ± se(같은 밤 대응), Δ%, 처음 대기, 20분 넘김, 승차 실패 차이 및 순위(현행 포함, 낮을수록 좋음),
   1위와 2위의 차이 ± se(같은 밤 짝, 1위가 확실한지), 8~10월 기준(ref_augoct)에서 1위였던 안이 그 달에도 1위인지.
 입력: <결과 폴더>/scen_grid_<꼬리표>_summary.csv 및 _nights.csv
         꼬리표 = m<YYYYMM>[b]_<wd|he>_n<N>(달별 수요, b = prep_month --rule opb 판) 또는 ref_augoct_<wd|he>_n<N>(8~10월 수요 그대로)
@@ -101,7 +101,7 @@ def main():
     ap.add_argument('--k', type=float, default=0.25)
     ap.add_argument('--out-name', default='')
     ap.add_argument('--pairs', default='jointgsopwe0t10_tt-tt,jointgsopwe0t15_goal-goal',
-                    help='안A-안B 쉼표 목록: 같은 밤 짝 차이 A − B(공동 탐색이 시작 안보다 나은지, 달마다)')
+                    help='안A-안B 쉼표 목록: 같은 밤 대응 차이 A − B(공동 탐색이 시작 안보다 나은지, 달마다)')
     a = ap.parse_args()
     pairs = [tuple(x.split('-', 1)) for x in a.pairs.split(',') if '-' in x]
     files = sorted(p for p in glob.glob(os.path.join(a.dir, 'scen_grid_*_summary.csv'))
@@ -123,7 +123,7 @@ def main():
           '- 평가: scen_grid_eval.py 안 묶음 모드(정밀 평가기 sim_v1, 거점 기다리기 없음), 수요 = prep_month.py 달별 od_m<YYYYMM>, 갈아타기 흐름은 8~10월 표.',
           '- 칸 값 = ΔJ_user %(현행 대비, 음수가 좋음) (순위, 현행 포함, 1이 가장 좋음). J_user는 밤 한 번 합이라 달끼리는 %와 순위로 견줌.',
           '- "1위 − 2위" = 1위 안과 2위의 J_user 차이 ± se(같은 밤 짝). |차이| < 2 se면 1위가 확실하지 않음.',
-          '- 수요 밤 수가 적은 달(예: 2025-12 op판 평일 2, 휴일 전날 1밤)은 그 몇 밤의 수요 모양만 반영함.', '']
+          '- 수요 밤 수가 적은 달은 그 몇 밤의 수요 모양만 반영함.', '']
     for nt in TYPES:
         S = T[T['밤 유형'] == nt]
         if S.empty:
@@ -149,7 +149,7 @@ def main():
                       + ' | '.join(cells) + f" | {best}{mark} | " + ('-' if pd.isna(gap) else f'{gap:+.0f} ± {gs:.0f}') + ' |')
         md += ['', '(* = 8~10월 기준과 1위가 다름)', '']
     md += ['## 안마다 자세히(ΔJ ± se, KPI 차이)', '',
-           '| 밤 유형 | 달 | 안 | ΔJ_user ± se | Δ% | Δ처음 대기(분) | Δ20분 넘김(%p) | Δ못 탄(명) | CVaR10 | 순위 |',
+           '| 밤 유형 | 달 | 안 | ΔJ_user ± se | Δ% | Δ처음 대기(분) | Δ20분 넘김(%p) | Δ승차 실패(명) | CVaR10 | 순위 |',
            '|---|---|---|---|---|---|---|---|---|---|']
     for d in T[T['안'] != 'base'].to_dict('records'):
         md.append(f"| {d['밤 유형']} | {d['달']} | {d['안']} | {d['dJ']:+.0f} ± {d['se']:.0f} | {d['dJ_pct']:+.2f}% | {d['d_mean_wait']:+.3f} | "

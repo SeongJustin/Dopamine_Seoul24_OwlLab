@@ -25,8 +25,8 @@ def main():
         db = pd.read_csv(os.path.join(L, f'eval_v6_diff_{nt}_k0.25_nov.csv'), index_col=0, encoding='utf-8-sig')
         out.append(f'\n[{nt}] 현행 평균 대기 8~10월 {a.loc["mean_wait", "base"]:.2f}분 → 11월 {b.loc["mean_wait", "base"]:.2f}분, '
                    f'20분 넘음 {a.loc["p_wait_gt20", "base"]:.1%} → {b.loc["p_wait_gt20", "base"]:.1%}, '
-                   f'못 탄 승객 {a.loc["stranded", "base"]:.1f} → {b.loc["stranded", "base"]:.1f}명/밤')
-        out.append(f'{"안":<26}{"평균 대기 변화(분) 8~10월 → 11월":<36}{"20분 넘음 변화(%p) 8~10월 → 11월":<36}{"못 탄 승객 변화(명) 8~10월 → 11월"}')
+                   f'승차 실패한 승객 {a.loc["stranded", "base"]:.1f} → {b.loc["stranded", "base"]:.1f}명/밤')
+        out.append(f'{"안":<26}{"평균 대기 변화(분) 8~10월 → 11월":<36}{"20분 넘음 변화(%p) 8~10월 → 11월":<36}{"승차 실패한 승객 변화(명) 8~10월 → 11월"}')
         for sc in da.index:
             if sc not in db.index:
                 continue

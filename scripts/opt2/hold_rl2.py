@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """거점 기다리기 정책 학습(hold_rl.py 다음 단계): 웜 스타트, 교차 엔트로피(CEM), 상황 반응형 규칙 및 여러 수요로 학습
 
-hold_rl.py의 정책 경사 학습은 작은 H에서 비용만 들고 큰 H에서만 이득이 나는 모양(평평한 곳 + 떨어진 골짜기)이라
-'기다리지 않기'(H≈0) 쪽으로 미끄러지기 쉽다. 그래서 여기서는
+hold_rl.py의 정책 경사 학습은 목적함수가 작은 H에서는 평탄하고 큰 H에서만 낮아져
+정책 경사가 H≈0('기다리지 않기')으로 수렴하기 쉽다. 그래서 여기서는
  ① 웜 스타트(--init fixed, 기본): 공동 탐색의 고정 H(상한으로 자름)에서 시작. zero = 0에서, 또는 json 경로(앞 결과 이어 학습)
- ② 교차 엔트로피(--algo cem, 기본): 거점 × 시간대 표 H를 정규분포로 뽑아 나은 상위 표본(엘리트)으로 평균 및 퍼짐을 고침. 대칭 표본(ε, −ε).
+ ② 교차 엔트로피(--algo cem, 기본): 거점 × 시간대 표 H를 정규분포로 뽑아 상위 비율(엘리트)으로 평균 및 퍼짐을 고침. 대칭 표본(ε, −ε).
     정책 경사(--algo pg)는 hold_rl과 같은 신경망 정책 + 웜 스타트(먼저 H 표에 지도 학습으로 맞춤) + 대칭 표본
  ③ 상황 반응형(--state): 최대 기다림 H에 더해, 늦은 앞 차 손님을 기다릴지를
       갈아탈 손님 × (다음 차까지 남은 시간 − 늦은 시간) ≥ λ × 차 안 승객 × 늦은 시간
@@ -12,13 +12,13 @@ hold_rl.py의 정책 경사 학습은 작은 H에서 비용만 들고 큰 H에�
  ④ 여러 수요(--demands base,nov,dlnn,…): 수요 파일(od<접미>_<밤>.npz)마다 평가기를 따로 만들어 공통 난수에서
     J 평균(--dmode mean) 또는 반복마다 돌아가며(cycle) 학습. 접미: base='', nov, dlnn, dlgb, dlcm, dlact, ttdlnn, ttdlcm, ttdlact
 확인: 기다리기 없음, 고정 H 및 학습한 정책을 공통 난수 짝으로 견줌. 학습 수요마다 확인 난수 9,000,000부터(hold_rl과 같은 번호라 견줄 수 있음)와
-      따로 둔 9,500,000부터 각 --confirm벌, 다른 수요(--rdemands)는 9,500,000부터 --rconfirm벌. 실측 궤적 재구성(상황 반응형 조건 포함)
+      따로 둔 9,500,000부터 각 --confirm벌, 다른 수요(--rdemands)는 9,500,000부터 --rconfirm벌. 실측 궤적 재현(상황 반응형 조건 포함)
 사용: python scripts/opt2/hold_rl2.py <wd|he> [시작 안=goal] [--algo cem|pg] [--iters 400] [--C 64] [--S 8] [--seed 1] [--hmax 5]
       [--init fixed|zero|<json>] [--sd0 1.5] [--state] [--lam0 1.0] [--lsd0 1.0] [--demands base] [--dmode mean|cycle]
       [--elite 0.2] [--alpha 0.3] [--sdmin 0.15] [--lr 0.02] [--confirm 1600] [--confirm-base 9000000] [--holdout-base 9500000]
       [--rdemands nov,dlnn,dlgb,dlcm,dlact] [--rconfirm 400] [--tag 이름] [--outdir 폴더]
 출력: <OPT2_LOGS>/hold_rl2_<시작 안>_<밤>_<이름>.txt 및 <OPT2_DATA>/holds_rl2_<시작 안>_<밤>_<이름>.json(--outdir로 바꿈)
-      이름을 안 주면 <algo>_<warm|cold|load>[_st]_<수요>_s<씨앗>_h<상한>
+      이름을 안 주면 <algo>_<warm|cold|load>[_st]_<수요>_s<시드>_h<상한>
 """
 import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -89,7 +89,7 @@ def run_eval(env, H, lam, nz):
 
 
 def replay2(vn, tables, hmax):
-    """실측 궤적(기록기 통과 시각) 재구성: hold_rl.replay와 같은 셈 + 상황 반응형 조건(λ가 있으면).
+    """실측 궤적(기록기 통과 시각) 재현: hold_rl.replay와 같은 셈 + 상황 반응형 조건(λ가 있으면).
     tables: {이름: (H [거점, 7], λ [거점, 7] 또는 None)}"""
     rows = []
     for f in sorted(glob.glob(os.path.join(o.D, 'pass_*.parquet'))):
@@ -199,7 +199,7 @@ def main():
         if hj.get('lam_by_hour') is not None:
             lam_init = np.asarray(hj['lam_by_hour'], float)
     w(f'=== 거점 기다리기 정책 학습(hold_rl2), {nt}, 시작 안 {start}, 거점 {nh} × 시간대 7, {algo}, 시작 {ini}'
-      f'{", 상황 반응형(λ)" if state else ""}, 수요 {"+".join(demands)}({dmode}), 반복 {iters}, 후보 {C}, 난수 {S}, 씨앗 {seed}'
+      f'{", 상황 반응형(λ)" if state else ""}, 수요 {"+".join(demands)}({dmode}), 반복 {iters}, 후보 {C}, 난수 {S}, 시드 {seed}'
       f', 상한 {hmax:g}분, {DEV}, 준비 {time.time() - T0:.0f}초 ===')
     w(f'  시작 H: 평균 {H0.mean():.2f}분, 0보다 큰 칸 {(H0 > 0).sum()}/{H0.size}, 고정 H 평균 {fixed.mean():.2f}분')
     Ht0 = torch.as_tensor(H0, device=DEV, dtype=torch.float32)
@@ -258,7 +258,7 @@ def main():
                 mu, _ = pol()
                 loss = ((mu - tgt) ** 2).mean()
                 o2.zero_grad(); loss.backward(); o2.step()
-            w(f'  따뜻한 시작 맞춤: 평균 제곱 오차 {float(loss):.4f} (H 평균 {float(mu.mean()):.2f}분)')
+            w(f'  웜 스타트 맞춤: 평균 제곱 오차 {float(loss):.4f} (H 평균 {float(mu.mean()):.2f}분)')
         params = list(pol.parameters())
         if state:
             lm_p = torch.nn.Parameter(lm0.clone()); ls_p = torch.nn.Parameter(torch.tensor(math.log(lsd0), device=DEV))
@@ -321,11 +321,11 @@ def main():
             rp_sum = {}
             for t in tables:
                 rp_sum[t] = {k: round(float(rp[f'{t}_{k}'].mean()), 2) for k in ('갈아타기비용', '기다림비용', '기다린횟수', '합')}
-                w(f'실측 궤적 되짚기 [{t}] 밤 평균: 갈아타기 비용 {rp_sum[t]["갈아타기비용"]:.1f}, 기다림 비용 {rp_sum[t]["기다림비용"]:.1f}, '
+                w(f'실측 궤적 재현 [{t}] 밤 평균: 갈아타기 비용 {rp_sum[t]["갈아타기비용"]:.1f}, 기다림 비용 {rp_sum[t]["기다림비용"]:.1f}, '
                   f'합 {rp_sum[t]["합"]:.1f}, 기다린 횟수 {rp_sum[t]["기다린횟수"]:.1f} (밤 {len(rp)}개)')
             rp.to_csv(os.path.join(opt2cfg.LOGS, f'hold_rl2_replay_{start}_{nt}_{tag}.csv'), index=False, encoding='utf-8-sig')
     except Exception as ex:
-        w(f'[주의] 실측 되짚기 실패: {type(ex).__name__}: {ex}')
+        w(f'[주의] 실측 재현 실패: {type(ex).__name__}: {ex}')
     os.makedirs(outdir, exist_ok=True)
     out_p = os.path.join(outdir, f'holds_rl2_{start}_{nt}_{tag}.json')
     json.dump({'hubs': hubs, 'H_by_hour': Hpol.cpu().numpy().round(3).tolist(),

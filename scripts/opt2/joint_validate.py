@@ -98,7 +98,7 @@ def _one(args):
         okq = ~q['stranded']; wq = q.loc[okq, 'wait'].to_numpy()
         rr.append({'route': rt, 'mean_wait': float(wq.mean()) if len(wq) else np.nan, 'p_gt20': float((wq > 20).mean()) if len(wq) else np.nan,
                    'stranded': int(q['stranded'].sum()), 'passed': int((q['passed'] > 0).sum()) if 'passed' in q else 0,
-                   # 노선별 손님 불편 = J_user의 처음 대기 성분(대기 합 + 20분 넘김 20 + 못 탐 60)과 승객 수
+                   # 노선별 손님 불편 = J_user의 처음 대기 성분(대기 합 + 20분 넘김 20 + 승차 실패 60)과 승객 수
                    'cost': float(wq.sum() + 20.0 * (wq > 20).sum() + 60.0 * q['stranded'].sum()), 'n': int(len(q))})
     kk['routes'] = rr
     return kk
@@ -133,7 +133,7 @@ if __name__ == '__main__':
     M = df.groupby(['k', 'name'])[cols].mean()
     pd.set_option('display.width', 250)
     print(M.round(3).to_string())
-    # 공통 난수 짝 차이(현행 대비, 시작 안 대비)
+    # 공통 난수 대응 차이(현행 대비, 시작 안 대비)
     out = []
     for k in KS:
         d = df[df.k == k].set_index(['name', 'seed'])[cols]
@@ -150,7 +150,7 @@ if __name__ == '__main__':
     sfx = ('' if TAG == 'joint' else f'_{TAG}') + os.environ.get('OPT2_JV_SFX', '')   # OPT2_JV_SFX(예 _n800): 같은 안을 밤 수를 바꿔 다시 잴 때 앞 결과를 덮어쓰지 않게
     M.to_csv(os.path.join(L, f'joint_validate{sfx}_{start}_{nt}.csv'), encoding='utf-8-sig')
     O.to_csv(os.path.join(L, f'joint_validate_diff{sfx}_{start}_{nt}.csv'), index=False, encoding='utf-8-sig')
-    # 노선별 공통 난수 짝 차이(결과 − 시작 안): 처음 대기 평균, 20분 초과, 승차 실패 및 꽉 찬 차 지나침, 나빠짐 표시(차이 > 2 × 표준오차이고 0.05분 / 0.5%p / 1명 넘음)
+    # 노선별 공통 난수 대응 차이(결과 − 시작 안): 처음 대기 평균, 20분 초과, 승차 실패 및 꽉 찬 차 통과, 나빠짐 표시(차이 > 2 × 표준오차이고 0.05분 / 0.5%p / 1명 넘음)
     rows_r = []
     for k in KS:
         for nm in ('joint', 'joint_hold'):
@@ -165,5 +165,5 @@ if __name__ == '__main__':
     RR_ = pd.DataFrame(rows_r)
     RR_.to_csv(os.path.join(L, f'joint_validate_routes{sfx}_{start}_{nt}.csv'), index=False, encoding='utf-8-sig')
     W = RR_[RR_.worse != '']
-    print('나빠지는 노선(같은 난수 짝, 2 × 표준오차 넘게):', 'none' if W.empty else W[['k', 'scen', 'route', 'worse']].to_string(index=False))
+    print('나빠지는 노선(공통 난수 대응, 2 × 표준오차 넘게):', 'none' if W.empty else W[['k', 'scen', 'route', 'worse']].to_string(index=False))
     print('done', round(time.time() - t0), 's')

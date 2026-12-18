@@ -9,7 +9,7 @@
    넘친 분 × WSPAN 1,000 벌점.
  - 곡선(curve): 노선마다 운행 수 n = 현행 − 3(최소 3) ~ 현행 + 12에서 담금질(anneal) 뒤 손질(repair: 허용을 넘긴 막차 및 첫차를 만든
    운행을 넘친 만큼 옮김, 벌점을 줄일 때만 받음). 곡선 점마다 계획 20분 초과를 첫차 전 도착 폭 0 및 10분으로도 냄(목표 판정 정의 셋).
- - 실행 가능(feasible): 차량 벌점 0, 그 밖 벌점 0 및 운행 시간대 벌점 ≤ 10(넘친 양 합 0.01분).
+ - 실행 가능(feasible): 차량 벌점 0, 그 밖 벌점 0 및 운행 시간대 벌점 ≤ 10(넘친 분 합 0.01분).
  - 계획 보호(plan_ok): J, 평균 대기, 20분 초과 및 승차 실패한 승객이 현행 이하, 정원 초과 부담(폭 30분과 10분의 평균)은 현행 + max(30 승객×분, 5%) 이하.
  - 구간 시간: 노선별 보정 배율(data/speed_factor.json)을 곱한 Net(speed=True).
  - 차량 벌점의 '한 바퀴 뒤 쉼': 휴식 규칙 REST_RULE(rest_fleet_check, 기본 LAW_RT = 법정 및 왕복 해석)로
@@ -36,7 +36,7 @@ WSPAN, TOL, WFLEET, TURN = 1000.0, 5.0, 1000.0, 10.0     # WSPAN: 운행 시간�
 REST_RULE = rfc.rest_rule()            # 휴식 규칙(환경 변수 REST_RULE, 기본 LAW_RT): 목적식의 차량 벌점, 차량 수 셈(RouteCost.turn 및 max_conc)
 TOL_IN, W_STRAND = 0.0, 60.0          # 안쪽 줄이기 허용 0분, 승차 실패한 승객 1명 = 60분
 TOL_OUT_FIRST, LEAD = 0.0, 30.0       # 첫차 앞당기기 허용 0분, 첫차 전 도착 폭 30분(민감도는 평가에서 10분)
-SPAN_FEAS = 10.0                       # 실행 가능 = 운행 시간대 벌점 ≤ 10(넘친 양 합 0.01분), 손질(repair) 뒤에 판정
+SPAN_FEAS = 10.0                       # 실행 가능 = 운행 시간대 벌점 ≤ 10(넘친 분 합 0.01분), 손질(repair) 뒤에 판정
 LEAD_ALT = 10.0                        # 견고 목적식: J = (J[폭 30분] + J[폭 10분]) ÷ 2. None이면 폭 30분만 쓰는 목적식
 CROWD_TOL_ABS, CROWD_TOL_REL = 30.0, 0.05   # 계획 보호의 정원 초과 허용: 두 가정 평균이 현행 + max(30 승객×분, 5%)까지(아주 작은 차이로 되돌리지 않게)
 FLEET0 = {'N30': 4}
@@ -465,7 +465,7 @@ def dp_alloc(opt, budget_h, unit=0.01):
     if dp[b] >= INF:
         return None
     alloc = {}
-    # 재구성: 각 노선 선택 시 쓴 예산을 빼며 거꾸로
+    # 역추적: 각 노선 선택 시 쓴 예산을 빼며 거꾸로
     for rt, ch in reversed(choice):
         oi = int(ch[b]); n, J, h = opt[rt][oi]
         alloc[rt] = n

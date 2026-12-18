@@ -173,8 +173,8 @@ def load_nstops():
     t['f'] = t.첫차예정.map(hm)
     t['l'] = t.막차예정.map(hm)
     t = t.sort_values(['노선', '순번'])
-    t['f'] = t.groupby(['노선', '방향']).f.transform(lambda s: s.ffill().bfill())   # 첫차 빈 3곳: 같은 방향 이웃 정류소 값
-    t['l'] = t.l.fillna(29 * 60)                                                  # 막차 빈 46곳: 03시 뒤까지 다닌다고 봄
+    t['f'] = t.groupby(['노선', '방향']).f.transform(lambda s: s.ffill().bfill())   # 첫차 빈 곳: 같은 방향 이웃 정류소 값
+    t['l'] = t.l.fillna(29 * 60)                                                  # 막차 빈 곳: 03시 뒤까지 다닌다고 봄
     t['hw'] = t['실측_평균배차(분)'].astype(float)
     t['hw_plan'] = t['배차간격_계획(분)'].astype(float)
 

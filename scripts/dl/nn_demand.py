@@ -10,7 +10,7 @@
 학습: 학습은 학습 밤(~8월), 조기 멈춤은 검증 밤(9~10월)의 음이항 음의 로그우도, 시험은 11월(표본 밖)
 선택 환경 변수: DL_WNORM=train(날씨 정규화를 학습 밤으로만) 및 DL_NIGHT_W=<배수>(특별한 밤 가중 학습),
   DL_TRAIN_END, DL_VALID_END 및 DL_TEST_END(dl_data.py, 시험 달 바꾸기). 안 주면 기본값
-사용: python nn_demand.py --version expl|pred [--seeds 5] [--seed0 0] [--epochs 80] [--ablate] [--smoke] [--target count|tt]
+사용: python nn_demand.py --version expl|pred [--seeds 5] [--seed0 0] [--epochs 80] [--ablate] [--smoke] [--target count|tt] [--eval-only] [--extra <꼬리표>]
   --target tt: 운행 신경망. 같은 구조로 구간 운행시간(분, log1p 척도)의 정규분포(평균 및 폭)를 예측(panel_tt_v1.npz)
 출력: 결과메모/딥러닝/nn_<판>_지표.json 및 .txt, 02_가공데이터/딥러닝/예측/nn_<판>.npz, 모형 02_가공데이터/딥러닝/모형/
 """
@@ -281,7 +281,7 @@ def train_one(D, A, P, train_n, valid_n, seed, epochs, groups, bs=None, lr=None,
             opt.step(); sch.step()
             tl += float(loss) * len(perm[i:i + bs]); tn += len(perm[i:i + bs])
         vl = evaluate_nll(net, D, A, valid_n)
-        log(f'    씨앗 {seed}, {ep + 1}/{epochs}회: 학습 {tl / tn:.4f}, 검증 {vl:.4f} ({time.time() - t0:.0f}초)')
+        log(f'    시드 {seed}, {ep + 1}/{epochs}회: 학습 {tl / tn:.4f}, 검증 {vl:.4f} ({time.time() - t0:.0f}초)')
         if vl < best - 1e-4:
             best, bad = vl, 0
             best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
@@ -344,7 +344,7 @@ def evaluate(P, mu, alpha=None):
 
 
 def evaluate_tt(P, m, s=None):
-    """운행시간: 중앙값(분) = expm1(m). 칸 MAE, MAPE, 80% 구간 포함률, 노선-시간 순환 시간 합 오차"""
+    """운행시간: 중앙값(분) = expm1(m). 칸 MAE, MAPE, 80% 구간 포함률, 노선-시간 합 오차"""
     out = {}
     for sp, nm in ((1, '검증 9~10월'), (2, '시험 11월')):
         M = np.isfinite(P.Ym) & (P.split[:, None, None] == sp) & np.isfinite(m)
@@ -389,7 +389,7 @@ def main():
     tag = f'nn{"" if target == "count" else "_tt"}_{version}{"_" + extra if extra else ""}{os.environ.get("DL_TAG", "")}{"_smoke" if smoke else ""}'   # DL_TAG(예: _v3)
     otag = tag + (f'_s{seed0}' if seed0 else '')       # 결과 파일 이름. 모형 파일은 {tag}_seed{번호}.pt 그대로라 한데 모아 --eval-only로 앙상블할 수 있음
     os.makedirs(PRED, exist_ok=True); os.makedirs(MODELS, exist_ok=True); os.makedirs(RES, exist_ok=True)
-    log(f'=== 수요 신경망, 판 {version}, 씨앗 {seeds}{f"(시작 {seed0})" if seed0 else ""}, 최대 {epochs}회, 장치 {DEV} '
+    log(f'=== 수요 신경망, 판 {version}, 시드 {seeds}{f"(시작 {seed0})" if seed0 else ""}, 최대 {epochs}회, 장치 {DEV} '
         f'{torch.cuda.get_device_name(0) if DEV == "cuda" else ""} ===')
     P = Panel()
     if target == 'tt':
@@ -406,7 +406,7 @@ def main():
     log(f'묶음 {groups_all}, 덧붙임 차원 {x2_of(D)}, 패널 {PAN}, 고정 변수 {P.static.shape[1]}열')
     res = {'version': version, 'made': time.strftime('%Y-%m-%d %H:%M'), 'seeds': seeds, 'seed0': seed0}
     MUs, ALs, vls = [], [], []
-    eval_only = '--eval-only' in sys.argv              # 저장한 시드 모형으로 예측과 평가만(패널을 늘린 뒤 같은 시험 밤으로 다시 잴 때)
+    eval_only = '--eval-only' in sys.argv              # 저장한 시드 모형으로 예측과 평가만(패널을 늘린 뒤 같은 시험 밤으로 다시 평가할 때)
     for sd in range(seed0, seed0 + seeds):
         if eval_only:
             ctx_dim = D.CAL.shape[-1] + D.W.shape[1] * D.W.shape[2] + D.WD.shape[-1]
@@ -416,14 +416,14 @@ def main():
             vl = evaluate_nll(net, D, A, va)
             mu, al = predict(net, D, A, np.concatenate([va, te]))
             MUs.append(mu); ALs.append(al); vls.append(vl)
-            log(f'  씨앗 {sd} 불러옴, 검증 NLL {vl:.4f}')
+            log(f'  시드 {sd} 불러옴, 검증 NLL {vl:.4f}')
             continue
         net, vl = train_one(D, A, P, tr, va, sd, epochs, groups_all)
         vls.append(vl)
         mu, al = predict(net, D, A, np.concatenate([va, te]))
         MUs.append(mu); ALs.append(al)
         torch.save(net.state_dict(), os.path.join(MODELS, f'{tag}_seed{sd}.pt'))
-        log(f'  씨앗 {sd} 끝, 검증 NLL {vl:.4f}, 시험 지표 '
+        log(f'  시드 {sd} 끝, 검증 NLL {vl:.4f}, 시험 지표 '
             f'{(evaluate(P, mu) if target == "count" else evaluate_tt(P, mu))["시험 11월"]}')
     mu = np.nanmean(np.stack(MUs), 0)
     if target == 'count':

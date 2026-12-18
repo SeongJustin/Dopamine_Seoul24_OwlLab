@@ -3,7 +3,7 @@
 //   만드는 곳: scripts/app/build_live_replay.py. 차 위치는 노선마다 '바퀴 좌표' g(m)를 30초마다 적은 값이고, 그 사이는 g로 이어
 //   노선 모양을 따라 그림(앞으로 900m 넘게 또는 뒤로 30m 넘게 뛰면 잇지 않음). 노선 모양의 거리는 1e-5 좌표에서 하버사인으로 다시 잼(만드는 쪽과 같음).
 // 정류소 '다음 도착': 시각표(막차계산기 N버스 시각표), 실시간 보정(그 차의 지금 지연을 남은 정류소에 더함: gtfs_rt_replay.py의 TripUpdate와
-//   같은 규칙, 기점 출발 전이면 시각표대로), 앱 도착 범위(data/arrival_range.json과 같은 값, 위치 기록 12밤의 10~90%),
+//   같은 규칙, 기점 출발 전이면 시각표대로), 기록 도착 범위(data/arrival_range.json과 같은 값, 위치 기록 12밤의 10~90%),
 //   기록상 통과(재생 위치가 정류소를 지난 시각: 재생이라 미리 알 수 있는 값).
 // 주소 뒤 #(바로 가기 링크): t=HHMM(재생 시각, 12시 전은 다음 날 새벽), p=0|1(멈춤, 재생), x=30|120|300(배속), r=N16(노선 거르기),
 //   k=nrf(보일 종류), z=15&c=위도,경도(지도), s=<정류소 번호(ARS)>(정류소 고르기), v=<노선>-<순번>(차 고르기, 예 N16-3)
@@ -571,7 +571,7 @@
           h.push(`<li class="sched"><div class="who"><b>시각표 차편</b> ${esc(why)}</div><div class="g4">
             <div><small>시각표</small><b>${hmR(a.sched)}</b></div>
             <div class="live na"><small>실시간 보정</small><b>차 위치 없음</b></div>
-            <div${rg ? '' : ' class="na"'}><small>앱 도착 범위</small><b>${rg || '기록 부족'}</b></div>
+            <div${rg ? '' : ' class="na"'}><small>기록 도착 범위</small><b>${rg || '기록 부족'}</b></div>
             <div class="na"><small>기록상 통과</small><b>없음</b></div></div></li>`);
           continue;
         }
@@ -580,7 +580,7 @@
         h.push(`<li><div class="who"><b>${a.v.n}호차</b> ${esc(where)}${a.last ? ' <span class="lv-tag last">막차</span>' : ''}${a.hold ? ' <span class="lv-tag">위치 기록 대기</span>' : ''}</div><div class="g4">
           <div><small>시각표${a.guessed ? '(가까운 차편)' : ''}</small><b>${hmR(a.sched)}</b></div>
           <div class="live"><small>실시간 보정</small><b>${hmR(a.eta)}</b><em class="${dCls}">${dTxt}</em></div>
-          <div${rg ? '' : ' class="na"'}><small>앱 도착 범위</small><b>${rg || '기록 부족'}</b></div>
+          <div${rg ? '' : ' class="na"'}><small>기록 도착 범위</small><b>${rg || '기록 부족'}</b></div>
           <div${a.act == null ? ' class="na"' : ''}><small>기록상 통과</small><b>${a.act == null ? '기록 없음' : hmR(a.act)}</b>${a.act != null ? actTxt(a.act, a.eta) : ''}</div>
           </div></li>`);
       }
@@ -588,7 +588,7 @@
     }
     const ev = S.head.eval && S.head.eval.m;
     if (ev && ev.sched && ev.delay && ev.sched.a && ev.delay.a) {
-      h.push(`<p class="lv-meth">10분 안 도착 평균 오차: 시각표 <b>${ev.sched.a[0].toFixed(1)}분</b>, 실시간 보정 <b>${ev.delay.a[0].toFixed(1)}분</b>(2분 안 ${Math.round(ev.delay.a[1] * 100)}%)<br>앱 도착 범위: 위치 기록 12밤의 10~90%</p>`);
+      h.push(`<p class="lv-meth">10분 안 도착 평균 오차: 시각표 <b>${ev.sched.a[0].toFixed(1)}분</b>, 실시간 보정 <b>${ev.delay.a[0].toFixed(1)}분</b>(2분 안 ${Math.round(ev.delay.a[1] * 100)}%)<br>기록 도착 범위: 위치 기록 12밤의 10~90%</p>`);
     }
     h.push('</div>');
     return h.join('');
@@ -797,12 +797,12 @@
       <p>기록상 통과와의 차이(${ev ? ev.pairs.toLocaleString('ko-KR') : '-'}쌍, 도착까지 남은 시간별). 위: 평균, 아래: 2분 안 비율</p>
       <table class="lv-tbl"><thead><tr><th>방법</th><th>10분 안</th><th>10~20분</th><th>20~40분</th></tr></thead><tbody>
         ${evRow('sched', '시각표 그대로')}${evRow('delay', '<b>실시간 보정</b><br><small>지금 지연을 이어 붙임</small>')}${evRow('speed', '(참고) 남은 거리<br><small>÷ 최근 10분 속도</small>')}</tbody></table>
-      ${cov != null ? `<p>앱 도착 범위(10~90%) 안 통과: ${cov}%(이 밤 포함 12밤 기준)</p>` : ''}
+      ${cov != null ? `<p>기록 도착 범위(10~90%) 안 통과: ${cov}%(이 밤 포함 12밤 기준)</p>` : ''}
       <h3>출처</h3>
       <ul>
         <li>차 위치: 서울특별시 버스위치정보조회 서비스(공공데이터포털 15000332): getBusPosByRtid(N버스, 일반 버스 막차 기록기), getBusPosByRouteSt(반딧불이 기록기). 올빼미랩 기록기 응답 가공(원자료 미포함)</li>
         <li>노선 모양 및 정류소: 서울특별시 노선정보조회 서비스(공공데이터포털 15000193), 서울 열린데이터광장 버스노선별 정류소 정보(OA-1095)</li>
-        <li>N버스 시각표 및 앱 도착 범위: 막차계산기(현행안 시각표, 위치 기록 12밤 보정)</li>
+        <li>N버스 시각표: 막차계산기(현행안 시각표), 도착 범위: 위치 기록 12밤(10~90%)</li>
         <li>지도: © OpenStreetMap 기여자 및 Protomaps</li>
       </ul>
       <h3>한계</h3>

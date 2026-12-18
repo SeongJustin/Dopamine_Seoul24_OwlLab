@@ -80,11 +80,11 @@ def draw_map(S, base, names, polys, thin_txt, path):
     sx, sy = x1 - 7000, y0 + 400
     ax.plot([sx, sx + 5000], [sy, sy], color=INK2, lw=1.5, zorder=5)
     ax.text(sx + 2500, sy + 250, '5 km', color=INK2, fontsize=8, ha='center', va='bottom')
-    ax.set_title('N버스 정류소의 밤 하차와 둘레 안전시설: 안심 귀갓길 우선순위 (참고용)', loc='left', fontsize=13.5,
+    ax.set_title('N버스 정류소의 밤 하차와 둘레 안전시설: 안심 귀갓길 우선순위', loc='left', fontsize=13.5,
                  color=INK, pad=24)
     ax.text(0, 1.012, f'점 = N버스 정류소 {len(S):,}곳, 숫자 = 우선순위 상위 30 (순위 점수 = 하차 백분위 × (1 − 안전지수 백분위))'
             ', 2025-11 ~ 2026-10 밤 평균', transform=ax.transAxes, fontsize=8.5, color=INK2, ha='left', va='bottom')
-    fig.text(0.02, 0.012, f'참고용 분석. {thin_txt}\n자료: 서울시 OA-12913 시간대별 승하차, 행정안전부 CCTV, LOCALDATA 안전비상벨, '
+    fig.text(0.02, 0.012, f'{thin_txt}\n자료: 서울시 OA-12913 시간대별 승하차, 행정안전부 CCTV, LOCALDATA 안전비상벨, '
              '자치구 보안등 표준데이터, 경계 vuski/admdongkor 2026-10', fontsize=7.2, color=INK2, ha='left', va='bottom')
     fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.06)
     fig.savefig(path, dpi=170, facecolor='white')

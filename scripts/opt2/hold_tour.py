@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""거점 기다리기 정책 겨루기: 모은 정책들을 따로 둔 공통 난수 및 여러 수요에서 한꺼번에 견줌
+"""거점 기다리기 정책 비교: 모은 정책들을 따로 둔 공통 난수 및 여러 수요에서 한꺼번에 견줌
 
 후보: 기다리기 없음, 고정 H(공동 탐색, 상한으로 자름), hold_rl 결과(holds_rl_<안>_<밤>*_h<상한>.json, H만),
-      hold_rl2 결과(holds_rl2_<안>_<밤>_*.json, 상한이 같은 것, 상황 반응형이면 λ까지) 및 묶음(씨앗 평균):
-      스스로 확인에서 '없음'보다 2 표준오차 넘게 나았던 정책들의 H 평균(H만인 것과 상황 반응형을 따로, λ는 기하 평균)
+      hold_rl2 결과(holds_rl2_<안>_<밤>_*.json, 상한이 같은 것, 상황 반응형이면 λ까지) 및 묶음(시드 평균):
+      자체 확인에서 '없음'보다 2 표준오차 넘게 나았던 정책들의 H 평균(H만인 것과 상황 반응형을 따로, λ는 기하 평균)
 평가: 수요(--demands)마다 난수 --base부터 --n벌(16벌씩)을 모든 후보에 같게 → 없음 및 고정 H와의 차이(공통 난수 짝, 표준오차),
       수요 평균 및 가장 나쁜 수요, 기다린 분 및 갈아타기 대기. 수요 평균 차이로 순위
 사용: python scripts/opt2/hold_tour.py <wd|he> [시작 안=goal] [--hmax 5] [--n 1600] [--base 9500000]
@@ -75,9 +75,9 @@ def main():
         cands.append((f'묶음_상황평균({len(useS)})', np.mean([h for h, _ in useS], 0),
                       np.exp(np.mean([np.log(np.maximum(l, 1e-6)) for _, l in useS], 0)), 'ensemble'))
         cands.append((f'묶음_상황중앙({len(useS)})', np.median([h for h, _ in useS], 0),
-                      np.median([l for _, l in useS], 0), 'ensemble'))           # 씨앗을 더 섞음(중앙값)
+                      np.median([l for _, l in useS], 0), 'ensemble'))           # 시드를 더 섞음(중앙값)
     nc = len(cands)
-    w(f'=== 거점 기다리기 정책 겨루기, {nt}, 시작 안 {start}, 상한 {hmax:g}분, 후보 {nc}개, 수요 {"+".join(demands)}, '
+    w(f'=== 거점 기다리기 정책 비교, {nt}, 시작 안 {start}, 상한 {hmax:g}분, 후보 {nc}개, 수요 {"+".join(demands)}, '
       f'난수 {base}부터 {n}벌, {DEV} ===')
     for k, (nm, H, lam, src) in enumerate(cands):
         w(f'  후보 {k}: {nm}, 평균 H {H.mean():.2f}분' + (f', λ 중앙 {np.median(lam):.2f}' if lam is not None else ''))
@@ -103,7 +103,7 @@ def main():
         v = [res[nm][d]['vs_none'][0] for d in demands]
         rows.append((float(np.mean(v)), float(np.max(v)), nm, src))
     rows.sort()
-    md = [f'# 거점 기다리기 정책 겨루기: {nt}, 시작 안 {start}, 상한 {hmax:g}분', '',
+    md = [f'# 거점 기다리기 정책 비교: {nt}, 시작 안 {start}, 상한 {hmax:g}분', '',
           f'- 만든 때: {time.strftime("%Y-%m-%d %H:%M")}, 난수 {base}부터 {n}벌(모든 후보 공통 난수), 수요 {", ".join(demands)}',
           '- J 차이는 음수가 좋아짐(없음 및 고정 H와 공통 난수 대응, ± 표준오차). 탐색용 결과.', '',
           '| 순위 | 후보 | 수요 평균 Δ(없음) | 가장 나쁜 수요 Δ | ' + ' | '.join(f'{d} Δ(없음)' for d in demands) + ' | base Δ(고정H) | 기다린 분 | 갈아타기 대기(분) |',

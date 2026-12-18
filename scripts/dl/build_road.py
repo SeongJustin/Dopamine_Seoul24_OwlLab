@@ -114,7 +114,7 @@ def section_links():
                 out.append((v0 + i, int(lid), L))
             cover.append(got / tot if tot > 0 else 0.0)
         v0 += N
-    log(f'구간 {v0}개, 링크 이어 붙인 쌍 {len(out):,}, 링크로 덮은 길이 몫 평균 {np.mean(cover):.3f} (0.5 미만 구간 {np.mean(np.array(cover) < 0.5):.3f})')
+    log(f'구간 {v0}개, 링크 이어 붙인 쌍 {len(out):,}, 링크로 덮은 길이 비율 평균 {np.mean(cover):.3f} (0.5 미만 구간 {np.mean(np.array(cover) < 0.5):.3f})')
     return pd.DataFrame(out, columns=['v', 'link', 'len_m']), np.array(cover, np.float32), v0
 
 
@@ -169,7 +169,7 @@ def main():
             ROAD[n[ok], vv[ok], k] = g[f't{h}'].to_numpy(np.float32)[ok]
         log(f'  {os.path.basename(f)}, 링크 줄 {len(df):,}, 구간-날 {len(g):,} ({time.time() - t0:.0f}초)')
     fin = np.isfinite(ROAD[:, :, 3])
-    log(f'값 있는 밤-구간 몫(0시) {fin.mean():.3f}, 0시 구간 도로 시간 중앙값 {np.nanmedian(ROAD[:, :, 3]):.2f}분')
+    log(f'값 있는 밤-구간 비율(0시) {fin.mean():.3f}, 0시 구간 도로 시간 중앙값 {np.nanmedian(ROAD[:, :, 3]):.2f}분')
     _atomic_savez(os.path.join(PAN, 'road_v1.npz'), ROAD=ROAD, cover=cover, hours=np.array(HW))
     log(f'저장 {PAN}/road_v1.npz')
 

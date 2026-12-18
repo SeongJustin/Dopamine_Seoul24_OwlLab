@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
-"""거점 기다리기 정책: 신경망 정책 + 강화학습(정책 경사) + 실측 궤적 재구성
+"""거점 기다리기 정책: 신경망 정책 + 강화학습(정책 경사) + 실측 궤적 재현
 
 Shen 등(2026)은 통제 없이 달린 과거 궤적으로 오프라인 강화학습을 했다. N버스 기록이 4밤뿐이라 두 단계로 나눈다.
  ① 학습: 평가기(vec_joint와 같은 셈의 PyTorch판 vec_torch)에서 거점 30곳 × 시간대 7개(23~05시)의 최대 기다림 H(0~10분)를 내는
     신경망 정책을 정책 경사(REINFORCE, 공통 난수 C개 후보 묶음, 기준선 = 묶음 평균)로 학습. 보상 = −J(바깥 대기, 20분 넘음,
     승차 실패, 갈아타기 대기(10분부터 지수 벌점), 기다려서 생긴 차 안 지연 벌점 및 혼잡 …, 시간표 목적식과 같은 J)
  ② 확인 1: 따로 뽑은 난수 128벌에서 '기다리기 없음', '고정 H(공동 탐색 결과)' 및 '학습한 정책'을 공통 난수 짝으로 비교
- ③ 확인 2(오프라인, 실측): N버스 기록기의 실제 통과 시각(11/27~30 4밤)에 정책을 재구성해 적용. 앞 차에서 내려 걸어온 손님이
+ ③ 확인 2(오프라인, 실측): N버스 기록기의 실제 통과 시각(11/27~30 4밤)에 정책을 재현해 적용. 앞 차에서 내려 걸어온 손님이
     받는 차가 떠난 뒤 H 안에 닿았으면 그 차가 기다렸다고 보고, 갈아타기 대기 비용과 기다림 비용(차 안 승객 × 지연 벌점)을 셈
 사용: python scripts/opt2/hold_rl.py <평일|휴일전날|he|wd> [시작 안=goal] [반복=300] [후보 C=48] [난수 S=8]
       [--seed K] [--confirm 128] [--confirm-base 9000000] [--load holds_rl_….json] [--tag 이름]   (모두 선택)
-      --seed: 학습 난수 및 초기값을 바꿈(씨앗마다 다른 학습) / --confirm: 확인 1 난수 수(16벌 단위로 올림)
+      --seed: 학습 난수 및 초기값을 바꿈(시드마다 다른 학습) / --confirm: 확인 1 난수 수(16벌 단위로 올림)
       --confirm-base: 확인 난수 번호 시작(고른 정책을 새 난수로 다시 잴 때) / --load: 학습 없이 저장한 정책을 확인만
-      [--hmax 10] 거점 기다림 상한(분). 정차는 5분 이하라 시연 기본은 5. 10이 아니면
+      [--hmax 10] 거점 기다림 상한(분). 기본 10. 정차 상한 5분에 맞추려면 --hmax 5. 10이 아니면
       이름 끝에 _h<상한>이 붙고, 견주는 고정 H와 불러온 정책도 같은 상한으로 자름. 안 주면 10(꼬리표 없음)
 출력: <OPT2_LOGS>/hold_rl_<시작 안>_<밤>.txt 및 holds_rl_<시작 안>_<밤>.json(거점 × 시간대 H)
-      씨앗 K면 이름 끝에 _sK, --load면 _재확인이 붙음. json에 확인 1 결과(confirm)도 적음
+      시드 K면 이름 끝에 _sK, --load면 _재확인이 붙음. json에 확인 1 결과(confirm)도 적음
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -83,7 +83,7 @@ def evaluate_J(te, t0s, H, nz):
 
 
 def replay(vn, policy_H, fixed_H, nt):
-    """실측 궤적(기록기 통과 시각)에 기다리기 규칙을 재구성해 적용: 거점별 갈아타기 비용과 기다림 비용(밤 평균)"""
+    """실측 궤적(기록기 통과 시각)에 기다리기 규칙을 재현해 적용: 거점별 갈아타기 비용과 기다림 비용(밤 평균)"""
     D = o.D
     nights = sorted(glob.glob(os.path.join(D, 'pass_*.parquet')))
     rows = []
@@ -148,7 +148,7 @@ def main():
     H_MAX = pop_opt('--hmax', 10.0, float)                 # 기다림 상한(분). 10이면 꼬리표 없이 자르지 않음
     assert 0.0 < H_MAX <= 10.0, f'--hmax는 0보다 크고 10 이하: {H_MAX}'
     capped = H_MAX < 10.0
-    seed_k = pop_opt('--seed', 0, int)                     # 씨앗 K(0 = 기본: torch 난수 그대로, 꼬리표 없음)
+    seed_k = pop_opt('--seed', 0, int)                     # 시드 K(0 = 기본: torch 난수 그대로, 꼬리표 없음)
     n_conf = pop_opt('--confirm', 128, int)                # 확인 1에 쓸 따로 뽑은 난수 수
     conf_base = pop_opt('--confirm-base', 9_000_000, int)  # 확인 난수 번호 시작
     load_p = pop_opt('--load', None, str)                  # 학습 없이 저장한 정책을 불러 확인만(이름만 주면 02_가공데이터/2단계_최적화/에서 찾음)
@@ -184,10 +184,10 @@ def main():
         pol = HoldPolicy(feat).to(DEV)
         opt = torch.optim.Adam(pol.parameters(), lr=0.02)
         w(f'=== 거점 기다리기 정책, {nt}, 시작 안 {start}, 거점 {nh} × 시간대 7, 반복 {iters}, 후보 {C}, 난수 {S}'
-          f'{f", 씨앗 {seed_k}" if seed_k else ""}{f", 상한 {H_MAX:g}분" if capped else ""}, {DEV} ===')
+          f'{f", 시드 {seed_k}" if seed_k else ""}{f", 상한 {H_MAX:g}분" if capped else ""}, {DEV} ===')
         t_start = time.time()
         for it in range(iters):
-            nz = te.noise(vn.make_noise(S, 50_000 + 100_000 * seed_k + it))   # 씨앗마다 다른 학습 난수(씨앗 0은 50,000 + 반복 번호)
+            nz = te.noise(vn.make_noise(S, 50_000 + 100_000 * seed_k + it))   # 시드마다 다른 학습 난수(시드 0은 50,000 + 반복 번호)
             mu, sd = pol()
             eps = torch.randn(C, nh, 7, device=DEV)
             H = torch.clamp(mu[None] + sd * eps, 0.0, H_MAX)
@@ -212,7 +212,7 @@ def main():
             fixed[h_i, :] = key.get((vn.rts[kb], int(ib)), 0.0)
     if capped:
         fixed = np.minimum(fixed, H_MAX)             # 견주는 고정 H도 같은 상한 안에서
-    # 확인 1: 따로 뽑은 난수(기본 128벌, 16벌씩), 공통 난수 짝. 씨앗이 달라도 공통 난수 번호(conf_base부터)라 정책끼리 견줄 수 있음
+    # 확인 1: 따로 뽑은 난수(기본 128벌, 16벌씩), 공통 난수 대응. 시드가 달라도 공통 난수 번호(conf_base부터)라 정책끼리 비교할 수 있음
     cands = torch.stack([torch.zeros(nh, 7, device=DEV), torch.as_tensor(fixed, device=DEV, dtype=torch.float32), Hpol])
     Js = []
     for b in range(max(1, -(-n_conf // 16))):
@@ -231,16 +231,16 @@ def main():
             w(f'확인(난수 {n_js}벌) {names[i]} − 없음: {m:+.1f} ± {se:.1f} (J, 음수 = 좋아짐)')
         else:
             w(f'확인(난수 {n_js}벌) 학습한 정책 − 고정 H: {m:+.1f} ± {se:.1f}')
-    # 확인 2: 실측 궤적 재구성
+    # 확인 2: 실측 궤적 재현
     try:
         rp = replay(vn, Hpol.cpu().numpy(), fixed, nt)
         if len(rp):
             for tag in ('없음', '고정', '정책'):
-                w(f'실측 궤적 되짚기 [{tag}] 밤 평균: 갈아타기 비용 {rp[f"{tag}_갈아타기비용"].mean():.1f}, 기다림 비용 {rp[f"{tag}_기다림비용"].mean():.1f}, '
+                w(f'실측 궤적 재현 [{tag}] 밤 평균: 갈아타기 비용 {rp[f"{tag}_갈아타기비용"].mean():.1f}, 기다림 비용 {rp[f"{tag}_기다림비용"].mean():.1f}, '
                   f'기다린 횟수 {rp[f"{tag}_기다린횟수"].mean():.1f} (밤 {len(rp)}개: {", ".join(rp["night"])})')
             rp.to_csv(os.path.join(L, f'hold_rl_replay_{start}_{nt}{sfx}.csv'), index=False, encoding='utf-8-sig')
     except Exception as e:
-        w(f'[주의] 실측 되짚기 실패: {type(e).__name__}: {e}')
+        w(f'[주의] 실측 재현 실패: {type(e).__name__}: {e}')
     json.dump({'hubs': [[vn.rts[kb], int(ib)] for kb, ib in vn.hubs], 'H_by_hour': Hpol.cpu().numpy().round(2).tolist(),
                'hours': [23, 0, 1, 2, 3, 4, 5], 'theta': vj.THETA, 'method': 'REINFORCE 신경망 정책',
                'seed': seed_k, 'source': os.path.basename(load_p) if load_p else None, 'hmax': H_MAX,

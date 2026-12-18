@@ -13,7 +13,7 @@
   안전_야간/보안등_공통POI/공통POI_보안등_서울_20261209.csv: 좌표 EPSG:3857
   안전_야간/가로등/OA-22205_서울시 가로등 위치 정보_20261118.csv (cp949)
   안전_야간/OA-23001_서울특별시 스마트폴 설치현황(2025.12).xlsx: 위도 및 경도 있는 줄만, 수량 가중
-  안전_야간/OA-21696_안심귀갓길안전시설물_SHP_20230703.zip: 점 shp + dbf(EUC-KR), safe_return.py load_anshim과 같은 읽기
+  안전_야간/OA-21696_안심귀갓길안전시설물_SHP_20230703.zip: 점 shp + dbf(EUC-KR), safe_return_data.py load_anshim과 같은 읽기
   안전_야간/OA-21697_안심귀갓길 서비스 통합데이터_SHP.zip: 점 shp(선 자료가 아님). 지킴이집 좌표 검증에만 씀
   안전_야간/안심지킴이집/OA-15178_서울특별시 안심지킴이집 정보_201910.xlsx: 주소만 있음 → 휴게음식점 인허가 주소 및 이름으로 좌표를 찾음
   안전_야간/안심지킴이집/OA-22566_서울특별시_동대문구_안심지킴이집_20260210.csv: 위도 및 경도 있음
@@ -271,7 +271,7 @@ def load_smartpole():
 
 # 안심귀갓길(점 shp)
 def read_point_shp(zpath):
-    """zip 안의 점 shp + dbf(EUC-KR)를 순수 파이썬으로 읽는다(safe_return.py load_anshim과 같은 방법)."""
+    """zip 안의 점 shp + dbf(EUC-KR)를 순수 파이썬으로 읽는다(safe_return_data.py load_anshim과 같은 방법)."""
     z = zipfile.ZipFile(zpath)
     nm = {i.filename.lower().rsplit('.', 1)[-1]: i for i in z.infolist()}
     prj = z.read(nm['prj']).decode('ascii', 'replace') if 'prj' in nm else ''
@@ -573,8 +573,8 @@ def load_jikimi(rest_full):
                    notes=[f'2019 목록 {len(J)}곳 중 좌표 찾음 {int(J["how"].ne("").sum())}곳 '
                           f'(지번 {int((J["how"] == "jibun").sum())}, 도로명 {int((J["how"] == "road").sum())}, 이름 {int((J["how"] == "name").sum())}), '
                           f'동대문구 {int((J["gu"] == "동대문구").sum())}곳은 2026 목록 {len(D26)}곳으로 바꿈',
-                          '2018 목록(OA-15178 2018-05, 2018-09)은 2019 목록보다 오래되어 쓰지 않음',
-                          '2019 목록은 7년 전 자료: 지금 지킴이집이 아닐 수 있음',
+                          '2018 목록(OA-15178 2018-05, 2018-09)은 쓰지 않음(더 오래됨)',
+                          '2019 목록은 2019년 10월 자료라 지금 지킴이집이 아닐 수 있음',
                           f'검증(이름이 같은 가게, 2026 동대문 및 2022 안심귀갓길 서비스 402): {val}'],
                    extra=dict(match_rate_by_gu_2019=per_gu, validation=val, crs_refs=len(crs_refs)))
     unmatched = J[J['how'] == ''][['gu', 'brand', 'name', 'addr']]
@@ -668,7 +668,7 @@ def load_taas():
         area = shapely.area(shapely.transform(pk, lambda a: np.c_[TO_TM.transform(a[:, 0], a[:, 1])]))
         L = make_layer(f'taas_{key}', name + '(곳)', [p], clon, clat, rows_read=len(d), date=f'조회연도 {yrs[0]}~{yrs[-1]}',
                        notes=[f'다발지 {int(ok.sum())}건(조회연도 × 곳)을 중심 {TAAS_MERGE_M:.0f}m 안끼리 묶어 {ncl}곳으로 셈',
-                              f'조회연도: {yrs}', f'다발지 다각형 넓이 가운데값 {np.median(area):,.0f}㎡'],
+                              f'조회연도: {yrs}', f'다발지 다각형 넓이 중앙값 {np.median(area):,.0f}㎡'],
                        extra=dict(records_kept=int(ok.sum()), places=int(ncl)))
         out[key] = dict(layer=L, polys=pk, year=yr[ok])
     return out

@@ -57,7 +57,7 @@ def sibling_header(z, info, col, ncol):
 
 def read_member(z, info, key, col, keep):
     """2022~2023 원자료의 세 가지 꼴을 다룸
-      ① 헤더 행 글자가 '?'로 깨짐 → 같은 zip 다른 파일 헤더 행(열 수가 같은 것)로 바꿈. 다만 파일이 같은 zip 다른 파일 크기의 절반보다 작으면
+      ① 헤더 행 글자가 '?'로 깨짐 → 같은 zip 다른 파일 헤더 행(열 수가 같은 것)로 바꿈. 다만 파일이 같은 zip 다른 파일 크기 중앙값의 절반보다 작으면
          잘린 내보내기로 보고 건너뜀(운행 2023.01.02-01.08: 9MB, 1월 8일 하루뿐, 보통은 78MB)
       ② 줄 끝에 열이 더 붙음(구간시간 2022-04-05~: 헤더 행 31열, 줄 33열, 뒤 두 칸은 날짜) → 앞 열만 씀(헤더 행 열 수로 자름)
       ③ 두 줄이 붙음(재차 2022-06: 30열 → 59열) → ②와 같이 앞 열만 씀(붙은 뒷줄 하나는 잃음)
@@ -132,10 +132,10 @@ def _scan(z, info, col, keep, raw_fix=None, **kw):
                 med = float(np.median(sizes)) if sizes else 0.0
                 if info.file_size < 0.5 * med:
                     if n_in == 0:
-                        print(f'  [경고] {info.filename}({info.file_size / 1e6:.0f}MB, 같은 zip 가운데 {med / 1e6:.0f}MB): 머리줄이 깨지고 크기도 작음 → 잘린 내보내기로 보고 건너뜀(그 밤은 빈 밤)', flush=True)
+                        print(f'  [경고] {info.filename}({info.file_size / 1e6:.0f}MB, 같은 zip 중앙값 {med / 1e6:.0f}MB): 머리줄이 깨지고 크기도 작음 → 잘린 내보내기로 보고 건너뜀(그 밤은 빈 밤)', flush=True)
                     return None, 0
                 if n_in == 0:
-                    print(f'  [경고] {info.filename}({info.file_size / 1e6:.0f}MB, 같은 zip 가운데 {med / 1e6:.0f}MB): 머리줄이 깨짐 → 같은 zip 다른 파일의 열 이름 {len(ref)}개로 바꿈', flush=True)
+                    print(f'  [경고] {info.filename}({info.file_size / 1e6:.0f}MB, 같은 zip 중앙값 {med / 1e6:.0f}MB): 머리줄이 깨짐 → 같은 zip 다른 파일의 열 이름 {len(ref)}개로 바꿈', flush=True)
                 ch.columns = ref
             n_in += len(ch)
             ch = ch[ch[col].isin(keep)]

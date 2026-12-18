@@ -438,6 +438,7 @@
     bp_tip_hold: [(p) => `${p.l} ${p.n}호차, 마지막 기록 위치`, (p) => `${p.l} bus ${p.n}, last recorded spot (no new position)`, (p) => `${p.l} ${p.n}号车，最后记录位置（无新位置）`, (p) => `${p.l} ${p.n}号車、最後に記録した位置（新しい位置なし）`],
     bp_tip_live: [(p) => `${p.l}${p.last ? ', 막차' : ''}${p.crowd ? `, ${p.crowd}` : ''}`, (p) => `${p.l}${p.last ? ', last bus' : ''}${p.crowd ? `, ${p.crowd}` : ''}`, (p) => `${p.l}${p.last ? '，末班车' : ''}${p.crowd ? `，${p.crowd}` : ''}`, (p) => `${p.l}${p.last ? '、終バス' : ''}${p.crowd ? `、${p.crowd}` : ''}`],
     bp_about: ['고른 경로에서 타는 버스 노선의 차 위치예요. 서버가 실시간 위치를 주지 않으면 기록한 밤(일반 버스는 막차 시간대만)의 같은 시각 위치를 다시 보여 줘요.', 'Positions of buses on the routes in your chosen trip. Without a live server feed, this replays the same clock time on a recorded night (N buses every 30 s; regular buses only around their last runs).', '所选路线中公交线路的车辆位置。没有服务器实时数据时，回放记录之夜同一时刻的位置（N公交每30秒，普通公交仅末班时段）。', '選んだ経路で乗るバス路線の車両位置です。サーバーのリアルタイム位置がない場合は、記録した夜の同じ時刻の位置を再生します（Nバスは30秒間隔、一般バスは終バス時間帯のみ）。'],
+    // ---- 혼잡도, 노선 보기(app.js) ----
     cr_3: ['여유', 'not crowded', '宽松', '空いている'], cr_4: ['보통', 'moderate', '一般', '普通'], cr_5: ['혼잡', 'crowded', '拥挤', '混雑'],
     cr_6: ['매우혼잡', 'very crowded', '非常拥挤', '大変混雑'], cr_full: ['만차', 'full', '满员', '満車'],
     ln_tip: ['노선 보기', 'View route', '查看线路', '路線を見る'],

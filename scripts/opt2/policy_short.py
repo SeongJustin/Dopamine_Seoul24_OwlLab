@@ -2,7 +2,7 @@
 """짧은 회차 운행(반대쪽 끝까지 가지 않고 c에서 P턴해 돌아오는 운행)
 실행: 아래 '실행' 줄의 사용법(계획 B, C′, C, D → 정밀 평가 200밤 공통 난수 짝).
 - 종점 대기 구간 목록, c 후보(c′ 300 m 이하), 종점별 동시 차량(route_peak_short)
-- 값 식 G(목적지별 앞 및 뒤 차), 후보 (종점, 시각) = policy_trim.reinvest와 같은 규칙, 탐욕적 삽입(C, D 같은 함수)
+- 값 식 G(목적지별 앞 및 뒤 차), 후보 (종점, 시각) = policy_trim.reinvest와 같은 규칙, 탐욕 삽입(C, D 같은 함수)
 """
 import os, sys, math
 _HERE = os.path.dirname(os.path.abspath(__file__))     # scripts/opt2(sim 및 policy_trim 등을 같은 폴더에서 읽음)
@@ -154,7 +154,7 @@ def cand_slots(runs, blocked, rt):
 
 def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap=1.0, pturn=4.0, dwell=None, pay='pturn',
                   cost_turn=TURN, tol=0.0, order=None, elig_full='all'):
-    """탐욕적 삽입(C, D 같은 함수). plan: {노선: [run]}. cost = charged + cost_turn, 값 = G ÷ (cost/60).
+    """탐욕 삽입(C, D 같은 함수). plan: {노선: [run]}. cost = charged + cost_turn, 값 = G ÷ (cost/60).
     예산 및 상한에 걸린 후보는 그 후보만 빼고 계속. cap_ok(rt, 넣은 뒤 runs) → bool.
     돌려줌: plan, added, used(분)"""
     plan = {rt: sorted(v, key=lambda x: x['t0']) for rt, v in plan.items()}
@@ -295,7 +295,7 @@ def save_plan(tag, name, nt, plan, meta):
     if not short:
         json.dump(full, open(p2, 'w', encoding='utf-8'), ensure_ascii=False)
     elif os.path.exists(p2):
-        raise RuntimeError(f'짧은 운행이 있는 안인데 옛 꼴 파일이 있음(옛 도구가 짧은 운행 없이 읽음): {p2}')
+        raise RuntimeError(f'짧은 운행이 있는 안인데 보통 꼴 파일이 있음(전 구간 운행만 읽는 도구가 짧은 운행 없이 읽음): {p2}')
     return p1
 
 
@@ -461,7 +461,7 @@ def main():
         w(f'=== 짧은 회차 실험, {nt}, {time.strftime("%Y-%m-%d %H:%M")}, 꼬리표 {a.tag}')
         if a.base != 'base':
             w(f'A(안 이름 base) = scen_v6_{a.base}_{nt}: 빼기, 다시 넣기, 종점별 차량 상한, 난수 짝의 시작 안. 승객 도착 창, 갈아타기 확률은 현행 시간표, '
-              f'짝 운행 출발 흔들림은 노선별(eval_v6.dep_map std), 거점 기다리기 없음')
+              f'짝 운행 출발 변동은 노선별(eval_v6.dep_map std), 거점 기다리기 없음')
             w(f'A의 운행별 탄 사람 표: {tp}, {mmsg}')
         w(f'설정: P턴 {a.pturn}분, 종점 대기 {a.pay}, 알아보는 비율 {a.recog}, 길이 위 한도 {a.len_cap:.0%}, 차량 상한 {a.cap}, D 예산 {a.budget}'
           f'{", 종점별 첫 출발 및 막 출발 지킴" if a.keep_ends else ""}, 전 구간 태우기 {a.elig_full}')
@@ -521,10 +521,10 @@ def main():
                 pair(f'cl{qq}', 'base'), pair(f'b{qq}', 'base'), pair(f'd{qq}', f'cl{qq}')]
     O = pd.DataFrame(out)
     O.to_csv(stem + '_diff.csv', index=False, encoding='utf-8-sig')
-    w('같은 난수 짝 차이(평균 ± 표준오차, 음수 = 좋아짐): 주 비교는 평일 q0.05의 D − C:')
+    w('공통 난수 대응 차이(평균 ± 표준오차, 음수 = 좋아짐): 주 비교는 평일 q0.05의 D − C:')
     for r in out:
         w(f"  {r['scen']} − {r['vs']}: J(사용자) {r['d_J_user']:+,.0f} ± {r['se_J_user']:,.0f}, 처음 대기 {r['d_mean_wait']:+.3f} ± {r['se_mean_wait']:.3f}분, "
-          f"20분 넘음 {r['d_p_wait_gt20'] * 100:+.2f}%p, 못 탄 {r['d_stranded']:+.1f} ± {r['se_stranded']:.1f}명, 만차 지나침 {r['d_passed_by_full']:+.1f}명, "
+          f"20분 넘음 {r['d_p_wait_gt20'] * 100:+.2f}%p, 승차 실패 {r['d_stranded']:+.1f} ± {r['se_stranded']:.1f}명, 만차 통과 {r['d_passed_by_full']:+.1f}명, "
           f"버스 시간 {r['d_bus_hours']:+.1f}시간, 운행 {r['d_runs']:+.0f}회, 짧은 운행 {r['d_n_short']:+.0f}회")
     w('c 너머 승객(D의 어떤 짧은 운행에도 못 타는 (정류소, 목적지), 짧은 운행이 있는 노선의 처음 승객) 평균 대기 짝 차이:')
     cbr = []
@@ -550,7 +550,7 @@ def main():
     RR.to_csv(stem + '_routes.csv', index=False, encoding='utf-8-sig')
     for (x, y), g in RR.groupby(['scen', 'vs'], sort=False):
         ws = g[g['worse']]
-        w(f'  {x} − {y} 나빠지는 노선 {len(ws)}개: ' + ', '.join(f"{r.route}({r.d_mean_wait:+.2f}분, 못 탄 {r.d_stranded:+.1f})" for r in ws.itertuples()))
+        w(f'  {x} − {y} 나빠지는 노선 {len(ws)}개: ' + ', '.join(f"{r.route}({r.d_mean_wait:+.2f}분, 승차 실패 {r.d_stranded:+.1f})" for r in ws.itertuples()))
     netc = sim.Net(nt, speed=True)                    # 차 시간(계획 + 10분)과 넣은 차 1시간당 J
     carh = {nm: sum(ru['charged'] + TURN for v in (ss.runs_from_scen(netc, eval_v6.load(f'scen_v6_{a.base}_{nt}')) if nm == 'base'
                                                    else load_plan(netc, a.tag, nm, nt)).values() for ru in v) / 60.0 for nm in names}

@@ -2,24 +2,24 @@
 """이용이 적은 운행 빼기 및 평일에서 휴일 전날로 옮기기: 이용이 적은 운행을 빼고, 아낀 버스 시간을 다른 운행에 넣었을 때 효과를 셈
  빼고 다시 넣기: 수요응답형으로 바꾸지 않고 이용이 적은 운행은 그냥 빼고, 아낀 비용(버스 시간)을 다른 운행에 넣음
  평일 → 휴일 전날(--from-wd): 평일 밤에서 뺀 버스 시간을 한 해 합이 같도록 휴일 전날 밤에 넣음(같은 예산)
-사용: python policy_trim.py <he|wd|휴일전날|평일> [--q 0.05,0.10] [--measure 40] [--nights 200] [--workers 2] [--k 0.25]
+사용: python scripts/opt2/policy_trim.py <he|wd|휴일전날|평일> [--q 0.05,0.10] [--measure 40] [--nights 200] [--workers 2] [--k 0.25] [--max-gap 60] [--tag 이름] [--from-wd 이름] [--no-fixed] [--metric boards|maxload] [--veh-cap N] [--route-cap]
                             [--max-gap 60] [--tag trim] [--from-wd <평일 결과 json>] [--no-fixed]
  ① 운행별 승차: 현행(scen_v6_base)을 정밀 평가기(sim_v1, joint_validate와 같은 설정 및 기다리기 없음)로 --measure 밤
     (난수 5000번대: 확인용 6000번대와 따로) 돌려 운행(버스 한 바퀴)별 평균 탄 사람 수(갈아탄 사람 포함)를 잼
- ② 빼기: 탄 사람(--metric maxload면 가장 붐빌 때 재차 인원)이 전체 운행의 아래 q 비율 이하인 운행을 적은 것부터 뺌. 노선마다 첫 및 마지막 출발은 남기고(운행 시간대는 그대로),
+ ② 빼기: 탄 사람(--metric maxload면 가장 붐빌 때 재차 인원)이 전체 운행의 하위 q 비율 이하인 운행을 적은 것부터 뺌. 노선마다 첫 및 마지막 출발은 남기고(운행 시간대는 그대로),
     빼고 나서 앞뒤 출발 간격이 --max-gap분을 넘으면 빼지 않음
  ③ 넣기: 뺀 운행의 계획 버스 시간(중앙값 구간 시간으로 낸 한 바퀴)만큼 운행을 더함(합이 뺀 만큼 + 0.5시간 안: 예산 고정 안 scen_v6_fixed와 같은 약속).
     후보 = 노선의 이웃한 두 출발의 가운데 시각(앞 출발과 같은 출발 정류소, 두 출발 간격 6분 이상).
     값 = Σ 정류소 λ(그 시간대 승차율/분) × (x − 앞 차 통과) × (뒤 차 통과 − x)  ÷ 한 바퀴 시간
          (x = 새 차 통과 시각. 무작위로 나온 승객이 덜 기다리는 분의 기대값: 정원 및 갈아타기는 ④에서 평가기가 셈)
     값이 큰 것부터 한 대씩 넣음. 뺀 운행이 있던 간격(그 노선의 앞뒤 출발 사이)에는 다시 넣지 않음
- ④ 확인: 현행, 뺀 안, 빼고 넣은 안(및 예산 고정 안 scen_v6_fixed)을 같은 난수 --nights 밤(6000번대: joint_validate와 같은 밤)으로
-    정밀 평가하고 현행 대비 공통 난수 짝 차이(평균 ± 표준오차)를 냄. 노선별 처음 대기도 견줘 나빠지는 노선을 표시
+ ④ 확인: 현행, 뺀 안, 빼고 넣은 안(및 예산 고정 안 scen_v6_fixed)을 공통 난수 --nights 밤(6000번대: joint_validate와 같은 밤)으로
+    정밀 평가하고 현행 대비 공통 난수 대응 차이(평균 ± 표준오차)를 냄. 노선별 처음 대기도 비교해 나빠지는 노선을 표시
  --from-wd: 평일 → 휴일 전날 옮기기. 평일 결과 json의 q별 뺀 버스 시간 × (한 해 평일 밤 수 ÷ 휴일 전날 밤 수)를
     휴일 전날 현행에 ③으로 더하기만 한 안(<tag><q>)을 만들어 확인하고,
     한 해 합 = 평일 밤 수 × 평일 J 차이(뺀 안) + 휴일 전날 밤 수 × 휴일 전날 J 차이(더한 안)를 '평일 안에서 다시 넣기'(평일 밤 수 × 빼고 넣은 안)와 견줌
     밤 유형: 그 밤 다음 날이 토, 일 또는 공휴일이면 휴일 전날(build_panel.py 달력과 같은 규칙, 특일_공휴일_2024_2027.csv)
- 출력(OPT2_LOGS): policy_<tag>_<밤>.txt(요약), _diff.csv(현행 대비 짝 차이), _routes.csv(노선별), _trips.csv(운행별 승차, 뺀/넣은 운행) 및 .json
+ 출력(OPT2_LOGS): policy_<tag>_<밤>.txt(요약), _diff.csv(현행 대비 대응 차이), _routes.csv(노선별), _trips.csv(운행별 승차, 뺀/넣은 운행) 및 .json
        (OPT2_DATA): scen_v6_<tag><q>_<밤>.json(뺀 안 또는 더한 안) 및 scen_v6_<tag><q>re_<밤>.json(빼고 넣은 안)
 """
 import os, sys
@@ -343,13 +343,13 @@ def main():
                     **{f'se_{c}': round(float(dd[c].std() / np.sqrt(len(dd))), 4) for c in ('mean_wait', 'J_user', 'J_full', 'stranded', 'passed_by_full')}})
     O = pd.DataFrame(out)
     O.to_csv(stem + '_diff.csv', index=False, encoding='utf-8-sig')
-    w('현행 대비 같은 난수 짝 차이(평균 ± 표준오차):')
+    w('현행 대비 공통 난수 대응 차이(평균 ± 표준오차):')
     for r in out:
         w(f"  {r['scen']}: 처음 대기 {r['d_mean_wait']:+.3f} ± {r['se_mean_wait']:.3f}분, 20분 넘음 {r['d_p_wait_gt20'] * 100:+.2f}%p, "
-          f"못 탄 {r['d_stranded']:+.1f} ± {r['se_stranded']:.1f}명, 만차 지나침 {r['d_passed_by_full']:+.1f}명, "
+          f"승차 실패 {r['d_stranded']:+.1f} ± {r['se_stranded']:.1f}명, 만차 통과 {r['d_passed_by_full']:+.1f}명, "
           f"J(사용자) {r['d_J_user']:+,.0f} ± {r['se_J_user']:,.0f}, J(전체) {r['d_J_full']:+,.0f} ± {r['se_J_full']:,.0f}, "
           f"버스 시간 {r['d_bus_hours']:+.1f}시간, 운행 {r['d_runs']:+.0f}회")
-    # 노선별(처음 대기 승객): 현행 대비 짝 차이, 나빠짐 = 차이 > 2 × 표준오차이고 0.05분 넘음, 또는 승차 실패한 사람 +1명 넘고 2 × 표준오차 넘음
+    # 노선별(처음 대기 승객): 현행 대비 대응 차이, 나빠짐 = 차이 > 2 × 표준오차이고 0.05분 넘음, 또는 승차 실패한 사람 +1명 넘고 2 × 표준오차 넘음
     rr = []
     for nm in names[1:]:
         for rt in sorted(RT['route'].unique()):
@@ -367,7 +367,7 @@ def main():
     R.to_csv(stem + '_routes.csv', index=False, encoding='utf-8-sig')
     for nm in names[1:]:
         ws = R[(R['scen'] == nm) & R['worse']]
-        w(f'  {nm} 나빠지는 노선 {len(ws)}개: ' + ', '.join(f"{r.route}({r.d_mean_wait:+.2f}분, 못 탄 {r.d_stranded:+.1f})" for r in ws.itertuples()))
+        w(f'  {nm} 나빠지는 노선 {len(ws)}개: ' + ', '.join(f"{r.route}({r.d_mean_wait:+.2f}분, 승차 실패 {r.d_stranded:+.1f})" for r in ws.itertuples()))
     summ = {'nt': nt, 'mode': mode, 'tag': tag, 'metric': a.metric, 'k': a.k, 'nights': a.nights, 'measure': a.measure, 'max_gap': a.max_gap,
             'base_hours': round(H0, 2), 'base_peak_veh': V0, 'veh_cap': vcap, 'route_cap': rcap, 'q': info, 'diff': {r['scen']: r for r in out}}
     if mode == 'add':

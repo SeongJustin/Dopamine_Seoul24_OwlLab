@@ -118,7 +118,7 @@ def make_map(R, path):
         h.append(Line2D([], [], ls='', marker='o', ms=math.sqrt(_sz(v)), mfc='white', mec='#808080', mew=0.8, label=f'원 크기: 심야 비상주 {v:,}명'))
     fig.legend(handles=h, loc='upper left', bbox_to_anchor=(0.02, 0.188), ncol=2, fontsize=9.5, frameon=False, labelcolor=INK,
                columnspacing=2.5, handlelength=2.2, borderaxespad=0)
-    fig.text(0.02, 0.064, '장소 위치는 가까운 역이나 정류소로 근사했습니다. 회랑 선은 마디를 이은 직선이며 도로 경로가 아닙니다. 참고용 분석.',
+    fig.text(0.02, 0.064, '장소 위치는 가까운 역이나 정류소로 근사했습니다. 회랑 선은 마디를 이은 직선이며 도로 경로가 아닙니다.',
              fontsize=8.8, color=INK2)
     fig.text(0.02, 0.048, '출처: 서울특별시·KT, 서울시 통신데이터 (실시간 도시데이터 인구, 11/29~12/4 6밤). 정류소, 노선, 반딧불이01 위치 기록의 출처는 문서 2절 자료 표',
              fontsize=8.8, color=INK2)
@@ -190,7 +190,7 @@ def make_scatter(R, path):
              fontsize=9.8, color=INK2, ha='left')
     fig.text(0.085, 0.899, '회색 사선 = 공백 지수(심야 비상주 ÷ (운행 수 + 1))가 같은 선이고, 위 끝의 숫자가 그 값입니다.',
              fontsize=9.8, color=INK2, ha='left')
-    fig.text(0.085, 0.012, '출처: 서울특별시·KT, 서울시 통신데이터 (실시간 도시데이터 인구, 11/29~12/4 6밤). 참고용 분석.',
+    fig.text(0.085, 0.012, '출처: 서울특별시·KT, 서울시 통신데이터 (실시간 도시데이터 인구, 11/29~12/4 6밤).',
              fontsize=8.8, color=INK2)
     fig.savefig(path, dpi=120, bbox_inches='tight', pad_inches=0.15)
     plt.close(fig)
