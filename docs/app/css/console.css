@@ -479,11 +479,6 @@ h2 small {display:block;font-weight:400;font-size:13px;margin-top:4px;letter-spa
   body #app[data-view=share]{grid-template-rows:110px auto}
   #panel{overflow:visible}
 }
-/* '검토용 추천안' 단추와 펼침 상자 */
-button.dectag{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-button.dectag[aria-expanded=true]{border-color:#c9a94a}
-.links .decpop{position:fixed;z-index:1250;width:min(320px,calc(100vw - 24px));margin:0;padding:10px 12px;background:#fffaeb;border:1px solid #ecd9a0;border-radius:8px;color:#4d3d0f;font-size:13px;line-height:1.55;box-shadow:0 6px 20px #18345b2e;white-space:normal}
-.links .decpop[hidden]{display:none}
 /* 재배분 표: 머리 줄 고정, 조정 칸 가운데 */
 #runtbl thead th{position:sticky;top:0;z-index:2;background:#f4f7fb}
 #runtbl th:nth-child(4),#runtbl td:nth-child(4){text-align:center}
@@ -497,7 +492,7 @@ button.dectag[aria-expanded=true]{border-color:#c9a94a}
 #app #ffbox.inpanel{position:static!important;top:auto!important;right:auto!important;width:auto!important;max-width:none!important;max-height:none!important;margin:14px 0 0;box-shadow:none!important}
 @media(max-width:820px){
   /* 누르는 곳 40px */
-  #app .tourbtn,.morebtn,button.dectag{min-height:40px}
+  #app .tourbtn,.morebtn{min-height:40px}
   .tabs button[data-tab=home]{padding:0 8px}
   .leaflet-bar a,.leaflet-bar a:hover{width:40px!important;height:40px!important;line-height:40px!important}
   .legend .lgt{min-height:40px}
@@ -523,7 +518,6 @@ button.dectag[aria-expanded=true]{border-color:#c9a94a}
   .leaflet-tooltip.lbltip{white-space:normal;width:max-content;max-width:min(230px,62vw)}
   #ffbox #fffold{min-width:44px}
 }
-@media(max-width:370px){button.dectag{padding:3px 6px;font-size:11.5px}}
 /* 가로 휴대폰(넓이 821px 이상, 높이 500px 이하): 범례도 접기 */
 @media(min-width:821px) and (max-height:500px){
   .legend{padding:0!important;max-width:min(62vw,240px)}
@@ -587,7 +581,7 @@ button.dectag[aria-expanded=true]{border-color:#c9a94a}
 @media(min-width:821px) and (max-height:500px){.legend .lgb{max-height:46vh}}
 /* 손가락 가로 화면도 누르는 곳 40px 안팎 */
 @media(pointer:coarse) and (min-width:821px){
-  .seg button,.chips button,.btn,button.dectag,#tourBtn,.qh-b summary,.hcard .hgo button{min-height:40px}
+  .seg button,.chips button,.btn,#tourBtn,.qh-b summary,.hcard .hgo button{min-height:40px}
   .grid .step button,.fstep button{width:40px;height:40px}
   .leaflet-bar a,.leaflet-bar a:hover{width:40px!important;height:40px!important;line-height:40px!important}
   #ffbox #fffold{min-width:44px;min-height:36px}

@@ -82,20 +82,6 @@ html:lang(ja),html:lang(ja) body,[lang="ja"]{font-family:"Meiryo","Yu Gothic UI"
 .bnd-page .top{display:block;height:auto}
 .bnd-page .top h1{display:block;margin:8px 0 2px}
 
-/* 지도 버스 위치 */
-.bpbar{display:flex;align-items:center;gap:8px;max-width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid var(--edge);border-radius:10px;padding:5px 6px 5px 10px;font-size:12.5px;line-height:1.4;color:var(--mute);box-shadow:0 1px 3px rgba(25,35,50,.08)}
-.bpbar .bptx{flex:1;min-width:0}
-.bpbar .bpdot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
-.bpbar.off .bpdot{background:#b8c0cc}
-.bpbar .bptg{flex:none;border:1px solid var(--edge);background:#fff;color:var(--link);border-radius:8px;padding:3px 8px;font:inherit;cursor:pointer}
-.bpbar .bptg:hover{background:var(--cardh)}
-.bpm{background:none;border:0}
-.bpc{display:inline-block;transform:translate(-50%,-50%);padding:0 6px;border-radius:9px;font-size:11px;font-weight:700;line-height:16px;color:#fff;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 3px rgba(25,35,50,.3);white-space:nowrap}
-.bpc.r{background:#4f6077}
-.bpc::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#fff;margin-right:4px;vertical-align:1px}
-.bpm.hold .bpc{opacity:.55}
-@media(max-width:760px){.bpbar{font-size:12px}}
-
 /* 경로 목록 접기: 머리글(요약)을 눌러야 펼침 */
 #summary .hero{position:relative;cursor:pointer;padding-right:44px}
 #summary .hero:hover{background:#e8f0ff}

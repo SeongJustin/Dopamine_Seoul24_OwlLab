@@ -56,7 +56,7 @@
     if (SB && SB.base) {
       const jl = (SB.levers || []).find((l) => l.id === 'joint');   // 추천 개선안(시간표, 거점 대기)만 적용
       c3 = jl ? `${SB.base.share.toFixed(2)}% → ${(SB.base.share + jl.pp.mid).toFixed(2)}%` : wait;   // 수단분담률 탭과 같은 소수 둘째 자리
-      c3s = `01~04시, 2km 초과, ${(SB.levers || []).length}개 정책 합`;   // 정책 이름, 범위, 운행비용은 수단분담률 탭과 사용설명서. 증가분은 보이는 두 값의 차(25.95 → 26.84 = +0.89). levers 4개: share_bridge.json
+      c3s = `01~04시, 2km 이상, ${(SB.levers || []).length}개 정책 합`;   // 정책 이름, 범위, 운행비용은 수단분담률 탭과 사용설명서. 증가분은 보이는 두 값의 차(25.95 → 26.84 = +0.89). levers 4개: share_bridge.json
     } else if (SB && SB.err) c3 = '자료를 불러오지 못했습니다';
     const H = C.headline || {};
     // ① 현재 환승 대기(평균, 표준편차, 개선안 비교 '현행' 줄과 같은 밤) + 미충족 수요(N버스 정류소가 가까이 없어 갈 수 없는 이동, 정류소 기준 3가지 범위)

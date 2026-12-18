@@ -347,7 +347,7 @@ function renderGap() {
         .openOn(map);
     }
   }));
-  // 오른쪽 숫자: 그 동에서 출발하거나 그 동에 도착하는 '정류소 없음' 통행(01~04시, 2km 초과)의 밤 평균(scripts/s1_gap_metrics.py 정류소없는동_상위.csv)
+  // 오른쪽 숫자: 그 동에서 출발하거나 그 동에 도착하는 '정류소 없음' 통행(01~04시, 2km 이상)의 밤 평균(scripts/s1_gap_metrics.py 정류소없는동_상위.csv)
   $('#nostopn').textContent = C.nostop.length > 10 ? '상위 10곳' : `${C.nostop.length}곳`;
   $('#nostoplist').innerHTML = C.nostop.slice().sort((a, b) => b.trips - a.trips).slice(0, 10).map((x) => `<li tabindex="0" role="button" data-c="${esc(x.c)}"><span class="t"><span><b>${esc(D[x.c] ? D[x.c].n : x.c)}</b> (정류소 거리 ${fmt(x.dist)}m)</span></span><span class="n">${fmt(x.trips, 0)}</span></li>`).join('');
   $('#nostoplist').querySelectorAll('li').forEach((li) => onAct(li, () => { const d = D[li.dataset.c]; if (d) { map.setView([d.cy, d.cx], 14, { animate: false }); selectDong(d.c); } }));
@@ -514,11 +514,11 @@ const fkey = () => { fPrep(); return S.fbase === 'sub' ? 'gS' : 'gA'; };
 const gcol = (v) => (v >= 30 ? '#d64262' : v > 0 ? '#cf7008' : '#069174');
 const gtcol = (v) => (v >= 30 ? '#b3264a' : v > 0 ? '#a35400' : '#007d60');   // 글자용 진한 색(흰 바탕 대비 4.5:1 이상). 지도 점은 gcol
 const hmF = (s) => { if (s == null) return '없음'; const t = Math.round(s / 60), p2 = (x) => String(x).padStart(2, '0'); return `${p2(Math.floor(t / 60) % 24)}:${p2(t % 60)}`; };   // 이 탭은 분까지만
-// 앞당김 최대 = 공백(막차 시각보다 앞당기면 그 첫차를 놓치므로), 5분 단위. 공백이 5분 미만이면 1분 단위
+// 앞당김 최대 = 공백(분, 60분까지). 슬라이더는 1분 단위, −/+ 단추는 5분씩(최대가 5분 미만이면 1분), 끝은 공백 전체
 const fMax = (v) => Math.max(0, Math.min(60, Math.floor(v)));   // 공백 전체(분)까지: 5분 단위로 자르면 끝까지 당겨도 공백이 남음
 const fGt = (v) => (v > 0 ? fmt(v) + '분' : '공백 없음');
 let FM = {};   // 첫차 탭 지도 점(역 번호 → 점)
-// 목록 제목 옆 곳 수: 고른 역을 앞당기면 '8 → 7곳'처럼(시험값)
+// 목록 제목 옆 곳 수: 고른 역을 앞당기면 바뀐 수를 함께 보임(예: '8 → 7곳')
 const sameR = (x, y) => (x.nRoute ? y.nRoute === x.nRoute : y.g === x.g);
 function firstCount(x) {
   const key = fkey(), L0 = C.gap.filter((z) => z.day === S.fday && !z.noN), n0 = L0.filter((y) => y[key] >= 30).length;
@@ -676,7 +676,7 @@ async function renderShare() {
   const dpp = (x) => `+${(Math.round(x * 100) / 100 - Math.round(B * 100) / 100).toFixed(2)}%p`;   // 보이는 두 값의 차
   // 카드 괄호는 증가분 범위(%p와 짝), 합은 뜻이 읽히게 '중복 미차감'
   const dl = (x) => (x - B).toFixed(2), rngP = (o) => `<wbr><span style="white-space:nowrap">(${dl(o.lo)}~${dl(o.hi)}%p)</span>`;   // '중복 미차감'과 하한~상한 뜻은 산정 기준에
-  // 카드는 연 순비용과 그 범위(억 원): 예산은 연 단위로 읽음. 범위 = 1밤 하한과 상한(보이는 만 원) × 365
+  // 카드는 연 순비용과 그 범위(억 원): 예산은 연 단위로 읽음. 범위 = 1밤 하한과 상한(보이는 만 원) × 연간 운행 밤 수(year_nights, 없으면 365)
   const yN = (FO && FO.year_nights) || 365, sN1 = (x) => `${x < 0 ? '−' : ''}${fmtN(Math.abs(x), 1)}`;
   const netK = (o) => (o == null ? '' : `<br>순비용 연 ${fmtN(o.yr, 1)}억 원`);
   $('#sharekpi').innerHTML = [
@@ -687,7 +687,7 @@ async function renderShare() {
   ].map(([v, k]) => `<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
 
   // 막대 설명은 이름과 값만(비용과 수입은 아래 표). 통행 단위는 표와 같은 '회/밤'
-  const items = [{ kind: 'tot', short: ['현행'], name: `현행 ${J.window}, 2km 초과 대중교통 수단분담률`, y0: 0, y1: B,
+  const items = [{ kind: 'tot', short: ['현행'], name: `현행 ${J.window}, 2km 이상 대중교통 수단분담률`, y0: 0, y1: B,
     tip: `대중교통 ${fmtN(J.base.T)}회/밤, 전체 ${fmtN(J.base.all)}회/밤` }];
   let run = B;
   for (const L of J.levers) {
@@ -862,13 +862,12 @@ function revealSel() {
 }
 function bindUI() {
   const tabs = [...document.querySelectorAll('.tabs button[role=tab]')];
-  // 주소 끝 #탭이름으로 바로 열기(예: console.html#plans). 탭을 바꾸면 주소 끝도 바꿈(뒤로 가기 기록은 늘리지 않음)
+  // 주소 끝 #탭이름으로 바로 열기(예: console.html#plans). 탭을 바꾸면 주소 끝도 바꿈(탭을 누르면 뒤로 가기 기록을 쌓고, 그 밖에는 바꾸기만)
   const byHash = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* 깨진 주소 */ } return tabs.find((b) => b.dataset.tab === h) || null; };
   const SCR = {};   // 탭별 패널 스크롤 위치: 뒤로 가기로 돌아오면 읽던 자리
   const pick = (b, keepHash, push, back) => {
     SCR[S.tab] = $('#panel').scrollTop;
     S.tab = b.dataset.tab;
-    // 탭을 누르면 방문 기록을 쌓아 브라우저 뒤로 가기가 앞 탭으로(화면 안내 등은 바꾸기만)
     if (!keepHash && window.history && history.replaceState) { try { const u = S.tab === 'home' ? location.pathname + location.search : '#' + S.tab; if (push && u !== (location.hash ? location.hash : location.pathname + location.search)) history.pushState(null, '', u); else history.replaceState(null, '', u); } catch (e) { /* file:// 등 */ } }
     $('#app').dataset.view = S.tab;
     document.title = S.tab === 'home' ? '올빼미랩 콘솔' : b.textContent.trim() + ' | 올빼미랩 콘솔';   // 탭마다 창 제목(접근성)

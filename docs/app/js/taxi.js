@@ -222,7 +222,7 @@
     this.grid = Array.from({ length: this.gw * this.gh }, () => []);
     this.gcell = Array.from({ length: M }, () => []);
     this.seen = new Int32Array(M); this.stamp = 0;
-    // 처음 자리: 반은 00:00 칸 타는 동, 반은 그 동에서 손님을 내려준 자리(동쌍 비율). 두 경우 같은 자리
+    // 처음 자리: 첫 두 칸(o4w 0, 1번 칸) 승차 수요 비율로 동을 고르고, 반은 그 동에서 손님을 내려준 동(W.dest 비율)으로 옮김. A와 B는 같은 처음 자리
     const r = makeRng(mix(this.seed, 77, M)), oc = new Float64Array(nD);
     let acc = 0;
     for (let i = 0; i < nD; i++) { acc += W.J.o4w[N.nt][i][0] + W.J.o4w[N.nt][i][1] + 1e-6; oc[i] = acc; }
@@ -641,7 +641,7 @@
       d.innerHTML = `<b>다음 30분 수요(공유본)</b><div class="bar">${DEM_RAMP.map((c) => `<span style="background:${c}"></span>`).join('')}</div>`
         + `<div class="ends"><span>10건</span><span>${mx >= P.K ? fmt(mx) + '건' : '-'}</span></div>`
         + '<div><span class="hatch"></span>가림</div>'
-        + (UI.view === 'off' ? `<div class="lt">가상 차 끔</div><div class="lr">요청<i class="ring" style="border-color:${COL.dem}"></i>생긴 곳</div>`
+        + (UI.view === 'off' ? `<div class="lt">가상 차 숨김</div><div class="lr">요청<i class="ring" style="border-color:${COL.dem}"></i>생긴 곳</div>`
           : `<div class="lt">가상 차: ${UI.view === 'B' ? '미활용' : '공유본 활용'}</div><div class="lg2">`
           + `<span><i class="dot" style="background:${COL.idle}"></i>빈 차</span><span><i class="dot" style="background:${COL.repos}"></i>수요 동으로</span>`
           + `<span><i class="dot" style="background:${COL.pick}"></i>손님에게</span><span><i class="dot" style="background:${COL.occ}"></i>손님 태움</span></div>`

@@ -1,17 +1,16 @@
-// N버스 실측 보정 도착 범위와 정류장 첫 통과: data/arrival_range.json, data/first_pass.json
-// 결과의 N버스 승차 줄: '버스 도착 예상 00:41~00:49(기록된 밤 12개)'. 그 차편이 그 정류장 근처(정류장 5개 구간)를 실제로 지난 시각과
-//   앱 시각표의 차이(N버스 위치 기록 11/27~12/8 밤)의 10~90%. 기록된 밤이 4개보다 적거나 차편을 못 찾으면(시각표가 바뀜) 보이지 않음.
+// N버스 정류장 첫 통과와 실시간 도착: data/first_pass.json, data/arrival_range.json
+// 결과의 N버스 승차 줄에 기록 범위는 그리지 않음. arrival_range.json은 승차 구간의 차편과 정류장(ARS)을 맞추는 데만 씀(cell).
 // 지도 N버스 정류장 이름표: '첫 통과(양쪽 기점 반영)'. 그 밤 유형에 처음 지나는 시각(반대쪽 기점에서 떠난 차 포함, 노선마다).
 // 실시간(서버가 있을 때만): OwlApi.caps()(js/anonlog.js)에 arrivals가 있으면 GET /api/arrivals?route=N15&stop=<정류장 번호(ARS)>를 먼저 씀.
 //   응답 JSON: { "route": "N15", "stop": "22026", "at": <측정한 시각 epoch ms>, "arr": [<도착까지 남은 초>, …] }(가까운 차부터, 없으면 []).
-//   '지금' 출발로 찾은 결과에서 승차 시각이 지금부터 -10~+60분 안인 구간에만 붙임. 못 받으면 기록 범위만.
+//   '지금' 출발로 찾은 결과에서 승차 시각이 지금부터 -10~+60분 안인 구간에만 붙임. 못 받으면 아무것도 보이지 않음.
 (() => {
   'use strict';
   const A = { range: null, byLine: new Map(), ars: new Map() };
   const pad = (n) => String(n).padStart(2, '0');
   const hm = (sec) => { const m = Math.round(sec / 60); return `${pad(Math.floor(m / 60) % 24)}:${pad(((m % 60) + 60) % 60)}`; };
-  const hmD = (sec) => hm(Math.floor(sec / 60) * 60);
-  const hmA = (sec) => hm(Math.ceil(sec / 60) * 60);
+  const hmD = (sec) => hm(Math.floor(sec / 60) * 60);   // 쓰지 않음
+  const hmA = (sec) => hm(Math.ceil(sec / 60) * 60);   // 쓰지 않음
   const I = window.I18N;   // 다국어(js/i18n.js)
 
   function load() {

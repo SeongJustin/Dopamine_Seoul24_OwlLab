@@ -1,11 +1,11 @@
 // 막차계산기 택시, 따릉이 연계(함께 보기)
-//  engine.js(Web Worker)가 체크박스를 켤 때만 importScripts('taxi_fare.js', 'multimodal.js')로 읽고('loadV7' 메시지), 화면이 기본 경로 결과를 그린 뒤
-//  'extra' 메시지로 planExtra(직전 plan의 q, 출발, 도착, 기본 경로 결과)를 부름(기본 경로 결과는 기다리지 않고 바로 보임). 기본 경로 결과(경로 목록, 막차 안내, 앞날 운행 고르기)는 바꾸지 않음(끄든 켜든 같은 결과여야 함).
+//  engine.js(Web Worker)가 체크박스를 켤 때만 importScripts('taxi_fare.js', 'multimodal.js')로 읽고('loadV7' 메시지), 화면이 기본 경로 결과
+//  (경로 목록, 막차 안내, 앞날 운행 고르기)를 먼저 그린 뒤 'extra' 메시지로 planExtra(직전 plan의 q, 출발, 도착, 그 결과)를 부름. 기본 경로 결과는 끄든 켜든 바뀌지 않음.
 //   1) 상태를 넓힌 RAPTOR: 상태 0 없음, 1 따릉이(이용권 삼), 2 택시(따릉이 더 탈 돈 남음), 3 택시(예산 다 씀). 택시는 한 여정에 한 번.
 //      선택지가 많은 상태(0 ⊇ 1 ⊇ 2 ⊇ 3)가 같은 정류소에 같은 시각 이하로 닿았으면 뒤 상태 표지는 버림.
 //      돈 예산 b로 돌리고, 찾은 여정의 돈 c에서 b = min(c − 100, 0.7c)로 다시(적응형 ε, 최대 8번; 4,800원 아래면 따릉이만) → (도착, 돈) 비열위.
 //   2) 차편 고정 바꾸기: 기본 경로 여정의 처음과 마지막 걷기를 택시나 따릉이로 바꿔, 같은 차를 타면서 걷기만 줄이는 후보.
-//   3) (도착, 더 드는 돈, 안전시설에서 먼 곳에 있는 시간) 세 기준 비열위 → 대표 최대 3개. 대표마다 '택시를 못 잡거나 자전거가 없으면'
+//   3) (도착, 더 드는 돈, 안전시설에서 먼 곳에 있는 시간) 세 기준 비열위 → 대표 최대 4개(가장 빠름, 가장 덜 노출, 가장 쌈, 따릉이 대표)와 처음부터 끝까지 택시 비교. 대표마다 '택시를 못 잡거나 자전거가 없으면'
 //      그 자리, 그 시각에서 기본 경로 방식(대중교통과 도보)으로 다시 찾은 대안.
 //   4) 늦게 나서기: 첫 차까지 시간이 남으면 카드의 나서는 시각을 늦춤. 첫 구간이 택시나 따릉이면 그 구간을 1분 단위로 늦춰 같은 길로
 //      다시 계산해(잡는 시간, 시각별 속도, 요금 시간대, 따릉이 칸 확률) 같은 첫 차에 닿고 요금이 오르지 않을 때만 늦춤(shiftFirst).
@@ -34,7 +34,7 @@
     CAR_CUT_EGR: 2700,    // 도착 쪽(거꾸로) 주행 최대
     CAR_CUT_DOOR: 7200,   // 처음부터 끝까지 택시
     KM_PEN: 0.02,         // 길 고르기 벌점(초/m) = km당 20초
-    BIKE_WALK: 900,       // 걸어서 대여소까지 최대(큰길 우선 길로 계산. 직선 300m 남짓도 9분을 넘는 곳이 있어 15분, 표본 420건에서 노출 45 → 59%)
+    BIKE_WALK: 900,       // 걸어서 대여소까지 최대(큰길 우선 길로 계산. 직선 300m 남짓도 9분을 넘는 곳이 있어 15분)
     RENT: 120, RETURN: 60,
     P_NEXT: 0.9, P_ALT: 0.8, ALT_M: 300, P_END: 0.8, P_TRIP: 0.8,
     ALT_EXTRA: 370,       // 대체 대여소까지 걷기(300m ≈ 250초) + 다시 빌리기(120초)
@@ -45,11 +45,11 @@
     FALLBACK_LATE: 3600,  // 못 잡았을 때 대안이 이만큼 넘게 늦으면 경고
     BETTER_ARR: 60, BETTER_WALK: 300, NEAR_FAST: 1200, MAX_CARDS: 8,
     BIKE_LATE: 300,       // 따릉이 대표 카드: 걷기를 줄이는 대신 기준보다 이만큼까지 늦게 닿아도 됨
-    TAXI_MIN_M: 2000,     // 거리 규칙: 택시는 2km 넘게 타는 구간만(짧은 구간은 걷거나 따릉이)
-    BIKE_MAX_M: 3000,     // 따릉이 한 번에 타는 거리 상한 3km(자료는 7km까지, 긴 따릉이 길은 극단적이라 3km)
+    TAXI_MIN_M: 2000,     // 거리 규칙: 택시는 2km 이상 타는 구간만(짧은 구간은 걷거나 따릉이)
+    BIKE_MAX_M: 3000,     // 따릉이 한 번에 타는 거리 상한 3km(자료는 7km까지, 장거리 따릉이 경로는 현실성이 낮아 3km로 제한)
     BIKE_MAX_SEC: 900,    // 따릉이 한 번에 타는 시간 상한 15분
-    BIKE_SWAP_GAIN: 600,  // 버스 구간을 따릉이로 바꾼 길은 대중교통보다 10분 넘게 빨라야 보여 줌(비슷하면 버스)
-    BIKE_MIN_M: 1000,     // 거리 규칙: 따릉이는 1km 넘게 탈 때만
+    BIKE_SWAP_GAIN: 600,  // 버스 구간을 따릉이로 바꾼 길은 대중교통보다 10분 이상 빨라야 보여 줌(비슷하면 버스)
+    BIKE_MIN_M: 1000,     // 거리 규칙: 따릉이는 1km 이상 탈 때만
     BIKE_OWN_LATE: 120,   // 걷기를 따릉이로 바꾼 후보: 같은 차편 여정보다 이만큼(초)까지 늦어도 됨
     BIKE_GAIN_WALK: 300,  //   그 대신 걷기가 이만큼(초) 넘게 줄어야 함(1분 넘게 빨라지면 걷기는 안 따짐)
   };
@@ -1044,7 +1044,8 @@
     }
     // 거르기 1(표지 값): 여정 성공 확률, 기준보다 나은 점(1분 넘게 일찍 또는 걷기 5분 넘게 적게), (도착, 돈, 걷기) 비열위
     const refArr = Math.min(base ? base.arrive : INF, walkOnly ? walkOnly.arrive : INF), refWalk = base ? base.walkSec : walkOnly ? walkOnly.walkSec : INF;
-    // 따릉이만 쓰는 후보(택시 없음, 따릉이는 1km 넘게): 기준보다 BIKE_LATE까지 늦어도 걷기가 5분 넘게 줄면 남김
+    // 따릉이만 쓰는 후보(택시 없음, 따릉이 구간은 모두 1km 이상): 걷기만 바꾼 후보는 기준보다 BIKE_LATE(5분)까지 늦어도 남기고,
+    //   버스 구간을 바꾼 후보는 기준보다 BIKE_SWAP_GAIN(10분) 이상 빨라야 남김
     const bikeOnly = (c) => c.segs.some((s) => /^bike/.test(s.k)) && !c.segs.some((s) => isTaxi(s.k))
       && c.segs.every((s) => !/^bike/.test(s.k) || ((bikeRide(s.x.a, s.x.c) || {}).m || 0) >= MM.BIKE_MIN_M);
     const better = (c, arr, walk) => c.arrive < arr - MM.BETTER_ARR || c.walk < walk - MM.BETTER_WALK;
@@ -1056,7 +1057,7 @@
         if (c.arrive > c.ownArr + (bk ? MM.BIKE_OWN_LATE : 1)) return false;
         if (!(c.arrive < c.ownArr - MM.BETTER_ARR || c.walk < c.ownWalk - (bk ? MM.BIKE_GAIN_WALK : MM.BETTER_WALK))) return false;
       }
-      // 같은 차편의 처음과 마지막 걷기만 따릉이로 바꾼 후보(버스는 그대로)는 위 검사로 충분. 버스 구간을 따릉이로 바꾼 후보는 10분 넘게 빨라야 함
+      // 같은 차편의 처음과 마지막 걷기만 따릉이로 바꾼 후보(버스는 그대로)는 위 검사로 충분. 버스 구간을 따릉이로 바꾼 후보는 10분 이상 빨라야 함
       if (bikeOnly(c)) return c.src === 'fixed' ? c.arrive <= refArr + MM.BIKE_LATE : c.arrive <= refArr - MM.BIKE_SWAP_GAIN;
       return better(c, refArr, refWalk);
     };
@@ -1068,7 +1069,7 @@
     const Cb = X.bike ? C.filter(bikeOnly).slice(0, 3) : [];
     C = C.slice(0, MM.MAX_CARDS);
     for (const c of Cb) if (!C.includes(c)) C.push(c);
-    // 카드 만들기(길을 다시 찾아 정확한 걷기, 먼 길 시간, 요금), 거르기 2: (도착, 돈, 노출) 비열위 → 대표 3개
+    // 카드 만들기(길을 다시 찾아 정확한 걷기, 먼 길 시간, 요금), 거르기 2: (도착, 돈, 노출) 비열위 → 대표 최대 4개
     const cards = [], seen = new Set();
     for (const c of C) {
       const card = c.src === 'fixed' ? cardFixed(X, c) : cardOf(X, c);
