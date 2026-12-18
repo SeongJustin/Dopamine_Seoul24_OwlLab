@@ -2,7 +2,7 @@
 """딥러닝 변수: KT 대도시권 생활인구(OA-22850, 행정동 × 시각 × 거주지) 밤 배열
 
 OA-22850 zip(월별 2023-01~2026-11, 날별 2026-11-01~11-28 및 12-01~12-05, 안은 날마다 CSV)을 모두 읽어 밤 시각(날짜 n의 21~23시, n+1의 00~05시)만 남기고
-행정동별 '생활인구 합계'와 그중 서울 밖(경기, 인천 등) 거주자 비율을 더한다 → POP[n, 행정동, 9], POPX[n, 행정동, 9]
+행정동별 '생활인구 합계'와 그중 서울 밖(경기, 인천 등) 거주자 수를 더한다 → POP[n, 행정동, 9], POPX[n, 행정동, 9]
 (밤 및 행정동 순서는 panel_v1과 노드 정적 표의 adm_cd에 맞춤). 출처 표기: 서울특별시·KT(서울 생활인구), 원자료 재배포 금지.
 사용: python build_kt.py   출력: 02_가공데이터/딥러닝/패널/kt_v1.npz
 """
@@ -108,12 +108,12 @@ def main():
     fin = np.isfinite(POP).all(2).mean(1)
     ym = pd.Series([str(x)[:6] for x in nights])
     cov = pd.Series(fin > 0.9).groupby(ym).mean()
-    log('달별 자료 있는 밤 몫: ' + ', '.join(f'{k} {v:.0%}' for k, v in cov.items()))
+    log('달별 자료 있는 밤 비율: ' + ', '.join(f'{k} {v:.0%}' for k, v in cov.items()))
     cov2 = cov[cov.index >= (cov[cov > 0].index.min() if (cov > 0).any() else '999999')]   # 자료가 시작된 달부터
     if (cov2 < 0.5).any():
         log(f'[주의] 자료 있는 밤이 절반 아래인 달: {list(cov2[cov2 < 0.5].index)}. 원자료 형식을 확인할 것')
     log(f'행정동 {len(dongs)}곳, 자료 있는 밤 {int((fin > 0.9).sum())}/{ND}, 첫 밤 {nights[np.argmax(fin > 0.9)]}, '
-        f'밤 0~1시 서울 밖 거주자 몫 평균 {np.nanmean(POPX[:, :, 3:5]) / np.nanmean(POP[:, :, 3:5]):.3f}')
+        f'밤 0~1시 서울 밖 거주자 비율 평균 {np.nanmean(POPX[:, :, 3:5]) / np.nanmean(POP[:, :, 3:5]):.3f}')
     _atomic_savez(os.path.join(PAN, 'kt_v1.npz'), POP=POP, POPX=POPX, dongs=np.array(dongs), hours=np.array(HW))
     log(f'저장 {PAN}/kt_v1.npz')
 

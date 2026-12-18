@@ -125,7 +125,7 @@ SPILL = sorted(r for r, v in zr.items() if r not in PILOT and v >= 1)   # 시범
 ind.append({'id': 'ride', 'name': '시범 구간 01~04시 N버스 승차', 'unit': '명/밤',
             'now': f"{zone['wd']:,.0f}, {zone['he']:,.0f}", 'now_sub': '시범 구간 정류소 승차, 평일, 휴일 전날 밤 평균',
             'target': '+10%(시행 전후 이중차분)', 'status': 'did',
-            'how': 'TOPIS 시간대별 승차(OA-21219)를 시행 전후로 견줌: 대조 노선과의 이중차분(아래)',
+            'how': 'TOPIS 시간대별 승차(OA-21219)를 시행 전후로 비교: 대조 노선과의 이중차분(아래)',
             'detail': f"시범 노선 {', '.join(PILOT)} 전체 01~04시 승차는 평일 {ride['wd']:,.0f}, 휴일 전날 {ride['he']:,.0f}명/밤. "
                       f"시범 구간 = {', '.join(ZONE_DONG)}과 남태령, 복정 정류소(모든 N노선). 최근 1년 밤 평일 {nights_by['wd']}, 휴일 전날 {nights_by['he']}개.",
             'data': f'국토교통부 노선별 경유 정류장별 이용량(교통카드) {CARD_FROM[:4]}-{CARD_FROM[4:6]}~{CARD_TO[:4]}-{CARD_TO[4:6]}',

@@ -35,7 +35,7 @@
   function cards() {
     const box = q('#homeCards');
     if (!box || S.tab !== 'home') return;
-    // ② 차량 그대로 최종 안(노선 추가안 탭의 '거점 기다리기' 줄 = 최종 안)
+    // ② 증차 없는 추천안(개선안 비교 탭의 hold 줄)
     let c2 = wait, c2s = '', c2p = '';
     if (PL && PL.compare) {
       const c = PL.compare.wd, base = c.rows[0], fin = c.rows.find((r) => r.id === 'hold');

@@ -873,7 +873,7 @@
       // 8~10월 값과 8~10월 수준은 20분 초과 대기 카드에만: 미승차는 막차 뒤 도착이 들어 있어 증편으로 잘 줄지 않음
       const w1 = (x) => Math.round(x * 1000), ep = apx ? ancF(R.cond.nt, 'p_wait_gt20') * Math.max(...Object.values(chk).map((x) => x.p_wait_gt20 || 0)) : 0;
       cards[1][5] = `<br>8~10월 개선안 ${fmt(rnd(N0.p_wait_gt20 * 100, 1), 1)}%`; cards[2][5] = `<br>8~10월 개선안 ${fmt(N0.stranded, 0)}명`;
-      // 미승차가 8~10월 개선안 이하가 되는 가장 작은 증편(10시간 단위로 찾음), 끝까지 없으면 주의 색
+      // 20분 초과 대기가 8~10월 개선안 이하가 되는 가장 작은 증편(10시간 단위로 찾음), 끝까지 없으면 주의 색
       // 결행은 운행마다 따로 빠지고(대체 운행 없음) 증편은 빠진 자리를 메우지 않아, 결행이 있으면 '8~10월 수준'을 내지 않음
       if (!CS.cancel && P.p_wait_gt20 - N0.p_wait_gt20 > ep && (w1(P.p_wait_gt20) > w1(N0.p_wait_gt20) || CS.add)) {
         const st = +$('#cAdd').step || 10, mx = +$('#cAdd').max;

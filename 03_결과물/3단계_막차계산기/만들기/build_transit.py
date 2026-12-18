@@ -423,7 +423,7 @@ def kric_clean(ktr, xy_of, gap=2400, stat=None, log=None, name_of=str):
             if e not in dist:
                 tm = sorted(ts)[len(ts) // 2]
                 dist[e] = max(tm, 30) * v_med
-                stat[f'좌표 없는 역 쌍(시간으로 거리 어림) {lk}'] += 1
+                stat[f'좌표 없는 역 쌍(시간으로 거리 근사) {lk}'] += 1
         parent = {n: n for n in nodes}
         def find(x):
             while parent[x] != x:

@@ -239,7 +239,7 @@ def word_pids():
     return {int(p) for p in re.findall(r'^"WINWORD\.EXE","(\d+)"', out.decode('mbcs', 'replace'), re.M | re.I)}
 
 
-# 하위 프로세스에서 돌리는 Word 변환(DispatchEx, 머리 설명 참고).
+# 하위 프로세스에서 실행하는 Word 변환(DispatchEx, 머리 설명 참고).
 # docx2pdf.convert는 Dispatch로 켜진 Word에 붙고 끝에 Quit해서 이미 켜 둔 Word를 닫을 수 있어 쓰지 않음.
 WORD_CHILD = r'''
 import json, os, re, subprocess, sys
@@ -309,7 +309,7 @@ def to_pdf(docx, work):
     if os.name == 'nt' and word_to_pdf(docx, pdf, work):
         return pdf, 'MS Word(따로 띄운 인스턴스)'
     raise SystemExit('[ERROR] PDF로 바꿀 도구가 없음: LibreOffice 설치(winget install --id TheDocumentFoundation.LibreOffice) '
-                     '또는 Word가 있으면 pywin32 및 pymupdf가 깔린 Python으로 돌림(pip install pywin32). docx는 만들어 두었음: ' + docx)
+                     '또는 Word가 있으면 pywin32 및 pymupdf가 설치된 Python으로 실행(pip install pywin32). docx는 만들어 두었음: ' + docx)
 
 
 def order_problems(xml_text):

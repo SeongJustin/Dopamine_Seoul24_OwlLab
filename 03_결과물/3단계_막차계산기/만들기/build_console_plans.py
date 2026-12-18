@@ -8,7 +8,7 @@
   목표 우선: scen_grid_jointgsopwe0t15_goal_*_n400의 joint(밤 13000~13399)
   운행비, 요금 수입 및 순비용: data/fare_offset.json(분담률 분석 탭과 같은 값, 밤 평균)
 - 거점 기다리기 정책: holds_cell_refine ..._z1.json(R1), 정류소는 02_가공데이터/2단계_최적화/routes.json(stops 순번 = 0부터)
-- 노선 추가안 R2 v2: out/eval5_op_p2(sens/decide_final.json, metrics.csv, first_1of1.csv, calib.json), 후보 out/pool5_v2,
+- 노선 추가안 R2: out/eval5_op_p2(sens/decide_final.json, metrics.csv, first_1of1.csv, calib.json), 후보 out/pool5_v2,
   도로선 data/edge_geo.pkl(없는 구간은 정류소 직선).
   노선별 승차는 R2 평가기(rr_eval5_sens.detail_eval, 기본 설정)로 다시 셈: 합이 metrics.csv newroute_board와 같을 때만 씀.
   v1과 비교: out/eval5_op(같은 파일들), 후보 out/pool5.
@@ -356,7 +356,7 @@ for c, n in sorted(sets.pop(), key=lambda x: -x[1]):
 nl = sum(r['linked'] for r in f6r)
 if f6.get('ff12', {}).get('20') and f6['ff12']['20']['linked'] != nl * f6['ff12']['20']['seeds']:
     print(f"[경고] 연계 노선 수가 반딧불이 연계 표와 다름: 지도 {nl} × 씨앗 {f6['ff12']['20']['seeds']} ≠ {f6['ff12']['20']['linked']}")
-print('반딧불이 연계 ff12 +20', ', '.join(f"{r['cid']}({r['n']}){'*' if r['linked'] else ''}" for r in f6r), '| 갈아타는 곳', sum(len(r['xfer']) for r in f6r))
+print('반딧불이 연계 ff12 +20', ', '.join(f"{r['cid']}({r['n']}){'*' if r['linked'] else ''}" for r in f6r), '| 환승 지점', sum(len(r['xfer']) for r in f6r))
 
 out = {'made': time.strftime('%Y-%m-%d %H:%M'), 'label': '시연용 계산값',
        'compare': compare, 'cost': cost_info,

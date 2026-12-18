@@ -40,7 +40,7 @@ def _sec(ts):
 
 START_TOL = int(os.environ.get('FP_TOL', '8'))
 STRICT = os.environ.get('FP_LOOSE') != '1'
-FULL_END = 29 * 3600          # 로거가 05:00 넘어서까지 돈 밤만 막차 보정에 씀
+FULL_END = 29 * 3600          # 로거가 05:00 넘어서까지 기록한 밤만 막차 보정에 씀
 
 
 def route_first_dep(P):

@@ -41,7 +41,7 @@ def hav(x1, y1, x2, y2):
 raw = open(OLD, 'rb').read()
 T = json.loads(gzip.decompress(raw))
 if any(r.get('mode') == 'fbus' for r in T['routes']):
-    sys.exit('[ERROR] 이미 반딧불이 노선이 들어 있는 버전입니다: 넣기 전 버전을 주세요.')
+    sys.exit('[ERROR] 이미 반딧불이 노선이 들어 있는 버전: 넣기 전 버전을 넣을 것')
 
 # ---- 정류소: 같은 ARS의 지금 버전 정류소
 rows = sorted(csv.DictReader(open(STOPCSV, encoding='utf-8-sig')), key=lambda r: int(r['seq']))

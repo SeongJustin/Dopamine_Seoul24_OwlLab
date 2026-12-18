@@ -8,7 +8,7 @@
   dlnn : 운행 신경망 예측용 판의 11월 밤별 예측 분포(log1p 척도 정규)를 밤들에 걸쳐 섞은 중앙값 및 85% 값
 밤 종류: 평일 → '평일밤(일~목)', 휴일 전날 중 토요일 밤 → '토요일밤', 나머지 → '금요일밤'
 평가: sim.py가 OPT2_SEGSFX=_<이름>이면 seg_time_<이름>.parquet를 읽음(기본은 그대로)
-사용: python to_sim_tt.py [--sources dlact,dlcm,dlnn]
+사용: python to_sim_tt.py [--sources dlact,dlcm,dlnn] [--end YYYYMMDD(기본 20261121)]
 """
 import datetime as dt, json, os, shutil, sys, time
 import numpy as np, pandas as pd

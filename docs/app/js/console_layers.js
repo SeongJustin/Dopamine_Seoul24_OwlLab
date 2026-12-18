@@ -702,7 +702,7 @@
   const narrow = () => !!(root.matchMedia && root.matchMedia('(max-width:820px)').matches);
   const bnm = (s) => String(s || '').trim().replace(/^(\d+)\.\s*/, '$1. ');
   const bnoNo = (s) => String(s || '').trim().replace(/^\d+\.\s*/, '');      // 팝업: 대여소 번호는 빼고 이름만(번호는 CSV), 대여소 이름 '2237.서울남부터미널' → '2237. 서울남부터미널'
-  const ppl = (n) => fmt(n, n < 10 ? 1 : 0);                              // 사람 수(밤 평균): 10명 넘으면 정수
+  const ppl = (n) => fmt(n, n < 10 ? 1 : 0);                              // 사람 수(밤 평균): 10명 이상이면 정수
   const nw1 = (t) => `<span class="nw">${t}</span>`;                     // 팝업에서 '51회/'와 '밤' 사이가 끊기지 않게
 
   // ---------------- 따릉이 대여소 후보 ----------------
@@ -819,7 +819,7 @@
     bikeMap();
     // 움직임 없이 맞춘 뒤 팝업을 열어야 팝업이 지도 안으로 당겨짐(휴대폰에서 팝업 윗부분이 머리 밑에 가리지 않게)
     foldLegend();
-    const below = false, dl = 0.004,   // 정류소 없이 후보 둘레만 맞춤
+    const below = false, dl = 0.004,   // 후보 둘레에 맞춤(below는 늘 false)
       ph = nw ? 110 : 190, sd = nw ? [72, 20] : [40, 40];
     const lgd = q('#map .legend'), lb = nw || !lgd ? 0 : lgd.offsetHeight + 8;
     let padT = below ? 50 : ph, padB = (below ? ph + 10 : (nw ? 58 : 40)) + lb;
@@ -835,7 +835,7 @@
     candPop = pop;
     pop.setContent(`<b>후보 ${i + 1}, ${esc(candNm(i))}</b><br>단축 합계(최대) ${nw1(`${fmt(c.gain)}분/밤`)}<br>`
       + `기존 대여소 ${esc(bnoNo(c.bName))} ${fmt(c.bD)}m`).openOn(map);   // 팝업에는 정류소, 한강 건너, 정류소 쪽 신설 문구를 넣지 않음(CSV에만)
-    if (below && pop.getElement()) { pop.options.offset = L.point(0, pop.getElement().offsetHeight + (nw ? 40 : 36)); pop.update(); }   // 팝업 아래 여백 20px + 표지 반
+    if (below && pop.getElement()) { pop.options.offset = L.point(0, pop.getElement().offsetHeight + (nw ? 40 : 36)); pop.update(); }   // below가 늘 false라 실행되지 않음. 팝업 아래 여백 20px + 표지 반
     if (stopMk) stopMk.openTooltip();
     const li = q(`#layCand li[data-i="${i}"]`);
     if (li) { if (fromList) li.focus({ preventScroll: true }); else if (!narrow()) li.scrollIntoView({ block: 'nearest' }); }
@@ -875,10 +875,10 @@
       [`${fmt(st.prio_n)}<small>명/밤</small>`, '취약 정류소 하차 인원'],
       [`${fmt(st.prio_noanshim)}<small>곳</small>`, '취약 정류소 중 안심귀갓길 없음'],
     ])
-      // '보기(전체 정류소, 취약 정류소만)' 단추는 두지 않음: 취약 정류소만 보임
+      // 취약 정류소만 보임(T.safeAll은 늘 false)
       + `<h2>${T.safeAll ? '취약 상위 20곳' : '취약 순위'} <small>하차(명/밤)</small></h2><ol class="list" id="laySafeList"></ol>`
       + '<div class="row"><button type="button" class="btn" id="laySafeCsv">CSV 내보내기</button></div>';
-    bindSegL('laySafeAll', 'v', (v) => { T.safeAll = v === '1'; T.safeKeep = T.safeSel; T.safeSel = null; T.safeFit = !T.safeKeep; });
+    bindSegL('laySafeAll', 'v', (v) => { T.safeAll = v === '1'; T.safeKeep = T.safeSel; T.safeSel = null; T.safeFit = !T.safeKeep; });   // #laySafeAll 단추가 없어 실행되지 않음
     q('#laySafeList').innerHTML = top.map((r, i) => `<li tabindex="0" role="button" aria-pressed="false" data-a="${esc(r.ars)}"><span class="t"><b>${r.rank != null ? r.rank + '. ' : ''}${esc(r.nm)}</b> <small>(${esc(r.ars)})</small>${r.prio && T.safeAll ? '<span class="tag prio">취약</span>' : ''}${r.depot ? depTags(r.nm).map((t) => `<span class="tag depot">${t}</span>`).join('') : ''}${gap(r) ? `<span class="tag gapt">${[['CCTV', r.sC], ['보안등', r.sL], ['비상벨', r.sB]].filter(([, x]) => x === 0).map(([k]) => k).join(', ')} 자료 없음</span>` : ''}`
       + '</span>'   // 아래 줄(구와 동, 지수 하위 n%)은 두지 않음
       + `<span class="n">${ppl(r.n)}명/밤</span></li>`).join('');
@@ -886,11 +886,11 @@
     q('#laySafeCsv').addEventListener('click', () => safeExport(rows));
     q('#layIn').insertAdjacentHTML('beforeend', '<p class="note">출처: 서울특별시 공공데이터, 행정안전부, LOCALDATA, 자치구</p>');
     safeMap(rows);
-    if (T.safeFit || T.layFit) {                            // 보기나 레이어를 바꾸면 그 정류소가 다 들어오게
+    if (T.safeFit || T.layFit) {                            // 레이어를 바꾸면(T.layFit) 취약 정류소가 다 들어오게
       T.safeFit = false;
       fitPts(rows.filter((r) => T.safeAll || r.prio).map((r) => [r.y, r.x]), 6);
     }
-    if (T.safeKeep) {                                       // 보기를 바꿔도 바뀐 목록에 있으면 고른 정류소를 그대로
+    if (T.safeKeep) {                                       // T.safeKeep은 #laySafeAll에서만 정해져 지금은 늘 비어 있음
       const r = rows.find((x) => x.ars === T.safeKeep && (T.safeAll || x.prio));
       T.safeKeep = null;
       if (r) pickSafe(r, true); else fitPts(rows.filter((x) => T.safeAll || x.prio).map((x) => [x.y, x.x]), 6);

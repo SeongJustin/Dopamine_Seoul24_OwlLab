@@ -3,7 +3,7 @@
 
 판(version)
   'expl'(설명용): 그 밤에 함께 관측되는 값(같은 정류소 다른 노선 승차, 그 밤 운행, 날씨)과 전날까지의 과거값을 씀
-  'pred'(예측용): 7일 전까지 알 수 있는 값만(과거값은 7일 전부터, 운행은 지난 같은 유형 밤의 계획값, 날씨는 예보 대용 실측)
+  'pred'(예측용): 7일 전까지 알 수 있는 값만(과거값은 7일 전부터, 운행은 7일 전까지의 같은 유형 4밤 운행 평균, 날씨는 예보 대용 실측)
 나누기: 학습 ~2026-08-31, 검증 2026-09-01~10-31, 시험 2026-11-01~ (표본 밖)
 환경 변수로 패널 폴더, 학습 시작, 고정 변수 파일, 행사 변수를 고름(안 주면 아래 기본값)
   DL_PAN     패널 폴더 이름(기본 '패널', 긴 기간 패널은 '패널_v3'): build_* 도 이 폴더에 씀
@@ -22,7 +22,7 @@ PAN = os.path.join(BASE, '02_가공데이터', '딥러닝', os.environ.get('DL_P
 RES = os.path.join(BASE, '04_실행파일_메모', '결과메모', '딥러닝')   # 지표, 기록을 쓰는 폴더
 TRAIN_END = int(os.environ.get('DL_TRAIN_END', '20260831'))
 VALID_END = int(os.environ.get('DL_VALID_END', '20261031'))
-TEST_END = int(os.environ.get('DL_TEST_END', '99999999'))      # 이 날 뒤 밤은 쓰지 않음(-1): 시험 달 하나만 재려고
+TEST_END = int(os.environ.get('DL_TEST_END', '99999999'))      # 이 날 뒤 밤은 쓰지 않음(-1): 시험 달 하나만 평가하려고
 WARM = int(os.environ.get('DL_WARM', '20231201'))          # 과거값이 찰 때까지(28일) 학습에서 뺌
 STATIC_FILE = os.environ.get('DL_STATIC', 'static_nodes.parquet')
 USE_EVENTS = os.environ.get('DL_EVENTS', '0') == '1'
@@ -226,7 +226,7 @@ class FeatureSet:
 
 
 def metrics(y, mu, mask, alpha=None):
-    """칸 단위 지표 + 노선-밤 합 및 망-시간 합 오차율"""
+    """칸 단위 지표: MAE, RMSE, 포아송 이탈도, 합 치우침 %"""
     y = np.where(mask, y, 0.0); mu = np.where(mask, mu, 0.0)
     n = mask.sum()
     mae = np.abs(y - mu).sum() / n

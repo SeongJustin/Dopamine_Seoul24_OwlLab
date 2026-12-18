@@ -6,7 +6,7 @@
   python scripts/docs/route_report.py --all [--no-pdf]
 결과: 03_결과물/노선리포트/<노선>_노선분석.md, .docx 및 .pdf
   그림: 03_결과물/노선리포트/그림/<노선>_*.png
-  계절 간이 평가: 03_결과물/노선리포트/자료/<노선>_달별_간이평가.csv. 있으면 다시 씀(--resim이면 새로 돌림, 노선 하나 1~2분, 작업자 3)
+  계절 간이 평가: 03_결과물/노선리포트/자료/<노선>_달별_간이평가.csv. 있으면 다시 씀(--resim이면 새로 실행, 노선 하나 1~2분, 작업자 3)
 --nt를 주면 그 밤 유형만 씀(기본: 평일 및 휴일전날 둘 다).
 노선별 값이 없는 항목은 「없음」으로 씀. 숫자마다 근거 파일은 부록 A.
 노선별 md는 scripts/docs/route_report_combine.py가 한 권(03_결과물/노선리포트/노선별_분석_리포트.md, pdf)으로 합침.
@@ -921,7 +921,7 @@ def build_route(rt, args, nts, share):
     a('')
     a('- 운행 1회 = 한 바퀴(기점 → 회차 → 기점). 출발 시각은 0 = 자정 기준 분, 시간표 파일의 값을 그대로 씀.')
     a('- 정밀 평가: sim_v1(환승 포함) 같은 난수 800밤 대응 표본 비교. 표준오차 = 대응 표본 차이의 표준편차 ÷ √800.')
-    a('- 간이 평가: sim.py(eval_v6와 같은 설정: 출발 흔들림 1.1분, 현행과 같은 노선은 남은 몫 0.78분, 첫차 전 30분). 노선마다 난수를 따로 써 이 노선만 돌려도 값이 같음.')
+    a('- 간이 평가: sim.py(eval_v6와 같은 설정: 출발 흔들림 1.1분, 현행과 같은 노선은 남은 몫 0.78분, 첫차 전 30분). 노선마다 난수를 따로 써 이 노선만 실행해도 값이 같음.')
     a('- 권고 규칙: 시간표 = 평균 대기 차이가 표준오차 2배보다 크게 음수면 적용, 배차 간격 = 변동계수가 14개 노선 중앙값보다 크면 관리 대상, '
       '혼잡 = STCIS 판정 그대로, 증차 = R2 차량 나누기 +20대에서 이 노선 배분이 있으면 후보, 계절 = 최근 12달 최대 달이 평균보다 10% 이상 크면 임시 증회 검토, 이 노선만 낮은 달 = 달별 변화에서 망 전체 변화를 빼고 −15%p 이하, '
       'R2 = +20 안의 새 노선이 이 노선과 정류소 10곳 이상 겹치면 함께 조정, 운행비 = 요금 회수율을 망 평균과 비교.')
@@ -982,7 +982,7 @@ def main():
     ap.add_argument('--nt', choices=['wd', 'he'])
     ap.add_argument('--no-pdf', action='store_true')
     ap.add_argument('--no-sim', action='store_true', help='계절 간이 평가를 하지 않음')
-    ap.add_argument('--resim', action='store_true', help='계절 간이 평가를 새로 돌림')
+    ap.add_argument('--resim', action='store_true', help='계절 간이 평가를 새로 실행')
     ap.add_argument('--seeds', type=int, default=40)
     ap.add_argument('--workers', type=int, default=3)
     args = ap.parse_args()

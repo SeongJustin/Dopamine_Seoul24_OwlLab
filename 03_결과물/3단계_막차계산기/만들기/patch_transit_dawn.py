@@ -43,7 +43,7 @@ def hm2s(s):
 raw = open(OLD, 'rb').read()
 T = json.loads(gzip.decompress(raw))
 if any(r.get('mode') == 'abus' for r in T['routes']):
-    sys.exit('[ERROR] 이미 자율주행 노선이 들어 있는 버전입니다.')
+    sys.exit('[ERROR] 이미 자율주행 노선이 들어 있는 버전: 넣기 전 버전을 넣을 것')
 byars = collections.defaultdict(list)
 for i, s in enumerate(T['stops']):
     if s[3] in (1, 2):

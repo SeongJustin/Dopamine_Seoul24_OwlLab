@@ -1,5 +1,5 @@
 // 올빼미랩 콘솔, '개선안 비교' 탭: 시간표, 거점 대기, 증편, 증차 최대안, 신설 노선(R2)을 승객 대기와 운행비용으로 견줌,
-// 새 노선을 지도에 그리고, 반딧불이 연계안을 켜고 끌 수 있게 함.
+// 새 노선을 지도에 그림.
 // 자료: data/console_plans.json(시연용 계산값).
 // console.js 뒤에 불러야 함(map, S, lyr, setLegend, drawRoutes, onAct, esc를 씀).
 // 탭은 console.js render()의 덧붙인 탭 훅(window.CONSOLE_EXT.plans = { show, hide })로 그림.
@@ -8,13 +8,13 @@
   if (typeof map === 'undefined' || typeof L === 'undefined') return;
   const TAB = 'plans';
   const G = L.layerGroup(), GF = L.layerGroup();      // G: 새 노선과 거점, GF: 반딧불이 연계안
-  const T = { nt: 'wd', b: '10', sel: null, f6: false, hub: true, showN: true, fitted: '' };   // 기본 = 권장안(+10대)
+  const T = { nt: 'wd', b: '10', sel: null, f6: false, hub: true, showN: true, fitted: '' };   // 기본 = 신설 노선 +10대 예산
   const NTK = { wd: '평일', he: '휴일전날' };
   const NTL = { wd: '평일 밤', he: '휴일 전날 밤' };   // 운행일 단추와 같은 이름
   const COL = ['#d64262', '#cf7008', '#069174', '#7b4fc9', '#1d9bb3', '#5b6b80', '#6b9a1f', '#c43aa8', '#9a6a2f', '#8c1d40', '#2f6b3a', '#e57fa8', '#2b2b2b'];   // 노선마다 다른 색, 밝은 지도용(현행 N버스 파랑과 겹치지 않게)
   const FFC = '#007d70';                               // 반딧불이(firefly.js와 같은 청록)
   const LKC = '#cf7008', NLC = '#a5b1c1';              // 반딧불이 연계안: 연계 노선(주황), 연계 아님(회색)
-  // 반딧불이 연계안 칸: 다른 노선 후보로 계산한 값이라 새 노선 숫자와 맞지 않아 숨김
+  // 반딧불이 연계안 표시는 꺼 둠(SHOW_F6): 다른 노선 후보로 계산한 값이라 새 노선 숫자와 맞지 않음
   const SHOW_F6 = false;
   const q = (s) => document.querySelector(s);
   let PD = null, loading = null;
@@ -126,8 +126,7 @@
   }
   // 운행 늘리는 안과 목표 우선은 다른 밤 묶음에서 측정한 현행 대비 차이를 현행 값에 더한 것(줄 이름에 마우스를 두면 밤 묶음). 사용설명서 9절
   // 안 이름: 자료(console_plans.json)의 name은 그대로 두고 화면에서만 실무 용어로 바꿈
-  // 차량은 정수, 알고리즘 이름은 화면에 쓰지 않음
-  // 이름은 셋: '시간표만 조정'(tt), '추천 시간표'(joint), '추천안'(hold = 추천 시간표 + 거점 대기, 위 숫자와 개요 카드와 같은 이름)
+  // 이름은 셋: '시간표만 조정'(tt), '추천 시간표'(joint), '추천안'(hold = 추천 시간표 + 거점 대기, 위 숫자와 개요 카드와 같은 이름). 차량은 정수, 알고리즘 이름은 쓰지 않음
   const ROW_NAME = { tt: '시간표만 조정', joint: '추천 시간표', hold: '추천안' };
   // 줄 이름에 마우스를 두면 정의(휴대폰은 산정 기준에 같은 글)
   const ROW_DEF = { base: '현행 시간표', tt: '출발 시각만 따로 찾은 것, 증차 없음', joint: '거점 대기와 함께 찾은 14개 노선 출발 시각, 증차 없음', hold: '추천 시간표 + 거점 대기, 증차 없음' };   // 산정 기준, 수단분담률 탭과 같은 정의

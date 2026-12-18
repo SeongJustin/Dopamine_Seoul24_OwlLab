@@ -7,7 +7,7 @@
    python scripts/api_safetydata_lights.py --test                 # 1쪽 10행: 전체 행 수, 응답 모양, 열 이름 및 첫 행 하나(공공 자료)만 보여 줌
    python scripts/api_safetydata_lights.py --rows 1000 [--sleep 0.3] [--max-pages N] [--start-page K]
  출력: 01_원천데이터/안전_야간/보안등_공통POI/공통POI_보안등_서울_<시작일>.csv(서울 행, 받은 열 그대로) 및 _진행.json(이어받기용: 다 받은 쪽, 전체 수, 서울 행 수)
- 끊기면 같은 명령을 다시 실행하면 _진행.json의 다음 쪽부터 이어 받음. 오류 코드(트래픽 한도 등)를 받으면 멈추고 진행을 저장함.
+ 끊긴 뒤 같은 명령을 다시 실행하면 _진행.json의 다음 쪽부터 이어 받음. 오류 코드(트래픽 한도 등)를 받으면 멈추고 진행을 저장함.
 """
 import argparse, csv, json, math, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request

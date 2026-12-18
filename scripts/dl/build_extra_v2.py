@@ -91,7 +91,7 @@ def main():
         cur = np.array([tab.get((int(m), kk), np.full(8, np.nan)) if kk else np.full(8, np.nan) for kk in node_k])
         pv = np.array([tab.get((prev(m), kk), np.full(8, np.nan)) if kk else np.full(8, np.nan) for kk in node_k])
         SUB[idx] = cur[None]; SUBP[idx] = pv[None]
-    log(f'지하철: 1km 안 역 있는 노드 {int((dmin < 1000).sum())}/{V}, 값 있는 밤-노드 몫 {np.isfinite(SUB[..., 0]).mean():.3f}')
+    log(f'지하철: 1km 안 역 있는 노드 {int((dmin < 1000).sum())}/{V}, 값 있는 밤-노드 비율 {np.isfinite(SUB[..., 0]).mean():.3f}')
     _atomic_savez(os.path.join(PAN, 'extra_v2.npz'), KT=KT, SUB=SUB, SUBP=SUBP)
     log(f'저장 {PAN}/extra_v2.npz')
 

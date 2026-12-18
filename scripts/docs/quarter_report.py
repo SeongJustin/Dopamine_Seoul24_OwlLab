@@ -283,7 +283,7 @@ def main():
 
     mds = sorted(glob.glob(os.path.join(LOGS, '월파이프라인_*.md')))
     if not mds:
-        sys.exit(f'[ERROR] 월 파이프라인 보고가 없음: {rr.rel(LOGS)}/월파이프라인_*.md. monthly_pipeline.py를 먼저 끝까지 실행함')
+        sys.exit(f'[ERROR] 월 파이프라인 보고가 없음: {rr.rel(LOGS)}/월파이프라인_*.md. monthly_pipeline.py를 먼저 끝까지 실행하세요')
     pmd = mds[-1]
     ptag = re.search(r'월파이프라인_(\d{8})_(\d{4})', pmd)
     name = a_.name or f'분기운영계획_{ptag.group(1)}'

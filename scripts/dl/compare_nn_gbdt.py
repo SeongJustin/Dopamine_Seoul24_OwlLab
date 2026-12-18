@@ -95,7 +95,7 @@ if __name__ == '__main__':
     out = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '딥러닝', 'nn_vs_gbdt_밤비교.txt')
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        print(f'=== 신경망 예측용(nn) 대 XGBoost 예측용(gb), 지금 방법(cm): 밤 단위 짝 붓스트랩 {B:,}번 '
+        print(f'=== 신경망 예측용(nn) 대 XGBoost 예측용(gb), 지금 방법(cm): 밤 단위 대응 부트스트랩 {B:,}번 '
               f'({time.strftime("%Y-%m-%d %H:%M")}) ===')
         print('차이 = 앞 - 뒤(작을수록 앞이 나음), [95% 구간], P(앞<뒤). 노선-밤과 망-시간은 %p')
         main()

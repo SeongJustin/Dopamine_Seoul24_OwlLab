@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """딥러닝 → 평가기 연결: 수요 예측을 평가기 수요 파일(od_<이름>_<밤유형>.npz)로 바꾼다
 
-같은 셈(노선별 승차 B, 하차 A로 거리 감쇠 시드 IPF, prep_nov.build와 같음)으로 네 가지 11월 수요를 만든다.
+같은 셈(노선별 승차 B, 하차 A로 거리 감쇠 시드 행렬 IPF, prep_nov.build와 같음)으로 네 가지 11월 수요를 만든다.
   dlact: 정답. 11월 시험 밤 실제 승차, 하차(패널 Y, ALI)
   dlcm : 지금 방법(앞선 3개월 같은 유형 평균, 패널로 셈). 지금 평가기 수요와 같은 셈
   dlgb : GBDT 예측용 판의 11월 예측
   dlnn : 신경망 예측용 판의 11월 예측(앙상블 평균)
 예측 수요의 하차는 지금 방법의 노선-시간별 하차 모양을 예측 승차 합에 맞춰 늘리고 줄여 씀(하차는 따로 예측하지 않음).
-평가: eval_v6.py를 OPT2_ODSFX=_<이름>으로 돌려 같은 안, 공통 난수로 지표를 내고 compare_sim.py로 '실제' 대비 오차를 잰다.
-사용: python to_sim.py [--sources dlact,dlcm,dlgb,dlnn]
+평가: eval_v6.py를 OPT2_ODSFX=_<이름>으로 돌려 같은 안, 공통 난수로 지표를 내고 compare_sim.py로 '실제' 대비 오차를 계산한다.
+사용: python to_sim.py [--sources dlact,dlcm,dlgb,dlnn] [--end YYYYMMDD(기본 20261121)]
 """
 import json, math, os, sys, time
 import numpy as np
@@ -70,7 +70,7 @@ def ipf_route(info, B, A, decay_km=5.0, iters=200):
 
 
 def night_means(P, arr, nights):
-    """밤 평균(노드 × 시간): 빈 칸은 0으로 보고 평균(그 노드를 다닌 밤 기준)"""
+    """밤 평균(노드 × 시간): 빈 칸은 빼고 평균, 모두 비면 0"""
     with np.errstate(all='ignore'):
         return np.nan_to_num(np.nanmean(arr[nights], 0))
 
