@@ -4,7 +4,7 @@
   실제 도로선: 구간 길이, 방향, 검사를 노선경로.csv 도로선으로(rr_geo.py → data/edge_geo.pkl). 구간 안 유턴, 고리(uedge)는
         뒤집는 회전처럼 고른 끝 둘레에서만. 정류소에서 꺾는 각도는 도로선 방향(들어올 때 끝 40m, 나갈 때 처음 40m)으로 잼.
         되돌아감 검사도 도로선(25m 간격 점)으로: 길 따라 350m 넘게 간 뒤 80m 안으로 돌아오면(차고지 드나드는 정류소 300m 안과 회차 도로선 100m 안은 빼고: 아래 '같은 길'도 같은 제외 범위).
-  차고지: 차고지 = 둘레 300m 안 정류소 묶음. 어느 방향으로든 드나듦(차고지 안에서 쉬고 돌아 나옴). 차고지 둘레 맴돎 ≤ 1.5km.
+  차고지: 차고지 = 둘레 300m 안 정류소 묶음. 어느 방향으로든 드나듦(차고지 안에서 회차 대기 뒤 돌아 나옴). 차고지 둘레 맴돎 ≤ 1.5km.
   차고지 확인: 노선기본정보 기점명에 차고지나 공영이 있으면 '공식', 종점이나 기점이면 '종점', 아니면 차고지로 안 씀. 300m 안은 한 차고지로 합침.
   회차 끝: ① 공식 회차지(노선별 경유 정류소 API의 transYn = Y)와 그 노선이 되돌아 나오는 정류소까지 ② 기존 버스가 실제로
         P턴, 블록 돌기 하는 구간(도로선 uedge, 공식 회차지에서 300m 넘게 떨어진 곳). 교차로 유턴은 쓰지 않음(서울은 P턴).
@@ -154,7 +154,7 @@ class Net5:
         self.basic = basic if basic is not None else {}
         self.official = official if official is not None else {}
         self.rev_ok, self.rev_info = self._reversible()
-        self.use_new_pturn = False                      # 새 P턴(정류소 사이 버스 구간만으로 블록 돌기)은 찾기 어려워(표본 10%만) 쓰지 않음
+        self.use_new_pturn = False                      # 새 P턴(정류소 사이 버스 구간만으로 블록 돌기)은 찾기 어려워 쓰지 않음
 
     def _twin(self, r=TWIN_M):
         """구간 도로선 길이 중 반대 방향(방향 차 > 135°) 다른 구간 도로선이 r 안에 있는 비율: 양방향 버스길인지"""
@@ -758,7 +758,7 @@ def build_route(net, G, T, vias, mult=None, pen=20.0, near_m=120.0, max_repair=3
     back_nodes = [b_dep] + [int(net.eb[e]) for e in back_main]
     tour = out_nodes + man[1:] + back_nodes[1:]
     if tour[-1] != out_nodes[0]:
-        tour = tour + [out_nodes[0]]                 # 차고지 안에서 쉬고 다시 나감(들어온 정류소 → 나가는 정류소, 둘 다 차고지 노선 첫 정류소나 끝 정류소 100m 안)
+        tour = tour + [out_nodes[0]]                 # 차고지 안에서 회차 대기 뒤 다시 나감(들어온 정류소 → 나가는 정류소, 둘 다 차고지 노선 첫 정류소나 끝 정류소 100m 안)
     st = float(np.hypot(*(np.array(net.xy[out_nodes[0]]) - np.array(net.xy[b_arr]))))
     return {'stops': tour, 'kb': len(out_nodes) - 1, 'n_man': len(man), 'same150': min(sh1, sh2), 'max_div_m': max(dv1, dv2),
             'len_out_km': L1 / 1000, 'len_back_km': L2 / 1000, 'circ_out': c1, 'circ_back': c2, 'circ_straight': (L1 / st if st > 0 else np.nan),

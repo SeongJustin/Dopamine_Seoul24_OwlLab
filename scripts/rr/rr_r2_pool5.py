@@ -4,7 +4,7 @@
   - 도로선, 차고지, 회차 끝, 같은 길 검사: rr5.py 머리말 참고
   - 도시고속도로 구간 제외(data/expwy_bad.pkl, rr_expwy.py가 만듦: 한강 다리 아닌 구간은 지상 고속도로 300m 이상, 다리 건너는 구간은 1km 이상이면 뺌)
   - 수요: 평가기 표본점을 밤 인구 가중(pop_points.py, RR_PTS=pop), 못 가는 수요 = out/od_gap_pop.csv(rr_gap.py)
-  - 거점 대표 정류소 = 동 안 쓸 수 있는 정류소 중 400m 안 밤 인구가 가장 많은 곳, 거점 덮음 = 동 밤 인구 중 노선 정류소 600m 안 비율
+  - 거점 대표 정류소 = 동 안 쓸 수 있는 정류소 중 400m 안 밤 인구가 가장 많은 곳, 거점 포괄률 = 동 밤 인구 중 노선 정류소 600m 안 비율
   - 묶기는 같은 차고지(묶음 번호) 안에서만
 사용: python3 rr_r2_pool5.py <he|wd> [방법=M1,M2,M3,M4,M5,M6] [--workers N]
 결과: out/pool5/pool_<밤>.json, csv, _log.txt
@@ -261,7 +261,7 @@ def make(method, params, A, B, x, y, g, t, cyc_rng, mult=None, vias=None):
         return None, '서울 밖 정류소'
     cyc = sum(data.seg_time(a, b) for a, b in zip(st[:-1], st[1:])) + rn.LAYOVER
     if not (cyc_rng[0] <= cyc <= cyc_rng[1]):
-        return None, f'한 바퀴 {cyc_rng[0]:.0f}~{cyc_rng[1]:.0f}분 밖'
+        return None, f'순환 시간 {cyc_rng[0]:.0f}~{cyc_rng[1]:.0f}분 밖'
     SP = np.array([net.xy[n] for n in st])
     nsh = {rt: len_share(SP, Q) for rt, Q in G['NP'].items() if len(Q) > 1}
     nmax = max(nsh, key=nsh.get) if nsh else ''
@@ -500,7 +500,7 @@ def main():
         df['strict'] = (df.cov_A.fillna(1) >= 0.5) & (df.cov_B.fillna(1) >= 0.5) & (df.garage_conf == '공식') & ~df.turn_uses_garage
         df.to_csv(os.path.join(OUT, f'pool_{nt}.csv'), index=False, encoding='utf-8-sig')
         log(df[['cycle_min', 'len_out_km', 'circ_out', 'circ_back', 'same150', 'max_div_m', 'garage_circ_m', 'cov_A', 'cov_B', 'n_max_share', 'ff_share', 'expwy_ramp_m']].describe().round(2).to_string())
-        log('엄격(두 거점 덮음 ≥ 0.5, 공식 차고지, 회차에 남의 차고지 안 씀) 통과:', int(df.strict.sum()), '/', len(df))
+        log('엄격(두 거점 포괄률 ≥ 0.5, 공식 차고지, 회차에 남의 차고지 안 씀) 통과:', int(df.strict.sum()), '/', len(df))
     log('done', round(time.time() - t0), 's')
 
 

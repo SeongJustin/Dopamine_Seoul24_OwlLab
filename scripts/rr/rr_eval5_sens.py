@@ -42,12 +42,12 @@ SETTINGS = {                                      # 미리 정한 민감도 설�
     'base':       ('기본(본 계산과 같음)', {}),
     'cap90':      ('갈 수 없는 OD 상한 90분', {'cap': 90.0}),
     'cap180':     ('갈 수 없는 OD 상한 180분', {'cap': 180.0}),
-    'alpha0':     ('대중교통 몫만(α 0)', {'alpha': 0.0}),
-    'alpha03':    ('택시, 차 몫 더 넣음(α 0.3)', {'alpha': 0.3}),
+    'alpha0':     ('대중교통 수요만(α 0)', {'alpha': 0.0}),
+    'alpha03':    ('택시, 차 수요 더 넣음(α 0.3)', {'alpha': 0.3}),
     'wait_tt':    ('시간표형 기다림 min(간격/2, 5 + 간격/10)', {'wait_tt': True}),
     'walk600':    ('걷기 600m까지만(기본 800m)', {'walk': 600.0}),
     'unif':       ('동 안 고르게 뿌린 점', {'pts': 'unif'}),
-    'rest_legal': ('새 노선 쉼 = 법정 휴게(한 바퀴 2시간 미만 10분, 2~4시간 15분)', {'legal': True}),
+    'rest_legal': ('새 노선 회차 대기 = 법정 휴게시간(순환 시간 2시간 미만 10분, 2~4시간 15분, 4시간 이상 30분)', {'legal': True}),
 }
 ADDED = {                                         # 추가 가정(결정 규칙에는 안 씀, 비교 및 범위에만)
     'walkalt':    ('걷기 대안: 못 가면 min(상한, 걸어서만 가기)', {'walkalt': True}),
@@ -238,7 +238,7 @@ def mix_greedy(NS, F, byc, B, topk=30):
                 break
             n_cur = nn; used += 1; Vs -= g
             rows.append({'budget': B, 'step': step, 'kind': '현행 +1', 'what': NS['평일'].names[j], 'n': 1, 'gain': g, 'gain_per_veh': g, 'V': Vs, 'used': used})
-        print(f"  {rows[-1]['kind']} {rows[-1]['what']} ({rows[-1]['n']}) 이득 {rows[-1]['gain']:,.0f} 쓴 차 {used}", flush=True)
+        print(f"  {rows[-1]['kind']} {rows[-1]['what']} ({rows[-1]['n']}) 편익 {rows[-1]['gain']:,.0f} 쓴 차 {used}", flush=True)
     for r in rows:
         r['n_cur_end'] = json.dumps(nm_dict(NS, n_cur), ensure_ascii=False)
         r['new_end'] = ' + '.join(f"{a[0]['cid']}({a[1]})" for a in add)
@@ -526,11 +526,11 @@ def plan_metrics(NS, byc, P, label, B, A, cache0):
         r[f'lostconn_{nt}_bs'] = round(r[f'lostconn_{nt}'] * fb, 1)
         r[f'newroute_board_{nt}_bs'] = round(r[f'newroute_board_{nt}'] * fb, 1)
         r[f'bus_share0_{nt}'] = round(float((wp * bus0).sum() / (wp.sum() * K * K)), 4)          # 현행 망에서 버스로 닿는 점 쌍 비율(수요 가중)
-        r[f'bus_shareT0_{nt}'] = round(float(((d.od_T / (K * K))[:, None, None] * bus0).sum() / d.od_T.sum()), 4)   # 같은 것을 대중교통 분담 수요(T)만으로
+        r[f'bus_shareT0_{nt}'] = round(float(((d.od_T / (K * K))[:, None, None] * bus0).sum() / d.od_T.sum()), 4)   # 같은 것을 대중교통 수요(T)만으로
         r[f'bus_shareT1_{nt}'] = round(float(((d.od_T / (K * K))[:, None, None] * bus1).sum() / d.od_T.sum()), 4)   # 계획 뒤
         r[f's_{nt}'] = N.s; r[f's_ratio_{nt}'] = round(N.s / sb[nt], 4)
         r[f'demand_{nt}'] = round(float(d.od_w.sum() * N.s), 1)                  # 이 배율이 뜻하는 하룻밤 01~03시 수요(T + αC)
-        r[f'demand_T_{nt}'] = round(float(d.od_T.sum() * N.s), 1)                # 그중 대중교통 분담 수요
+        r[f'demand_T_{nt}'] = round(float(d.od_T.sum() * N.s), 1)                # 그중 대중교통 수요
     r.update({'V0_wk_bs': tot['V0_bs'], 'gain_wk_bs': tot['gain_bs'], 'gain_ph_wk_bs': tot['gain_bs'] / 60.0})
     r.update({'V0_wk': tot['V0'], 'gain_wk': tot['gain'], 'gain_pct': tot['gain'] / tot['V0'] * 100 if tot['V0'] else 0.0,
               'gain_ph_wk': tot['gain'] / 60.0, 'share_newconn': tot['gain_newconn'] / tot['gain'] if tot['gain'] else 0.0,
@@ -661,7 +661,7 @@ def decide():
             final[B] = {'src': src, 'why': why, 'add': P['add'], 'n_cur': P['n_cur'], 'crit': P.get('crit', ''), 'survivors': keep,
                         'max_regret': float(mx.get(src, np.nan))}
             L += [f"**최종 계획({why}): {src} 계획, {' + '.join(f'{c}({n})' for c, n in P['add'])}**", '']
-        L.append('| 설정 | 그 설정이 고른 노선(n대) | 그 설정에서 잰 이득(V0 대비) | 모든 설정에서 배차 40분 이하 |')
+        L.append('| 설정 | 그 설정이 고른 노선(n대) | 그 설정에서 평가한 편익(V0 대비) | 모든 설정에서 배차 40분 이하 |')
         L.append('|---|---|---|---|')
         for a in plans:
             P = plans[a].get(B)
@@ -691,7 +691,7 @@ def stage_all():
     print(f'코드 해시: {code_hash()}', flush=True)
     rule_f = os.path.join(ev.OUT, 'run_rule.txt')
     if os.path.exists(rule_f) and open(rule_f, encoding='utf-8').read().strip() != ev.RUN_RULE:
-        print(f'[오류] 이 폴더의 결과는 규칙 {open(rule_f, encoding="utf-8").read().strip()}로 계산됨: 옛 결과를 옮기거나 다른 폴더(RR_EVAL_TAG)를 쓸 것', flush=True)
+        print(f'[오류] 이 폴더의 결과는 규칙 {open(rule_f, encoding="utf-8").read().strip()}로 계산됨: 다른 규칙 결과를 옮기거나 다른 폴더(RR_EVAL_TAG)를 쓸 것', flush=True)
         sys.exit(1)
     open(rule_f, 'w', encoding='utf-8').write(ev.RUN_RULE)
     celf_only = '--celf-only' in ARGS

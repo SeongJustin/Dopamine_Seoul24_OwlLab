@@ -144,7 +144,7 @@ def _run(task):
             nc = es.ncur_from(NS, json.loads(m.n_cur_end.iloc[-1])) if len(m) else n0
             V_ref = float(m.V.iloc[-1]) if len(m) else V0
         Vp = ev.V(NS, nc, add)
-        print(f'계획 다시 잼 V {Vp:,.1f}, 고를 때 V {V_ref:,.1f} (차 {Vp - V_ref:+.3f})', flush=True)
+        print(f'계획 재평가 V {Vp:,.1f}, 고를 때 V {V_ref:,.1f} (차 {Vp - V_ref:+.3f})', flush=True)
         n2, Vb, mv = es.rebalance(NS, nc, add, max_moves=MOVES)
         save_json({'setting': S, 'budget': B, 'which': which, 'crit': crit, 'V0': V0, 'V_plan': Vp, 'V_plan_ref': V_ref, 'V': Vb,
                    'plan': ' + '.join(f"{a[0]['cid']}({a[1]})" for a in add), 'moves': mv, 'n_cur': es.nm_dict(NS, n2), 'code': CODE},
@@ -178,7 +178,7 @@ def deps(t):
 
 
 def est(t):
-    """대충 걸리는 시간(초): 긴 작업을 먼저 넣어 꼬리를 줄임. 앞 작업(보정 및 첫 평가)은 맨 먼저"""
+    """예상 소요 시간(초): 긴 작업을 먼저 넣어 꼬리를 줄임. 앞 작업(보정 및 첫 평가)은 맨 먼저"""
     k = t[0]
     if k in ('acalib', 'afirst'):
         return 1e9 if k == 'acalib' else 1e8

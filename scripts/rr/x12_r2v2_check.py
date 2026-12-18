@@ -460,7 +460,7 @@ def cmd_test(a):
     D = eval_plans(NS, {'final': fin}, {})
     V0, V1 = float(D.V0.iloc[0]), float(D.V.iloc[0])
     r1 = abs(V0 - REF_V0) <= 1e-6 * REF_V0 * 1e-3 and abs(V1 - REF_V_FINAL10) <= 1e-6 * REF_V_FINAL10 * 1e-3
-    print(f'[시험1 회귀] V0 {V0!r} (기준 {REF_V0!r}), 최종안 V {V1!r} (기준 {REF_V_FINAL10!r}), 이득 {D.gain_pct.iloc[0]:.6f}% →', '통과' if r1 else '실패')
+    print(f'[시험1 회귀] V0 {V0!r} (기준 {REF_V0!r}), 최종안 V {V1!r} (기준 {REF_V_FINAL10!r}), 편익 {D.gain_pct.iloc[0]:.6f}% →', '통과' if r1 else '실패')
     ok_all &= r1
     # 2) 보정 회귀: calibrate()가 원래 OD 및 카드로 calib.json 배율을 다시 냄
     cj = json.load(open(os.path.join(ev.OUT, 'calib.json'), encoding='utf-8'))
@@ -531,43 +531,43 @@ def cmd_report(a):
     L = ['# R2 v2 +10대 최종안: 시간대 넓히기(한계 1), 표본 밖 확인(한계 2)', '',
          f'- 만든 때: {time.strftime("%Y-%m-%d %H:%M")}, 코드 `scripts/rr/x12_r2v2_check.py` (od, plans, hours, oos, oracle, test, report), 결과 `02_가공데이터/2단계_노선재설계/out/x12_r2v2/`',
          '- 최종안 = decide_final "10" C0092(4)+C0263(4)+C0147(2). 계획 묶음(plans_b10.json) = 최종안(= cap180, wait_tt), main(= base, alpha0, alpha03, rl001), cap90, walk600, unif, rest_legal, rl000(RL). 후회 = 같은 조건에서 묶음 안 가장 작은 V보다 큰 정도(%, 배차 40분 이하 계획만: rest_legal은 기본 차량 모형에서 40분 넘어 제외).',
-         '- 시험(test, 모두 통과): ① 원래 설정 V0 16574369.445041634, 최종안 V 16192702.307083376 = cross_base.json과 같음(이득 2.302755%) ② 보정 배율 0.9492, 0.8671 = calib.json ③ od_0103 규칙 다시 만들기 242,000줄 모두 같음 ④ 손 계산(평일 T 가장 큰 짝, v3 원래 줄 45개를 하나씩 더함) = od_0103 ⑤ OD 바꿔 끼우기 확인.',
+         '- 시험 항목(test 명령으로 확인): ① 원래 설정 V0와 최종안 V가 cross_base.json 기준값과 같음 ② 보정 배율 = calib.json ③ od_0103 규칙으로 다시 만든 OD가 od_0103과 같음 ④ 손 계산(평일 T 가장 큰 짝, v3 원래 줄을 하나씩 더함) = od_0103 ⑤ OD 바꿔 끼우기 확인.',
          '- 생활인구 표본점, 생활이동 OD 사용(출처: 서울특별시·KT, 서울시 통신데이터)', '']
     f = os.path.join(XO, 'hours_total.csv')
     if os.path.exists(f):
         T = pd.read_csv(f); D = pd.read_csv(os.path.join(XO, 'hours_by_band.csv'))
         L += ['## 1. 한계 1: 01~03시만 → 23~05시(2026-08~10 OD, 시간대마다 카드 승차로 배율)', '',
-              '| 계획 | 노선 | 01~03시 이득(%) | 23~05시 이득(%) | 23~05시 득 ÷ 01~03시 득 | 후회 01~03시(%) | 후회 23~05시(%) |', '|---|---|---|---|---|---|---|']
+              '| 계획 | 노선 | 01~03시 편익(%) | 23~05시 편익(%) | 23~05시 편익 ÷ 01~03시 편익 | 후회 01~03시(%) | 후회 23~05시(%) |', '|---|---|---|---|---|---|---|']
         for r in T.itertuples():
             L.append(f'| {r.plan} | {r.routes} | {r.gain_pct_0103:.3f} | {r.gain_pct_23_05:.3f} | {r.dV_ratio_23_05_over_0103:.3f} | '
                      f'{"-" if pd.isna(r.regret_pct_0103) else f"{r.regret_pct_0103:.3f}"} | {"-" if pd.isna(r.regret_pct_23_05) else f"{r.regret_pct_23_05:.3f}"} |')
         F = D[D.plan == 'final']
-        L += ['', '시간대별(최종안):', '', '| 시간대 | 배율 평일 / 휴일전날 | 카드 승차 목표 평일 / 휴일전날(밤당) | 최종안 이득(%) | 묶음 안 후회(%) |', '|---|---|---|---|---|']
+        L += ['', '시간대별(최종안):', '', '| 시간대 | 배율 평일 / 휴일전날 | 카드 승차 목표 평일 / 휴일전날(밤당) | 최종안 편익(%) | 묶음 안 후회(%) |', '|---|---|---|---|---|']
         for r in F.itertuples():
             cb = '01~03시 calib 그대로' if r.band == 'h0103' else f'{r.card_board_wd:.0f} / {r.card_board_he:.0f}'
             L.append(f'| {r.band} | {r.s_wd} / {r.s_he} | {cb} | {r.gain_pct:.3f} | {r.regret_pct:.3f} |')
-        L += ['', '- 배율 s_b = 그 시간대 카드 N버스 승차 / 모형 N버스 승차(T만). 23, 05시는 s가 0.01 안팎(지하철, 일반버스가 다니는 때라 N버스 몫이 작음): 그 시간대 득도 그만큼 작게 셈.',
+        L += ['', '- 배율 s_b = 그 시간대 카드 N버스 승차 / 모형 N버스 승차(T만). 23, 05시는 s가 작음(지하철, 일반버스가 다니는 때라 N버스 분담률이 낮음, 위 표의 배율): 그 시간대 편익도 그만큼 작게 셈.',
               '- 한계: 망은 N버스 + 반딧불이01만, 모든 시간대에 01~03시 배차를 씀(새 노선 첫차 23:30, 마지막 출발 03:30쯤이라 23, 04, 05시 득은 조금 크게 잡혔을 수 있음). 카드 시간대 승차 = 8~10월 01~03시 카드 × 달별 카드 IPF(od_cm) 시간대 비율.', '']
     P = sorted(glob.glob(os.path.join(XO, 'oos_pop_*.csv')))
     if P:
         Q = pd.concat([pd.read_csv(x) for x in P], ignore_index=True)
         base_g = pd.read_csv(f).set_index('plan').gain_pct_0103 if os.path.exists(f) else None
         L += ['## 2. 한계 2(a): 인구 표본점만 바꿈(인구판 v2_y12, v2_dec25, 보정은 eval5_op_p2_y12, _dec25의 calib.json)', '',
-              '| 계획 | v2(본 계산) 이득(%) | y12 이득(%), 후회(%) | dec25 이득(%), 후회(%) |', '|---|---|---|---|']
+              '| 계획 | v2(본 계산) 편익(%) | y12 편익(%), 후회(%) | dec25 편익(%), 후회(%) |', '|---|---|---|---|']
         for pl, g in Q.groupby('plan', sort=False):
             cells = []
             for pop in ['v2_y12', 'v2_dec25']:
                 x = g[g['pop'] == pop]
                 cells.append('-' if not len(x) else f'{x.gain_pct.iloc[0]:.3f}, {"-" if pd.isna(x.regret_pct.iloc[0]) else f"{x.regret_pct.iloc[0]:.3f}"}')
             L.append(f'| {pl} | {"" if base_g is None else f"{base_g.get(pl, np.nan):.3f}"} | {cells[0]} | {cells[1]} |')
-        L += ['', '- OD, 카드는 8~10월 그대로(표본점만 바뀜): 부분 표본 밖. main의 y12 2.2950%, dec25 2.2710%는 CELF 결과(eval5_op_p2_y12, _dec25)와 같음.', '']
+        L += ['', '- OD, 카드는 8~10월 그대로(표본점만 바뀜): 부분 표본 밖. main 행의 y12, dec25 값은 CELF 결과(eval5_op_p2_y12, _dec25)와 같아야 함(회귀 확인).', '']
     f = os.path.join(XO, 'oos_month_all.csv')
     if os.path.exists(f):
         D = pd.read_csv(f, dtype={'month': str})
         G = D.pivot_table(index='month', columns='plan', values='gain_pct'); R = D.pivot_table(index='month', columns='plan', values='regret_pct')
         K = D.pivot_table(index='month', columns='plan', values='rank'); S = D.groupby('month')[['s_wd', 's_he', 'in_sample']].first()
         L += ['## 3. 한계 2(b): 다른 달 01~03시 OD(v3, od_0103 규칙), 배율은 그 달 카드로 다시 맞춤', '',
-              '| 달 | 표본 안 | 배율 평일 / 휴일전날 | 최종안 이득(%) | main(%) | rl000(%) | walk600(%) | 최종안 후회(%) | 최종안 순위(7개 중) |', '|---|---|---|---|---|---|---|---|---|']
+              '| 달 | 표본 안 | 배율 평일 / 휴일전날 | 최종안 편익(%) | main(%) | rl000(%) | walk600(%) | 최종안 후회(%) | 최종안 순위(7개 중) |', '|---|---|---|---|---|---|---|---|---|']
         for m in S.index:
             L.append(f'| {m} | {"예" if S.loc[m, "in_sample"] else ""} | {S.loc[m, "s_wd"]} / {S.loc[m, "s_he"]} | {G.loc[m, "final"]:.3f} | {G.loc[m, "main"]:.3f} | {G.loc[m, "rl000"]:.3f} | '
                      f'{G.loc[m, "walk600"]:.3f} | {R.loc[m, "final"]:.3f} | {int(K.loc[m, "final"])} |')
@@ -576,19 +576,19 @@ def cmd_report(a):
         ok = o[o.ok]
         best = ok.loc[ok.groupby('month').V.idxmin()].plan.value_counts().to_dict()
         mr = ok.groupby('plan').regret_pct.max().sort_values()
-        L += ['', f'- 표본 밖 21달(2024-11~2026-07): 최종안 이득 {fo.gain_pct.min():.3f}~{fo.gain_pct.max():.3f}%(중앙 {fo.gain_pct.median():.3f}%), 묶음 안 후회 중앙 {fo.regret_pct.median():.3f}%, 최대 {fo.regret_pct.max():.3f}%({fo.loc[fo.regret_pct.idxmax(), "month"]}), 순위 ' +
+        L += ['', f'- 표본 밖 21달(2024-11~2026-07): 최종안 편익 {fo.gain_pct.min():.3f}~{fo.gain_pct.max():.3f}%(중앙 {fo.gain_pct.median():.3f}%), 묶음 안 후회 중앙 {fo.regret_pct.median():.3f}%, 최대 {fo.regret_pct.max():.3f}%({fo.loc[fo.regret_pct.idxmax(), "month"]}), 순위 ' +
               ', '.join(f'{int(k)}위 {v}달' for k, v in fo['rank'].value_counts().sort_index().items()) + '.',
               '- 달마다 가장 좋은 계획: ' + ', '.join(f'{k} {v}달' for k, v in best.items()) + ', 21달 최대 후회: ' + ', '.join(f'{k} {v:.3f}%' for k, v in mr.items()) + '.',
-              '- p2508_2510 = 같은 철 한 해 전(2025-08~10) 묶음, poos21 = 표본 밖 21달 묶음. 달마다 배율이 0.58~0.96으로 다름(생활이동 OD 양이 달마다 다름): 이득(%)과 후회로 비교함.',
+              '- p2508_2510 = 같은 철 한 해 전(2025-08~10) 묶음, poos21 = 표본 밖 21달 묶음. 달마다 배율이 다름(위 표, 생활이동 OD 양이 달마다 다름): 편익(%)과 후회로 비교함.',
               '- 한계: 후보 풀(pool5_v2)과 계획 묶음은 8~10월 자료로 만든 것: 이 표는 "고른 계획이 다른 달에도 묶음 안에서 앞서는가"를 봄. 그 달 자료로 처음부터 다시 고른 계획과의 차이는 4절(oracle).', '']
     J = sorted(x for x in glob.glob(os.path.join(XO, 'oracle_*.json')) if '_lim' not in x)
     L += ['## 4. 한계 2(c): 그 달 OD로 +10대를 처음부터 다시 고름(oracle: 첫 평가 → CELF, 본 계산과 같은 코드)', '']
     if J:
-        L += ['| 달 | 다시 고른 계획 | 그 계획 이득(%) | 최종안 이득(%) | 최종안 후회(%) | 걸린 시간(초) |', '|---|---|---|---|---|---|']
+        L += ['| 달 | 다시 고른 계획 | 그 계획 편익(%) | 최종안 편익(%) | 최종안 후회(%) | 걸린 시간(초) |', '|---|---|---|---|---|---|']
         for x in J:
             r = json.load(open(x, encoding='utf-8'))
             L.append(f"| {r['month']} | {' + '.join(f'{c}({n})' for c, n in r['oracle']['add'])} ({r['oracle']['crit']}) | {r['gain_pct_oracle']:.3f} | {r['final_gain_pct']:.3f} | {r['final_regret_vs_oracle_pct']:.3f} | {r['sec']} |")
-        L += ['', '- base(원래 8~10월 OD)는 회귀 확인: 다시 고른 계획이 main(C0090(4)+C0050(3)+C0257(3), 2.324%)과 같아야 oracle 결과를 씀.', '']
+        L += ['', '- base(원래 8~10월 OD)는 회귀 확인: 다시 고른 계획이 main 계획과 같아야 oracle 결과를 씀.', '']
     else:
         L += ['- 아직 결과 없음.', '']
     os.makedirs(os.path.join(ROOT, '04_실행파일_메모', '결과메모', '2단계_노선재설계'), exist_ok=True)
