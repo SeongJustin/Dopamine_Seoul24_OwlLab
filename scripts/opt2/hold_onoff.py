@@ -1,8 +1,8 @@
 """거점 기다리기(holding)만 켠 것과 끈 것의 대조 평가
 
 같은 공동 탐색 시간표(scen_v6_<tag>_<start>_<밤>.json)에서 거점별 기다리기(holds_<tag>_<start>_<밤>.json)를
-켠 안(joint_hold)과 끈 안(joint)을 CPU 정밀 평가기로 같은 난수 짝 비교합니다. 평가 함수는 joint_validate.py의
-_init과 _one을 그대로 씁니다(같은 정원, 갈아타기, 출발 흔들림 및 노선별 지표).
+켠 안(joint_hold)과 끈 안(joint)을 CPU 정밀 평가기로 공통 난수 짝 비교합니다. 평가 함수는 joint_validate.py의
+_init과 _one을 그대로 씁니다(같은 정원, 갈아타기, 출발 변동 및 노선별 지표).
 차이 = 켬 − 끔(음수 = 기다리기가 좋게 함). 공동 탐색 결과와 시작 안의 차이에는 시간표 몫이 섞여 있어, 기다리기만의 몫을 따로 잽니다.
 
 사용: python hold_onoff.py <tag:start:밤> [<tag:start:밤> ...] [--seeds 200] [--workers 2] [--k 0.25]

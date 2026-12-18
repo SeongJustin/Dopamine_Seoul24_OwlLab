@@ -1,12 +1,12 @@
 # 막차계산기 transit.json에 새벽동행 자율주행 버스(새벽A148, A160, A504, A741, 평일 03:30쯤 출발해 왕복 1회)를 넣음
-# 사용: python patch_transit_dawn.py <지금 transit.json.gz(반딧불이까지 넣은 판)> <새 transit.json.gz> <자율주행_경유정류소 csv> <자율주행_기본정보 csv> <자율주행_경로좌표 csv>
+# 사용: python patch_transit_dawn.py <지금 transit.json.gz(반딧불이까지 넣은 버전)> <새 transit.json.gz> <자율주행_경유정류소 csv> <자율주행_기본정보 csv> <자율주행_경로좌표 csv>
 #   csv: 서울시 노선정보조회 API(공공데이터포털 15000193)로 받은 01_원천데이터/노선정류소/data.go.kr-15000193_자율주행_*.csv
 # - 시각: 정류소마다 API 예정 시각(beginTm, 분 단위)과, 노선 첫차 시각(firstBusTm)에 출발을 맞춘 시각(정류소 사이 간격은 API 예정 시각 그대로,
 #   첫 정류소 → 둘째 정류소는 거리 ÷ 구간 속도)이 몇 분 어긋남(A741은 API 둘째 정류소가 첫차보다 이름). 둘 중 타는 시각은 이른 쪽,
 #   내리는 시각은 늦은 쪽으로 둠: 한 번뿐인 차를 놓치지 않게.
 # - 요일: 평일 아침에만 다님(서울시 발표). 막차계산기는 자정~04시를 앞날 운행일(+24시간)로 셈하므로 앞날 밤 운행일 '평일' 및 '휴일'(일요일 밤)에
 #   +86400초로 넣고, 다음 날 아침이 평일이 아닌 밤(금요일 밤 및 공휴일 앞 밤)은 앱이 엔진에 dawn: false를 넘겨 막음(engine.js DAWN).
-# - 정류소는 지금 판의 같은 ARS 정류소를 씀(정류소 수가 바뀌면 택시 및 따릉이 자료를 다시 만들어야 하므로 새로 만들지 않음: 못 맞추면 멈춤).
+# - 정류소는 지금 버전의 같은 ARS 정류소를 씀(정류소 수가 바뀌면 택시 및 따릉이 자료를 다시 만들어야 하므로 새로 만들지 않음: 못 맞추면 멈춤).
 # - 방향 둘: 'direction'이 바뀌는 곳에서 나눔(돌아오는 방향 맨 앞에 회차 정류소). 노선 모양은 경로좌표로 build_transit.py와 같은 맞춤.
 import ast, collections, csv, gzip, json, math, os, sys
 import numpy as np
@@ -43,7 +43,7 @@ def hm2s(s):
 raw = open(OLD, 'rb').read()
 T = json.loads(gzip.decompress(raw))
 if any(r.get('mode') == 'abus' for r in T['routes']):
-    sys.exit('[ERROR] 이미 자율주행 노선이 들어 있는 판입니다.')
+    sys.exit('[ERROR] 이미 자율주행 노선이 들어 있는 버전입니다.')
 byars = collections.defaultdict(list)
 for i, s in enumerate(T['stops']):
     if s[3] in (1, 2):
@@ -76,7 +76,7 @@ for line in sorted(stops):
     for r in rs:
         c = byars.get(r['arsId'])
         if not c:
-            sys.exit(f"[ERROR] {line} 순번 {r['seq']} {r['stationNm']}({r['arsId']})와 같은 ARS 정류소가 지금 판에 없음")
+            sys.exit(f"[ERROR] {line} 순번 {r['seq']} {r['stationNm']}({r['arsId']})와 같은 ARS 정류소가 지금 버전에 없음")
         x, y = float(r['gpsX']), float(r['gpsY'])
         c.sort(key=lambda i: (T['stops'][i][3] != 1, (T['stops'][i][1] - x) ** 2 + (T['stops'][i][2] - y) ** 2))
         sidx.append(c[0])

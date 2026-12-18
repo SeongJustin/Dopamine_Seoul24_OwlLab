@@ -512,8 +512,8 @@ MOLIT_DIR = os.path.join(RAW, '국토부_교통카드')
 
 
 def molit_dates():
-    """비교 기간(2026-08~10)의 금, 토 및 수요일 밤, 최근 것부터 (금 및 토를 먼저).
-    환경 변수로 기간을 넓힐 수 있음: MOLIT_FROM 및 MOLIT_TO(YYYYMMDD), MOLIT_DAYS='all'이면 모든 요일(기본은 금, 토 및 수요일)."""
+    """비교 기간(2026-08~10)의 금, 토, 수요일 밤, 최근 것부터 (금, 토를 먼저).
+    환경 변수로 기간을 넓힐 수 있음: MOLIT_FROM, MOLIT_TO(YYYYMMDD), MOLIT_DAYS='all'이면 모든 요일(기본은 금, 토, 수요일)."""
     d_to = datetime.strptime(os.environ.get('MOLIT_TO', '20261031'), '%Y%m%d').date()
     d_from = datetime.strptime(os.environ.get('MOLIT_FROM', '20260801'), '%Y%m%d').date()
     wd = tuple(range(7)) if os.environ.get('MOLIT_DAYS') == 'all' else (4, 5, 2)

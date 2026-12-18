@@ -1,5 +1,5 @@
 """거점 맞추기(펄스 환승) 상한: 정수계획(scipy milp 및 HiGHS)으로 '운행 출발을 조금씩 옮겨 갈아타기 대기를 얼마나 줄일 수 있나'의 상한 
-모형(결정적: 흔들림 없음, 구간 시간 = Net(speed=True) 중앙값):
+모형(결정적: 변동 없음, 구간 시간 = Net(speed=True) 중앙값):
   변수 δ_k: 운행 k의 출발 옮김(분, −Δ~+Δ). 운행이 옮겨지면 그 운행의 모든 정류소 시각이 같이 옮겨진다고 봄(시간대가 바뀌어 구간 시간이 달라지는 것은 무시).
   갈아타기 사건 e = (내리는 노선 ra, 정류소 ia 및 운행 ka, 타는 노선 rb 및 정류소 ib, 걷기 w, 밤 흐름 f_e):
      xfer_<밤>.csv(걷기 ≤ 10분 및 다른 노선)의 시간대별 흐름을 그 시간대에 ia를 지나는 ra 운행에 똑같이 나눔. 흐름이 큰 정류소 쌍부터 --cover(기본 0.8) 몫까지.
@@ -243,7 +243,7 @@ def local_search(ev, st, delta, mode, secs, seed=0, buffer=0.0, bnd=None):
         A = A0[idx] + dl[KA[idx]]
         cr = CR[idx]
         Dd = np.where(cr >= 0, CD[idx] + dl[np.maximum(cr, 0)], np.inf)
-        gap = np.where(Dd >= A[:, None] + buffer - 1e-9, Dd - A[:, None], np.inf)   # buffer: 흔들림에 안 끊기게 걸어 닿은 뒤 여유(분): 대기에는 그대로 셈
+        gap = np.where(Dd >= A[:, None] + buffer - 1e-9, Dd - A[:, None], np.inf)   # buffer: 변동에 안 끊기게 걸어 닿은 뒤 여유(분): 대기에는 그대로 셈
         wt = np.minimum(gap.min(1), CAP)
         return F[idx] * cx(wt)
     # 출발 순서 및 간격 이웃

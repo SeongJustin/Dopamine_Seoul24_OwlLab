@@ -134,7 +134,7 @@
 
   // ---------------- 막차계산기 익명 기록(js/anonlog.js) ----------------
   // localStorage mk_log(실제), mk_log_demo(시연용) = 기록 배열. 한 건 { o, d: 행정동 코드, t: 30분 칸 'HH:MM', nt: wd 또는 he, md: 고른 경로의 수단 }
-  //   o나 d가 'here'면 '내 위치'에서 찾은 검색(동을 남기지 않음): 그쪽 표에서만 빼고 다른 쪽 표에는 셈
+  //   o나 d가 'here'면 '내 위치'에서 찾은 검색(동을 남기지 않음): 그쪽 표에서만 빼고 다른 쪽 표에는 계산
   const ANON_KEYS = [['mk_log', false], ['mk_log_demo', true]];
   const slotOf = (t) => { const m = /^(\d{2}):(\d{2})$/.exec(typeof t === 'string' ? t : ''); return m && +m[1] <= 4 && +m[2] < 60 ? +m[1] * 2 + (+m[2] >= 30 ? 1 : 0) : -1; };
   const codeOf = (v) => (typeof v === 'string' && /^11\d{6}$/.test(v) ? v : '');
@@ -197,7 +197,7 @@
   const LAYS = new Set(['taxi', 'bike', 'safe']);
   ext.taxi = { show, hide }; ext.bike = { show, hide }; ext.safe = { show, hide };
 
-  // ---------------- 서버 알아보기(한 번, js/anonlog.js OwlApi.caps와 같은 셈, 콘솔은 anonlog.js를 부르지 않음) ----------------
+  // ---------------- 서버 알아보기(한 번, js/anonlog.js OwlApi.caps와 같은 계산, 콘솔은 anonlog.js를 부르지 않음) ----------------
   if (!root.OwlApi) {
     let p = null;
     root.OwlApi = {
@@ -226,7 +226,7 @@
     go();
   }).catch(() => {});
 
-  // 안전 점 그림판(rc, 'lines' 칸)은 안전 레이어에서만 붙임: 다른 레이어에서 위에 남으면 행정동 풍선이 안 뜸.
+  // 안전 점 그림판(rc, 'lines' 칸)은 안전 레이어에서만 붙임: 다른 레이어에서 위에 남으면 행정동 팝업이 안 뜸.
   // 떼기 전에 그 위 점을 지우면 Leaflet이 걸어 둔 다시 그리기 요청 번호가 남아(취소만 됨) 다시 붙여도 그리지 않음
   function dropRc() {
     if (map.hasLayer(rc)) map.removeLayer(rc);
@@ -482,7 +482,7 @@
     document.querySelectorAll('#layHeat tbody tr[data-c]').forEach((tr) => { const on = tr.dataset.c === c; tr.classList.toggle('sel', on); const b = tr.querySelector('.hrow'); if (b) b.setAttribute('aria-pressed', String(on)); });
     selOutline();
   }
-  let selPop = null, heatArgs = null;                      // 고른 동의 팝업: 밀대를 옮기면 내용도 따라감(selOutline), 마지막 표 그리기 인자
+  let selPop = null, heatArgs = null;                      // 고른 동의 팝업: 슬라이더를 옮기면 내용도 따라감(selOutline), 마지막 표 그리기 인자
   function selOutline() {
     if (!polys) return;
     if (selPop && map.hasLayer(selPop) && T.selC && polys[T.selC]) selPop.setContent(polys[T.selC].ftip || polys[T.selC].getTooltip().getContent());
@@ -701,12 +701,12 @@
   const csvLine = (arr) => arr.map((x) => { const v = x == null ? '' : String(x); return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(',');
   const narrow = () => !!(root.matchMedia && root.matchMedia('(max-width:820px)').matches);
   const bnm = (s) => String(s || '').trim().replace(/^(\d+)\.\s*/, '$1. ');
-  const bnoNo = (s) => String(s || '').trim().replace(/^\d+\.\s*/, '');      // 팝업: 대여소 번호는 빼고 이름만(번호는 CSV)      // 대여소 이름 '2237.서울남부터미널' → '2237. 서울남부터미널'
+  const bnoNo = (s) => String(s || '').trim().replace(/^\d+\.\s*/, '');      // 팝업: 대여소 번호는 빼고 이름만(번호는 CSV), 대여소 이름 '2237.서울남부터미널' → '2237. 서울남부터미널'
   const ppl = (n) => fmt(n, n < 10 ? 1 : 0);                              // 사람 수(밤 평균): 10명 넘으면 정수
   const nw1 = (t) => `<span class="nw">${t}</span>`;                     // 팝업에서 '51회/'와 '밤' 사이가 끊기지 않게
 
   // ---------------- 따릉이 대여소 후보 ----------------
-  // 수는 모두 출발 및 도착(통행 하나의 출발지와 도착지를 따로 셈: 만들기/build_console_layers.py ends). '기종점'은 버스 행정에서 노선 기점과 종점이라 쓰지 않음
+  // 수는 모두 출발 및 도착(통행 하나의 출발지와 도착지를 따로 계산: 만들기/build_console_layers.py ends). '기종점'은 버스 행정에서 노선 기점과 종점이라 쓰지 않음
   function drawBike() {
     const B = LD.bike, st = B.stat, P = B.par;
     q('#layIn').innerHTML = kpis([
@@ -756,7 +756,7 @@
           L.popup(popOpt()).setLatLng(e.latlng).setContent(`${esc(d.n)}<br>${bikeFull(v, P)}`).on('remove', () => { bshut.c = d.c; bshut.t = Date.now(); bshut.p = pt; }).openOn(map);
         }).addTo(G);
     }
-    // 기존 대여소 점도 행정동과 같은 캔버스에(다른 칸 캔버스가 위에 있으면 행정동 풍선이 안 뜸)
+    // 기존 대여소 점도 행정동과 같은 캔버스에(다른 칸 캔버스가 위에 있으면 행정동 팝업이 안 뜸)
     if (T.showSt) B.stations.forEach(([x, y], i) => L.circleMarker([y, x], { renderer: canvas, pane: 'dong', radius: 2, stroke: false, interactive: !coarse, fillColor: '#26364d', fillOpacity: 0.7 }).bindTooltip(`따릉이 ${esc(bnm(B.names[i]))}`, { className: 'lbltip' }).addTo(G));
     const sz = narrow() ? 28 : 22;
     // 순위가 높은 후보가 위에(고른 후보는 맨 위). 그리는 것은 declutter(겹치면 아래 순위는 확대할 때까지 숨김)
@@ -772,7 +772,7 @@
       + '<div class="laysw" id="layMkHid"></div>', mid));
     declutter();
   }
-  // 번호 표지가 겹치면(낮은 확대) 순위가 높은 것만 그림: 아래 번호가 가려 '21'이 '2'로 읽히지 않게. 확대하면 다시 셈
+  // 번호 표지가 겹치면(낮은 확대) 순위가 높은 것만 그림: 아래 번호가 가려 '21'이 '2'로 읽히지 않게. 확대하면 다시 계산
   let bikeMk = [], mkG = null;
   function declutter() {
     if (!mkG || !bikeMk.length) return;
@@ -782,7 +782,7 @@
     if (T.cand != null) { order.splice(order.indexOf(T.cand), 1); order.unshift(T.cand); }
     let miss = 0;
     const lg = q('#map .legend'), mr = map.getContainer().getBoundingClientRect(), lr = lg ? lg.getBoundingClientRect() : null;
-    const sz = map.getSize(), r = lim / 1.6, atMin = map.getZoom() <= map.getMinZoom();   // 더 줄일 수 없을 때만 '지도 밖'을 셈
+    const sz = map.getSize(), r = lim / 1.6, atMin = map.getZoom() <= map.getMinZoom();   // 더 줄일 수 없을 때만 '지도 밖'을 계산
     for (const i of order) {
       const pt = map.latLngToContainerPoint(bikeMk[i].getLatLng());
       const off = (atMin && (pt.x < r || pt.y < r || pt.x > sz.x - r || pt.y > sz.y - r))

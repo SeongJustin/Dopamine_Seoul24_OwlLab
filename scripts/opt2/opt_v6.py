@@ -1,5 +1,5 @@
 """2단계 최적화 v6: 현행안과 노선별 시간표 곡선(운행 수 n마다 가장 좋은 시간표) 만들기
- - 현행안(baseline_v3): 되짚은 운행(prep_trips.py)을 같은 밤 유형 여러 밤(NIGHTS)에서 출발 자리별 중앙값으로 합침.
+ - 현행안(baseline_v3): 재구성한 운행(prep_trips.py)을 같은 밤 유형 여러 밤(NIGHTS)에서 출발 자리별 중앙값으로 합침.
    TOPIS 시간대 운행 횟수(TOPIS_RUNS)보다 적으면 가장 큰 출발 틈 가운데에 채움(마지막 수단). 점검표(밤별 기점/반대쪽 끝 출발 수,
    TOPIS 시간대 운행 횟수와의 차이)를 함께 찍음.
  - 목적식(fastcost5, RouteCost): 승객 도착 창을 현행 시간표로 고정, 못 탄 승객 1명 = 60분, 평균 대기 및 20분 초과의 분모는 탄 승객.
@@ -465,7 +465,7 @@ def dp_alloc(opt, budget_h, unit=0.01):
     if dp[b] >= INF:
         return None
     alloc = {}
-    # 되짚기: 각 노선 선택 시 쓴 예산을 빼며 거꾸로
+    # 재구성: 각 노선 선택 시 쓴 예산을 빼며 거꾸로
     for rt, ch in reversed(choice):
         oi = int(ch[b]); n, J, h = opt[rt][oi]
         alloc[rt] = n

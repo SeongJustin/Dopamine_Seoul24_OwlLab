@@ -2,7 +2,7 @@
 """택시 승하차점: 걷는 길 노드 → 차도 링크 위 점
 
 규칙
-  - 차도: car_graph/edges.parquet(build_car_graph.py, 가장 큰 강연결 덩어리 + 나가는 쪽과 들어오는 쪽)의 링크 중 승하차를 허용하는 것만.
+  - 차도: car_graph/edges.parquet(build_car_graph.py, 가장 큰 강연결 요소 + 나가는 쪽과 들어오는 쪽)의 링크 중 승하차를 허용하는 것만.
     뺌: ROAD_RANK 101, 102(고속국도, 도시고속도로), ROAD_TYPE 001, 002, 004(고가, 지하, 터널 등), CONNECT=1(연결로, 램프),
         REST_VEH=5(자동차전용), 제한속도 70km/h 이상.
     버스전용차로: gpkg '밤_버스전용' = 예는 모두 '중앙' 버스전용차로(24시간)라 길가 승하차를 막지 않음 → 빼지 않음.
@@ -12,7 +12,7 @@
     노드가 링크 선에서 3m 안이면(차도 가운데 줄 위나 좁은 길) 방향을 따지지 않음.
     반대 차로는 걷는 길(횡단보도)로 건너가 그쪽 노드에서 타므로 따로 두지 않음.
   - 하차점도 같은 표를 씀(오른쪽에 내림).
-출력: 02_가공데이터/택시_따릉이/car_graph/pickup.parquet  walk_node, edge(edges.parquet 행 번호), t(링크 시작에서 몫 0~1), dist_m
+출력: 02_가공데이터/택시_따릉이/car_graph/pickup.parquet  walk_node, edge(edges.parquet 행 번호), t(링크 시작에서 비율 0~1), dist_m
       같은 폴더 _README_pickup.txt
 """
 import gzip, json, os, struct, time

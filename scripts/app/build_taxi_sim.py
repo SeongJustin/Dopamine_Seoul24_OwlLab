@@ -7,7 +7,7 @@
 1) 동: data/console.json의 행정동 427곳(통계청 SGIS 경계, vuski/admdongkor CC BY 4.0)
    경계는 0.0001도(약 10m)로 줄이고(shapely simplify, 모양 유지) 소수 5자리. 대표점 = 밤 인구 가중 가운데(동 밖이면 동 안 대표점).
 2) 택시를 고른 가상 검색(타는 동 × 30분 칸, 4주 합): data/console_layers.json의 taxi.o(콘솔 '연계 레이어 → 택시 수요'의 공유본 원본으로
-   만들기/build_console_layers.py가 만듦. 생활이동 OD 2026-08~10, N버스로 한 번에 못 가는 동쌍의 00~04시 차량 이동 × 2% × 4주, 씨앗 20261218).
+   만들기/build_console_layers.py가 만듦. 생활이동 OD 2026-08~10, N버스로 한 번에 못 가는 동쌍의 00~04시 차량 이동 × 2% × 4주, 시드 20261218).
    화면은 이것을 하룻밤 평균(÷ 밤 수)으로 나눠 '이용 가정'만큼 키운 값을 오늘 밤 기댓값으로 씀.
 3) 내리는 동 비율: 02_가공데이터/2단계_노선재설계/data/od_0103.parquet(R2 입력, 같은 기간과 같은 거르기로 센 01시, 02~03시 하룻밤 평균 차량 이동)의
    N버스로 한 번에 못 가는 동쌍(500m 기준 환승1회, 정류소없음, 그밖. build_console_layers.py와 같은 분류)만, 타는 동마다 많은 순 24곳.
@@ -174,7 +174,7 @@ for ntk, nt in NT.items():
         out.append(flat)
     dest[nt] = out
     dstat[nt] = {'pairs': int(len(t)), 'origins': int(len(by)), 'fallback': fb, 'top_cover': round(float(np.mean(cover)), 3) if cover else None}
-    print(f'내리는 동 {nt}: 동쌍 {len(t):,}, 타는 동 {len(by)}, 대신 나눔 {fb}, 상위 {TOP_D}곳이 덮는 몫(평균) {dstat[nt]["top_cover"]}')
+    print(f'내리는 동 {nt}: 동쌍 {len(t):,}, 타는 동 {len(by)}, 대신 나눔 {fb}, 상위 {TOP_D}곳이 덮는 비율(평균) {dstat[nt]["top_cover"]}')
 
 # ---------- 5) 밤 속도(TOPIS, 막차계산기 택시 길) ----------
 cm = json.load(open(os.path.join(APP, 'data', 'v7', 'car_meta.json'), encoding='utf-8'))

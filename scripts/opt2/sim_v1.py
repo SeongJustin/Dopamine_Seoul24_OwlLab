@@ -61,8 +61,8 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
              demand_scale=1.0, xfer=None, hold=None, return_alight=False, hub_stops=None, route_rng=False, dep_sd=0.0, win_scen=None,
              dep_sd_by_route=None, lead=30.0):
     """route_rng: 노선마다 승객 및 버스 난수를 seed와 노선 이름으로 따로 정함(sim.py와 같은 규칙: 승객 [seed, crc, 1],
-    버스 [seed, crc, 2]). 구간 흔들림은 버스 및 구간마다 미리 뽑아 두어(사건 순서와 무관) 기다리기 규칙끼리도 같은 흔들림을 씀.
-    갈아탈지 및 어디로 갈지는 승객마다 미리 뽑은 균등난수로 정함([seed, crc, 3]). dep_sd: 차고지 출발 흔들림(분)."""
+    버스 [seed, crc, 2]). 구간 변동은 버스 및 구간마다 미리 뽑아 두어(사건 순서와 무관) 기다리기 규칙끼리도 같은 변동을 씀.
+    갈아탈지 및 어디로 갈지는 승객마다 미리 뽑은 균등난수로 정함([seed, crc, 3]). dep_sd: 차고지 출발 변동(분)."""
     rng = np.random.default_rng(seed)
     routes = [rt for rt in scen if scen[rt]]
     if route_rng:
@@ -83,7 +83,7 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
             hh_ = zlib.crc32(rt.encode())
             brng = np.random.default_rng([seed, hh_, 2])
             if noise_k > 0:
-                vf[b0:b0 + nbr] = np.exp(brng.normal(0, sim._bus_sd(sigma_v, noise_k), nbr))   # OPT2_BUS_SD가 있으면 버스 흔들림 크기를 따로(sim._bus_sd)
+                vf[b0:b0 + nbr] = np.exp(brng.normal(0, sim._bus_sd(sigma_v, noise_k), nbr))   # OPT2_BUS_SD가 있으면 버스 변동 크기를 따로(sim._bus_sd)
             sd_r = dep_sd_by_route.get(rt, dep_sd) if dep_sd_by_route else dep_sd
             ddep[b0:b0 + nbr] = brng.standard_normal(nbr) * sd_r     # 늘 표준정규 × 크기(크기만 달라도 같은 난수 흐름)
             zz = brng.standard_normal((nbr, Nr + 1))

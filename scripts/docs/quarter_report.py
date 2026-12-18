@@ -8,7 +8,7 @@
   02_가공데이터/딥러닝/예측/nn_pred_s<S>.npz 및 패널/panel_v1.npz, 결과메모/딥러닝/nn_pred_s<S>_지표.json 및 작업기록/*_f5_monthly_s<S>.log
   02_가공데이터/2단계_최적화_운행일/od_cm*.npz 및 scen_v6_*.json, 결과메모/2단계_최적화_운행일/card_eval_summary_plans.csv 및 final_pick_*.json
 최종 안(final_pick의 첫 안)은 파이프라인 평가 목록(eval_v6 NAMES)에 없어 같은 수요 표본, 같은 난수 및 같은 설정으로 따로 평가함
-  → 03_결과물/노선리포트/자료/분기_최종안평가_nb<S>.csv(있으면 다시 씀, --no-final이면 하지 않음, 일꾼 3으로 3분쯤)
+  → 03_결과물/노선리포트/자료/분기_최종안평가_nb<S>.csv(있으면 다시 씀, --no-final이면 하지 않음, 작업자 3으로 3분쯤)
 결과: 03_결과물/노선리포트/<이름>.md, .docx 및 .pdf(기본 이름 분기운영계획_<파이프라인 날짜>), 그림은 그림/<이름>_*.png
 """
 import argparse, datetime as dt, glob, json, os, re, sys, time
@@ -67,7 +67,7 @@ def final_eval(S, K, plans, workers, redo):
     _f5_init()
     tasks = sorted((nt, pl, sfx, range(1000, 1040)) for nt, pl, sfx in want)
     t0 = time.time()
-    print(f'[최종 안 평가] 수요 표본 {len(tasks)}벌 × 난수 40, 일꾼 {workers}', flush=True)
+    print(f'[최종 안 평가] 수요 표본 {len(tasks)}벌 × 난수 40, 작업자 {workers}', flush=True)
     if workers > 1:
         import multiprocessing as mp
         with mp.get_context('spawn').Pool(workers, initializer=_f5_init) as pool:
@@ -362,11 +362,10 @@ def main():
     a('| 현행보다 나빠진 수요 표본 | ' + ' | '.join(f'{st[nt][pick[nt]["same"]]["worse"]}/{st[nt][pick[nt]["same"]]["n"]}' for _, nt in NTS) + ' |')
     a('')
     a(f'- 수요 예측({T} 시험 밤): 노선-밤 합 오차 {e_te["route_night_MAPE%"]:.1f}%, 망-시간 합 오차 {e_te["net_hour_MAPE%"]:.1f}%, '
-      f'합 치우침 {rr.z0(e_te["total_bias%"], 1):+.1f}%, 80% 예측 구간에 든 몫 {e_te["80%구간_포함률"] * 100:.1f}%.')
+      f'합 치우침 {rr.z0(e_te["total_bias%"], 1):+.1f}%, 80% 예측 구간에 든 비율 {e_te["80%구간_포함률"] * 100:.1f}%.')
     a('- 권고: 운행 수는 그대로 두고 최종 시간표 안 적용, 예산이 생기면 증편 약 +200시간/밤(목표 우선 확장)을 단계적으로 검토(5절).')
     a('- 이 보고서는 월 파이프라인(재학습 → 수요 표본 → 평가 → 강건 선택)이 끝나면 함께 만들어짐.')
     a('')
-    # 2. 수요
     a(f'## 2. 최근 3달 수요와 {T} 예측')
     a('')
     a('### 2.1 망 전체(TOPIS 패널, 14개 노선 밤 승차)')
@@ -381,7 +380,7 @@ def main():
     a(f'| 지난 두 해 같은 때({T} ÷ {P}) | ' + ' | '.join(', '.join(f'{y}년 {rr.z0(v * 100, 1):+.1f}%' for y, v in netr[nt]['season'].items()) for _, nt in NTS) + ' |')
     a('')
     a(f'- {T} 시험 밤: {ymd(trange[0])} ~ {ymd(trange[1])}. 예측은 학습과 검증에 쓰지 않은 밤(학습 ~{ymd(lb["te"])}, 검증 ~{ymd(lb["ve"])}). 패널은 {pmade} 만든 자료.')
-    a(f'- 지난 두 해 같은 때 = 그해 {T} 밤 평균 ÷ 그해 {P} 밤 평균 − 1(TOPIS 패널). 해마다 되풀이되는 계절 몫을 가늠하는 기준.')
+    a(f'- 지난 두 해 같은 때 = 그해 {T} 밤 평균 ÷ 그해 {P} 밤 평균 − 1(TOPIS 패널). 해마다 되풀이되는 계절 변동분을 가늠하는 기준.')
     try:   # 노선별 분석 리포트의 '밤 승차(TOPIS 8~10월 평균)'는 다른 표(stop_hour)로 셈: 값이 조금 다른 까닭을 적음
         _sh = pd.read_parquet(os.path.join(rr.D, 'stop_hour.parquet'))
         _n, _b = _sh.groupby('ntype')['nights'].max().to_dict(), _sh.groupby('ntype')['board'].sum().to_dict()
@@ -412,9 +411,8 @@ def main():
         a(f'| {sp} | {r["cells"]:,} | {r["MAE"]:.3f} | {r["route_night_MAPE%"]:.1f}% | {r["net_hour_MAPE%"]:.1f}% | {rr.z0(r["total_bias%"], 1):+.1f}% | '
           f'{r["80%구간_포함률"] * 100:.1f}% | {r["NB_NLL"]:.4f} |')
     a('')
-    a(f'- 씨앗 {mt["seed0"]}~{mt["seed0"] + mt["seeds"] - 1} 다섯 개 평균(앙상블). 씨앗별 검증 NLL ' + ', '.join(f'{v:.4f}' for v in mt['씨앗별 검증 NLL']) + '.')
+    a(f'- 시드 {mt["seed0"]}~{mt["seed0"] + mt["seeds"] - 1} 다섯 개 평균(앙상블). 시드별 검증 NLL ' + ', '.join(f'{v:.4f}' for v in mt['씨앗별 검증 NLL']) + '.')
     a('')
-    # 3. 시간표 조정안
     a('## 3. 시간표 조정안(수요 표본으로 본 강건 선택)')
     a('')
     a(f'- {T} 시험 밤 가운데 밤 유형마다 {K}개를 골라 노드 및 시각별 승차를 음이항(예측 μ, α)에서 뽑은 수요 표본에 각 안을 평가(간이 평가기, 40벌, k 0.25).')
@@ -453,7 +451,6 @@ def main():
         for i, rt in enumerate(b.index):
             a(f'| {rt} | {rb.get(rt, NA)} → {rp.get(rt, NA)} | {b.loc[rt].mean():.2f} → {p.loc[rt].mean():.2f} | {rr.z0(d[i].mean(), 3):+.3f} | {int((d[i] > 0.1).sum())}/{d.shape[1]} |')
         a('')
-    # 4. 추이
     a('## 4. 지표 추이(24달)')
     a('')
     a(f'![지표 추이]({rr.figref(f_tr)}){{width=16cm}}')
@@ -469,7 +466,6 @@ def main():
     a('')
     a('- 밤 승차: 국토부 교통카드, 운행일 규칙의 밤 평균(14개 노선 정류소에 맞춘 승차). J 차이: 최종 안 − 현행, 정밀 평가(갈아타기 포함) 달마다 1,000밤, k 0.25.')
     a('')
-    # 5. 권고
     a('## 5. 다음 분기 운영안(권고)')
     a('')
     rows = []
@@ -510,7 +506,6 @@ def main():
       f'수요 계절 비교 = ({T} 예측 ÷ {P}) − (지난 두 해 같은 때)가 ±5%p를 넘으면 표시, '
       '노선 점검 = 노선의 계절 보정 변화가 망 전체와 5%p 넘게 다른 노선, 예측 점검 = 노선-밤 오차 8% 초과.')
     a('')
-    # 6. 파이프라인 상태
     a('## 6. 월 파이프라인 상태')
     a('')
     a('| 단계 | 상태 | 근거 |'); a('|---|---|---|')

@@ -1,7 +1,7 @@
 # N버스 실측 보정 도착 시각 범위(arrival_range.json) 및 정류소 첫 통과(first_pass.json): 막차계산기 js/arrival.js가 씀
 # 사용: python build_arrival.py [2단계 자료 폴더] [출력 폴더]
-#   기본: <프로젝트>/02_가공데이터/2단계_최적화_운행일, ../data   (프로젝트 폴더는 환경 변수 PROJ로 바꿈). Python(numpy, pandas 및 pyarrow), 몇 초.
-# 앱 시각표와 같은 계산: prep_nbus_trips.py를 그대로 돌려(출력은 임시 폴더) 밤 유형별 현행안 운행, 계획 통과 시각(PLAN), 방향 안 차편 순번(RANK) 및
+#   기본: <프로젝트>/02_가공데이터/2단계_최적화_운행일, ../data   (프로젝트 폴더는 환경 변수 PROJ로 바꿈). Python(numpy, pandas, pyarrow), 몇 초.
+# 앱 시각표와 같은 계산: prep_nbus_trips.py를 그대로 실행해(출력은 임시 폴더) 밤 유형별 현행안 운행, 계획 통과 시각(PLAN), 방향 안 차편 순번(RANK) 및
 #   로거 운행 짝(MATCH)을 얻고, 그 출력이 data/transit.json.gz의 N버스 차편과 같은지 먼저 봄(다르면 멈춤: 앱 자료와 2단계 자료가 어긋난 것).
 #   방향의 정류소는 prep의 dir_stops(방향 1 맨 앞 회차 정류소가 있는 노선은 그 칸 포함: transit.json과 같은 순서).
 # 도착 범위(arrival_range.json):

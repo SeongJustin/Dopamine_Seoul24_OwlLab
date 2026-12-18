@@ -3,7 +3,7 @@
       → 어느 거점 및 시간대에서 기다리느냐가 중요해 보임. 그 칸을 정밀 평가기로 하나씩 잰다.
 표: --table 정책 json의 거점 × 시간대 H(기본 CEM 씨앗 1 +nov+dlnn), theta는 표의 값, λ 없음.
 1단계(훑기): 거점 × 시간대 묶음 2개(a = 23, 0, 1시, b = 2~5시) 칸 하나씩만 표 H로 기다리는 후보(표 H가 모두 0인 칸은 뺌)를
-      탐색 밤(--seed-search부터 --n-search벌)에서 없음과 같은 난수 짝으로 비교.
+      탐색 밤(--seed-search부터 --n-search벌)에서 없음과 공통 난수 짝으로 비교.
 2단계(고르기): sel = ΔJ < −z × se(득이 뚜렷한 칸), sel0 = ΔJ < 0인 칸.
 3단계(확인): 없음, 고정 H, 표 그대로(table_H = hold_confirm_v1의 learned_H), sel 및 sel0을 확인 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 비교.
       J_user 및 지표는 hold_confirm_v1._one 그대로(정책만 바꿔 끼움, hold_precise_cem과 같은 방식).
@@ -22,7 +22,7 @@ import opt_v6 as o
 
 _ORIG_HOLD_FOR = hc.hold_for
 HOURS = [23, 0, 1, 2, 3, 4, 5]
-BANDS = {0: range(0, 3), 1: range(3, 7)}          # a = 23, 0, 1시, b = 2~5시
+BANDS = {0: range(0, 3), 1: range(3, 7)}          # 시간대 묶음 a, b(머리 설명)
 BAND_NAME = {0: '23~1시', 1: '2~5시'}
 
 

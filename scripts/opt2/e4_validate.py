@@ -1,4 +1,4 @@
-"""평가기 검증: 실제 N버스 위치 기록(로거, 11/27~12/8 밤)으로 되짚은 통과 시각을
+"""평가기 검증: 실제 N버스 위치 기록(로거, 11/27~12/8 밤)으로 재구성한 통과 시각을
 평가기(sim.simulate, 현행안)와 같은 셈으로 견줌.
 
 견주는 것(노선마다 정류소 중앙값 → 노선 중앙값, 드문 일인 몰림 및 큰 틈은 평균):
@@ -7,10 +7,10 @@
  (c) 큰 틈 몫: 간격이 그 정류소 간격 중앙값의 1.5배를 넘는 몫
  (d) 한 바퀴 시간 비율(실측 ÷ 계획) 평균 및 표준편차: 완주 한 바퀴, 계획 = Net(speed=True) 구간 시간,
      분자는 실제 출발(첫 통과)부터
- (e) 출발 흔들림: 기점 출발 − 현행안 출발(같은 노선, 같은 끝 및 순서대로 짝, |차이| > 20분은 되짚기 오류로 뺌) 평균 및 표준편차
+ (e) 출발 변동: 기점 출발 − 현행안 출발(같은 노선, 같은 끝 및 순서대로 짝, |차이| > 20분은 재구성 오류로 뺌) 평균 및 표준편차
 실측은 맞춤에 쓴 밤(opt_v6.NIGHTS)과 그 뒤 처음 보는 밤을 나눔. 평가기는 현행안(scen_v6_base) 및 승객 도착 창 현행 고정,
-출발 흔들림 = 평가기가 현행 노선에 주는 남은 몫(eval_v6.dep_sigma의 둘째 값), 구간 흔들림 k(0.25 = 지금 평가 기준, 0.5 = 민감도).
-되짚은 실측은 위치를 노선마다 약 8분 간격으로 부른 사이를 선형으로 이은 것이라 몰림 및 짧은 간격은 덜 보일 수 있음(한계에 적음).
+출발 변동 = 평가기가 현행 노선에 주는 남은 몫(eval_v6.dep_sigma의 둘째 값), 구간 변동 k(0.25 = 지금 평가 기준, 0.5 = 민감도).
+재구성한 실측은 위치를 노선마다 약 8분 간격으로 부른 사이를 선형으로 이은 것이라 몰림 및 짧은 간격은 덜 보일 수 있음(한계에 적음).
 
 쓰기: python scripts/opt2/e4_validate.py [--seeds 40] [--ks 0.25,0.5] [--workers 4]
 출력: <OPT2_LOGS>/평가기검증_E4.md, 평가기검증_E4_노선.csv 및 평가기검증_E4_밤.csv
@@ -138,7 +138,7 @@ def _init(nt, k, dep_b, ctrl=''):
     net = sim.Net(nt, speed=True)
     base = {rt: [(int(s), float(t)) for s, t in v] for rt, v in json.load(open(os.path.join(D, f'scen_v6_base_{nt}.json'), encoding='utf-8')).items()}
     control = None
-    if ctrl:                                   # 운전원 간격 맞춤 모사: every 정류소마다 앞차와 alpha × 계획 간격보다 가까우면 hold_max분까지 늦춤
+    if ctrl:                                   # 운전원 간격 맞춤 모사: 정류소마다(간격 every) 앞차와 alpha × 계획 간격보다 가까우면 hold_max분까지 늦춤
         e, al, hm = [float(x) for x in ctrl.split(',')]
         control = dict(every=int(e), alpha=al, hold_max=hm, H_by_route=plan_headway(net, base))
     _G.update(net=net, base=base, k=k, dep_b=dep_b, nt=nt, control=control)

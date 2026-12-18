@@ -1,16 +1,16 @@
 """R2 v2 +10대 최종안(decide_final '10' = C0092(4)+C0263(4)+C0147(2)): 한계 1, 2 확인
 
-한계 1 '이득을 01~03시만 셈': 생활이동 OD v3의 시간대(23, 00, 01~03, 04 및 05시)마다 OD를 od_0103과 같은 규칙으로 만들고,
-  시간대마다 배율 s_b = 그 시간대 카드 N버스 승차 / 모형 N버스 승차(T만, 현행 망 + 반딧불이01)로 맞춘 뒤 득을 더함.
-  01~03시 덩어리는 원래 그대로(od_0103.parquet 및 calib.json 배율): 회귀 시험으로 확인.
+한계 1 '편익을 01~03시만 셈': 생활이동 OD v3의 시간대(23, 00, 01~03, 04, 05시)마다 OD를 od_0103과 같은 규칙으로 만들고,
+  시간대마다 배율 s_b = 그 시간대 카드 N버스 승차 / 모형 N버스 승차(T만, 현행 망 + 반딧불이01)로 맞춘 뒤 편익을 더함.
+  01~03시 덩어리는 원래 그대로(od_0103.parquet, calib.json 배율): 회귀 시험으로 확인.
   카드 시간대 승차 = 8~10월 01~03시 카드(calib와 같은 값, 노선별) × 달별 카드 IPF(od_cm<달>_<밤>.npz __lam) 시간대 비율.
-  한계: 망은 N버스(+반딧불이01)만, 시간대마다 01~03시 배차를 그대로 씀(23, 00시 지하철 및 일반버스 경쟁은 배율 s_b로만 반영).
+  한계: 망은 N버스(+반딧불이01)만, 시간대마다 01~03시 배차를 그대로 씀(23, 00시 지하철, 일반버스 경쟁은 배율 s_b로만 반영).
 한계 2 '표본 밖 확인 없음':
-  (a) pop  : 인구 표본점만 y12, dec25로 바꿈(이미 있는 보정 eval5_op_p2_y12 및 _dec25): 계획 묶음을 다시 잼
-  (b) month: 8~10월 밖 달(2024-11~2026-07)과 묶음(같은 철 한 해 전 2025-08~10, 표본 밖 21달 전체)의 01~03시 OD로 다시 잼,
+  (a) pop  : 인구 표본점만 y12, dec25로 바꿈(이미 있는 보정 eval5_op_p2_y12, _dec25): 계획 묶음을 다시 평가
+  (b) month: 8~10월 밖 달(2024-11~2026-07)과 묶음(같은 철 한 해 전 2025-08~10, 표본 밖 21달 전체)의 01~03시 OD로 다시 평가,
               배율은 그 달 카드(lam 01~03시 비율)로 다시 맞춤
   (c) oracle: 그 달 OD로 +10대 계획을 처음부터 다시 고름(첫 평가 → CELF, 본 계산과 같은 코드) → 최종안의 후회
-  계획 묶음 = 최종안, 본 계산(main), 설정 9개가 고른 계획 및 RL 계획(rl_cross.csv): plans 명령이 out/x12_r2v2/plans_b10.json으로 씀.
+  계획 묶음 = 최종안, 본 계산(main), 설정 9개가 고른 계획, RL 계획(rl_cross.csv): plans 명령이 out/x12_r2v2/plans_b10.json으로 씀.
 
 od_0103 규칙: v3 월별 od_night_<달>.csv.gz에서 hour ∈ {01, 02-03},
   tt ∈ {60분이하, 60~120분}, 줄마다 dist_m ≥ 2000, o ≠ d → (밤 종류, o, d, grp) cnt 합 ÷ 그 달들 밤 수(meta), dist_m = cnt 가중 평균.
@@ -19,11 +19,11 @@ od_0103 규칙: v3 월별 od_night_<달>.csv.gz에서 hour ∈ {01, 02-03},
 
 하위 명령:
   od      --set hours|months|pools|all   v3 → data/od_x12/*.parquet (생활이동 OD v3 원자료가 있을 때만)
-  plans   [--budget 10]                   계획 묶음 json (out/eval5_op_p2/sens 및 rl_cross.csv가 있을 때만)
+  plans   [--budget 10]                   계획 묶음 json (out/eval5_op_p2/sens, rl_cross.csv가 있을 때만)
   hours                                   한계 1 → out/x12_r2v2/hours_*.csv
   oos     --mode pop|month [--months …]   한계 2 (a)(b) → out/x12_r2v2/oos_*.csv
-  oracle  --month <YYYYMM[,YYYYMM…]|p2508_2510|poos21> --workers 8 [--skip-done]   한계 2 (c) → out/x12_r2v2/oracle_<달>.json, first_<달>.csv 및 celf_<달>.csv
-  test                                    회귀 및 손 계산 시험(몇 분)
+  oracle  --month <YYYYMM[,YYYYMM…]|p2508_2510|poos21> --workers 8 [--skip-done]   한계 2 (c) → out/x12_r2v2/oracle_<달>.json, first_<달>.csv, celf_<달>.csv
+  test                                    회귀, 손 계산 시험(몇 분)
   report  [--tag YYYYMMDD]                결과 → 04_실행파일_메모/결과메모/2단계_노선재설계/R2v2_B10_시간대_표본밖_<tag>.md
 환경 기본값: RR_POP=v2 RR_PTS=pop RR_EVAL_TAG=op_p2 OPT2_DATA=02_가공데이터/2단계_최적화_운행일(이 파일이 채움).
 """
@@ -475,7 +475,7 @@ def cmd_test(a):
         tot = {b: sum(card_target(nt, AUG_OCT, b).values()) for b in LAM_IDX}
         print(f'[참고] {nt} 시간대 카드 목표(밤당): ' + ', '.join(f'{b} {v:.1f}' for b, v in tot.items()), f'→ 23~05/01~03 = {sum(tot.values()) / tot["h0103"]:.4f}')
     if os.path.isdir(V3):
-        # 4) OD 규칙 회귀: 2026-08~10 01~03시로 다시 만들면 od_0103과 1줄(알려진 줄)만 다름
+        # 4) OD 규칙 회귀: 2026-08~10 01~03시로 다시 만들면 od_0103 242,000줄이 모두 값까지 같음(짝 평균 거리로 거르던 옛 규칙과 다른 KNOWN_ODD 한 줄 차이도 받아들임)
         R, nights = build_od(AUG_OCT, {'h0103': BANDS['h0103']})
         P = R['h0103']
         ref = _rp0(os.path.join(DATA, 'od_0103.parquet'))
@@ -552,7 +552,7 @@ def cmd_report(a):
     if P:
         Q = pd.concat([pd.read_csv(x) for x in P], ignore_index=True)
         base_g = pd.read_csv(f).set_index('plan').gain_pct_0103 if os.path.exists(f) else None
-        L += ['## 2. 한계 2(a): 인구 표본점만 바꿈(인구판 v2_y12 및 v2_dec25, 보정은 eval5_op_p2_y12 및 _dec25의 calib.json)', '',
+        L += ['## 2. 한계 2(a): 인구 표본점만 바꿈(인구판 v2_y12, v2_dec25, 보정은 eval5_op_p2_y12, _dec25의 calib.json)', '',
               '| 계획 | v2(본 계산) 이득(%) | y12 이득(%), 후회(%) | dec25 이득(%), 후회(%) |', '|---|---|---|---|']
         for pl, g in Q.groupby('plan', sort=False):
             cells = []

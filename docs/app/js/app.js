@@ -396,7 +396,7 @@ function fillBikeLive() {
 }
 function xdetails(c) {
   const rows = [];
-  let t = c.leave;   // 첫 다리가 택시나 따릉이면 엔진이 그 다리를 이미 나서는 시각(c.leave)에 맞춰 다시 셈
+  let t = c.leave;   // 첫 구간이 택시나 따릉이면 엔진이 그 구간을 이미 나서는 시각(c.leave)에 맞춰 다시 계산
   for (const l of c.legs) {
     if (l.type === 'walk') {
       if (l.role === 'transfer') { rows.push(stepRow(hmA(t), I.t('tr_walk', { d: dur(l.sec), from: nmE(l.fromName), to: nmE(l.toName), same: l.same }))); t += l.sec; continue; }
@@ -417,7 +417,7 @@ function xdetails(c) {
       t += l.walkEndSec;
     } else if (l.type === 'bike') {
       if (l.walkASec >= 30) rows.push(stepRow((l.role === 'access' || l.role === 'door' ? hmD : hmA)(t), I.t('bike_walk', { d: dur(l.walkASec), st: nmE(l.rent.name) })));
-      // 그 대여소에 자전거가 없을 때 갈 옆 대여소(엔진 fallback.alt, 이 카드의 첫 따릉이 다리)
+      // 그 대여소에 자전거가 없을 때 갈 옆 대여소(엔진 fallback.alt, 이 카드의 첫 따릉이 구간)
       const alt = c.fallback && c.fallback.what === 'bike' && c.fallback.alt && l === c.legs.find((x) => x.type === 'bike') ? c.fallback.alt : null;
       const altTx = '';
       rows.push(stepRow(hmD(l.tRent), I.t('bike_rent', { st: nmE(l.rent.name), p: Math.round(l.rent.p * 100) }) + altTx + bikeLiveTag(l, alt)));

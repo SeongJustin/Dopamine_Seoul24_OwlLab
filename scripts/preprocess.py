@@ -139,7 +139,7 @@ HCOLS = [f'운행시간_{h:02d}시' for h in NIGHT_HOURS]
 
 
 def _map_cols(cols):
-    """파일마다 다른 컬럼명을 표준명으로 매핑 (순서 컬럼은 없을 수 있음)."""
+    """파일마다 다른 열 이름을 표준 이름에 대응시킴 (순서 열은 없을 수 있음)."""
     c2 = {c: str(c).replace(' ', '').replace('"', '') for c in cols}
     def pick(*conds):
         for c, s in c2.items():
@@ -158,7 +158,7 @@ def _map_cols(cols):
 
 
 def _tpss_one(path, route_ids):
-    """zip 1개 → 심야노선 행만 추출. 파일별 컬럼 차이 자동 대응, 실패해도 다른 파일은 계속."""
+    """zip 1개 → 심야노선 행만 추출. 파일별 열 차이 자동 처리, 실패해도 다른 파일은 계속."""
     t = time.time()
     parts, n_all, note = [], 0, ''
     try:
@@ -172,12 +172,12 @@ def _tpss_one(path, route_ids):
             cols = list(pd.read_csv(io.BytesIO(head), encoding=enc, dtype=str, nrows=0, encoding_errors='replace').columns)
             cmap, hmap = _map_cols(cols)
             if not cmap['노선_ID'] or not hmap:
-                note = f'노선ID/시간대 컬럼 없음: {cols[:12]}'
+                note = f'노선ID/시간대 열 없음: {cols[:12]}'
                 continue
             use = [c for c in list(cmap.values()) + list(hmap) if c]
             missing = [k for k, v in cmap.items() if not v]
             if missing:
-                note = f'없는 컬럼 {missing} (구간은 정류장ID로 식별)'
+                note = f'없는 열 {missing} (구간은 정류장ID로 식별)'
             with z.open(m) as fh:
                 for ch in pd.read_csv(io.TextIOWrapper(fh, encoding=enc, errors='replace'), dtype=str, usecols=use, chunksize=500_000):
                     n_all += len(ch)

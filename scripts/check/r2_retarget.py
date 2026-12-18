@@ -1,16 +1,15 @@
 # -*- coding: utf-8 -*-
-"""새 노선 R2 v2(+10대 최종 안)의 효과를 '누구에게 생기는가'로 나눔.
+"""새 노선 R2 v2(+10, +20, +40대 최종 안)의 효과를 '누구에게 생기는가'로 나눔.
 
 R2 이득(주간 일반화 시간 −2.30%)의 86%는 지금 N버스로 갈 수 없는 이동(갈 수 없으면 120분 상한)에서 나오므로,
 효과를 대상별(지금 N버스 승객, 새로 이어지는 이동)로 나눠 셈.
 
-여기서 재는 것(기본 설정 = 본 계산과 같음, 평가기 rr_net, 배율 calib.json, 안 decide_final.json "10"):
-  - 지금도 N버스로 가는 OD(현행 망 BS1 ≥ 0)의 일반화 시간 변화율(대중교통 몫 T 무게)        → 지금 승객에 탄력성
+여기서 재는 것(기본 설정 = 최종 평가와 같음, 평가기 rr_net, 배율 calib.json, 안 decide_final.json "10", "20", "40"):
+  - 지금도 N버스로 가는 OD(현행 망 BS1 ≥ 0)의 일반화 시간 변화율(대중교통 이동 T 무게)        → 지금 승객에 탄력성
   - 새로 이어지는 OD(현행 ×, 계획 ○)의 대중교통 이동(T)과 차 및 택시 이동(C)의 수와 일반화 시간 변화율 → 그 OD의 대중교통 이동에 탄력성
-  - 견줌: 새로 이어지는 OD의 대중교통 몫이 지금 N버스로 가는 OD의 몫만큼 오른다고 볼 때 옮겨 오는 이동
+  - 비교: 새로 이어지는 OD의 대중교통 분담률이 지금 N버스로 가는 OD의 분담률만큼 오른다고 볼 때 옮겨 오는 이동
   - metrics.csv의 newconn(T + 0.1×C, 배율)과 같은 값이 나오는지 맞춰 봄
 나오는 것: 04_실행파일_메모/결과메모/결과점검/R2_대상맞춤.json, 02_가공데이터/2단계_노선재설계/out/eval5_op_p2/r2_target.json(share_bridge.py가 읽음)
-예산 +10, +20, +40대(decide_final.json)
 사용: python scripts/check/r2_retarget.py   (몇 분)
 """
 import json
@@ -79,7 +78,7 @@ def main():
     dec = json.load(open(os.path.join(S.D['sens'], 'decide_final.json'), encoding='utf-8'))
     m = pd.read_csv(os.path.join(S.ev.OUT, 'metrics.csv'), encoding='utf-8-sig')
     out = {'made': time.strftime('%Y-%m-%d %H:%M'), 'code': 'scripts/check/r2_retarget.py',
-           'note': '기본 설정(본 계산), decide_final.json 안, T = 대중교통 이동, C = 차 및 택시 이동(실제 수, α 무게 없음), 배율 calib.json, 01~03시 하룻밤',
+           'note': '기본 설정(최종 평가와 같음), decide_final.json 안, T = 대중교통 이동, C = 차 및 택시 이동(실제 수, α 무게 없음), 배율 calib.json, 01~03시 하룻밤',
            'budgets': {}}
     for B in ('10', '20', '40'):
         res = one(NS, byc, dec[B])
@@ -91,7 +90,7 @@ def main():
         print(f"+{B}대 {res['plan']}: newconn W {w['newconn_W']:.1f}(metrics 평일 {mm['newconn_평일']}, 휴일전날 {mm['newconn_휴일전날']}) "
               f"T {res['평일']['newconn_T']:.1f}/{res['휴일전날']['newconn_T']:.1f}, C {w['newconn_C']:.0f}, 지금 이어진 OD 일반화 시간 −{w['pct_srv_T']:.3f}%, "
               f"새로 이어지는 OD −{w['pct_new_T']:.1f}%(120 → {w['PC1_new_T']:.1f}분), 이득 중 새 연결 {w['share_gain_new']:.3f}(metrics {mm['share_newconn']:.3f}), "
-              f"gain {w['gain_pct_W']:.3f}%(metrics {mm['gain_pct']:.3f}), 견줌(몫 맞춤) {w['cross_shift']:.0f}", flush=True)
+              f"gain {w['gain_pct_W']:.3f}%(metrics {mm['gain_pct']:.3f}), 비교(분담률 맞춤) {w['cross_shift']:.0f}", flush=True)
     out['sec'] = round(time.time() - t0)
     for p in (os.path.join(OUT, 'R2_대상맞춤.json'), os.path.join(S.ev.OUT, 'r2_target.json')):
         json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=float)

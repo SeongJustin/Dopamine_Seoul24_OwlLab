@@ -41,16 +41,16 @@ D1 = dt.date.fromisoformat(os.environ.get('PANEL_D1', '2026-12-02'))
 ALLOW_GAPS = os.environ.get('PANEL_ALLOW_GAPS', '0') == '1'
 ND = (D1 - D0).days + 1
 EXTRA_HOL = {'20231225'}                     # 특일 파일(2024~2027) 앞 공휴일
-NIGHT_RULE = os.environ.get('PANEL_NIGHT_RULE', 'op')   # op = 자료별 운행일 경계(기본), op0 = 기준 날짜 줄 그대로, cal = 달력 규칙
+NIGHT_RULE = os.environ.get('PANEL_NIGHT_RULE', 'op')   # op(기본), op0, cal: 머리말 참고
 # 기준 날짜 하루가 바뀌는 시각. tt(구간 운행시간 OA-21217)는 04~05시에 요일 차이가 없어 경계를 가릴 수 없고
 # 영향도 거의 없어 경계를 두지 않음(모든 시간 = 밤 di): 24는 '경계 없음'이라는 뜻
 CUT = {'board': 4, 'load': 4, 'runs': 3, 'tt': 24}
 
 
 def night_of(di, h, kind):
-    """TOPIS 기준 날짜 줄 di의 h시 값이 속한 밤. kind: board(승차), load(재차), runs(운행) 및 tt(구간 운행시간)
+    """TOPIS 기준 날짜 줄 di의 h시 값이 속한 밤. kind: board(승차), load(재차), runs(운행), tt(구간 운행시간)
     op: h가 CUT[kind]~11시면 밤 di-1(di일 새벽 = 전날 밤의 끝), 아니면 밤 di
-    op0: 모든 시간이 밤 di. cal(달력 규칙): 00~11시는 밤 di-1"""
+    op0, cal: 머리말 참고(cal은 00~11시를 밤 di-1로)"""
     if NIGHT_RULE == 'cal':
         return di if h >= 12 else di - 1
     if NIGHT_RULE == 'op0':
@@ -313,7 +313,7 @@ def main():
         do = df[~isn]
         s = sidx_ser.reindex(do['정류장_ID'].astype(str)).fillna(-1).to_numpy(np.int64)
         put_other(OTHB, di[~isn], s, do, '승차_승객_수_{:02d}시', 'board', DAYB, '승차_승객_수')
-        seen_b[np.unique(di[(di >= 0) & (di < ND)])] = True   # 자료가 D1 뒤까지 있어도(최근 30일 API) 넘치지 않게
+        seen_b[np.unique(di[(di >= 0) & (di < ND)])] = True   # 위 운행과 같음
         if i % 20 == 0:
             log(f'  승차 {i + 1}/{len(files)} {os.path.basename(f)} ({time.time() - t0:.0f}초)')
     # ---- 재차(N노선 구간)
@@ -343,7 +343,7 @@ def main():
     # ---- 쓸 수 있는 밤
     totb = np.nansum(Y[:, :, :5], axis=(1, 2)); totr = np.nansum(RUNS[:, :, :5], axis=(1, 2))
     have = np.array([np.isfinite(Y[n, :, :5]).any(0).all() for n in range(ND)])
-    # 밤 n에 필요한 기준 날짜 줄: op0면 n 하나, op(04~05시가 n+1 줄)나 cal(달력 규칙)이면 n과 n+1. 마지막 날은 n+1 줄이 없으므로 뺌(돌려 붙이지 않음)
+    # 밤 n에 필요한 기준 날짜 줄: op0면 n 하나, op나 cal이면 n과 n+1. 마지막 날은 n+1 줄이 없으므로 뺌(돌려 붙이지 않음)
     nxt_b = np.append(seen_b[1:], False); nxt_r = np.append(seen_r[1:], False)
     seen = (seen_b & seen_r) if NIGHT_RULE == 'op0' else (seen_b & nxt_b & seen_r & nxt_r)
     medb = np.median(totb[have & seen]) if (have & seen).any() else 1

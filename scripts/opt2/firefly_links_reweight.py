@@ -2,7 +2,7 @@
 """반딧불이 연결 파일(firefly_links_<he|wd>.json)의 흐름 무게만 다른 정류소 승차 자료로 다시 셈
 
 firefly_links.py는 연결마다 흐름 = X × (그 N노선 그 정류소 밤새 승차 ÷ 모든 연결의 합)으로 나눔(stop_hour.parquet의 board).
-그 파일을 다시 만들면 반딧불이 정류소 목록 및 실제 운행 되짚기(가장 최근 밤)까지 바뀌므로, 연결 및 도착 시각은 그대로 두고
+그 파일을 다시 만들면 반딧불이 정류소 목록 및 실제 운행 재구성(가장 최근 밤)까지 바뀌므로, 연결 및 도착 시각은 그대로 두고
 승차 무게만 다시 셈. links를 만들 때 쓴 stop_hour로 돌리면 입력 파일과 같아야 함(--check).
   --links-dir  다시 셀 firefly_links_*.json 폴더   --stop-hour  무게를 셀 stop_hour.parquet   --out-dir  쓸 폴더(--check면 쓰지 않음)
 """

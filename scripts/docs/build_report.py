@@ -14,7 +14,7 @@
 필요한 것(없으면 무엇을 설치할지 알려 주고 멈춤):
   pandoc      Windows: winget install --id JohnMacFarlane.Pandoc  (계정별 설치 위치 %LOCALAPPDATA%\\Pandoc도 찾음)
   PDF 변환    LibreOffice(soffice): winget install --id TheDocumentFoundation.LibreOffice
-              또는 MS Word + pywin32(pip install docx2pdf 하면 같이 깔림). Word는 따로 띄운 인스턴스로만 씀:
+              또는 MS Word + pywin32(pip install pywin32). Word는 따로 띄운 인스턴스로만 씀:
               이미 켜 둔 다른 Word에는 붙지 않고, 시간이 넘으면 이 빌더가 띄운 Word만 끝냄
   쪽 그림     pip install pymupdf  (또는 poppler의 pdftoppm)
 pywin32 및 pymupdf가 깔린 Python으로 돌림:
@@ -239,7 +239,7 @@ def word_pids():
     return {int(p) for p in re.findall(r'^"WINWORD\.EXE","(\d+)"', out.decode('mbcs', 'replace'), re.M | re.I)}
 
 
-# 하위 프로세스에서 돌리는 Word 변환. DispatchEx = 늘 새 Word 인스턴스(이미 켜 둔 Word에 붙지 않음).
+# 하위 프로세스에서 돌리는 Word 변환(DispatchEx, 머리 설명 참고).
 # docx2pdf.convert는 Dispatch로 켜진 Word에 붙고 끝에 Quit해서 이미 켜 둔 Word를 닫을 수 있어 쓰지 않음.
 WORD_CHILD = r'''
 import json, os, re, subprocess, sys
@@ -266,7 +266,7 @@ finally:
 
 
 def word_to_pdf(docx, pdf, work, timeout=180):
-    """MS Word(따로 띄운 인스턴스)로 docx → pdf. 시간이 넘으면 이 빌더가 띄운 Word PID만 끝냄(그 전부터 있던 Word는 건드리지 않음)"""
+    """MS Word로 docx → pdf(Word 처리 방식은 머리 설명 참고)"""
     try:
         import win32com.client  # noqa: F401  (pywin32)
     except ImportError:
@@ -296,7 +296,7 @@ def word_to_pdf(docx, pdf, work, timeout=180):
 
 
 def to_pdf(docx, work):
-    """docx → pdf. LibreOffice 먼저, 없으면 MS Word(따로 띄운 인스턴스)."""
+    """docx → pdf. LibreOffice 먼저, 없으면 MS Word."""
     soffice = find_exe('soffice', [r'%ProgramFiles%\LibreOffice\program\soffice.exe',
                                    r'%ProgramFiles(x86)%\LibreOffice\program\soffice.exe'])
     pdf = os.path.splitext(docx)[0] + '.pdf'

@@ -1,6 +1,6 @@
 """기다리기 정책 마지막 확인(새 밤): 칸별 훑기 및 다듬기에서 고른 안을 고를 때 쓰지 않은 새 밤에서 다시 잼
 안: 없음, 고정 H, 표 그대로, sel0(칸별 훑기), R1 및 R2(hold_cell_refine json, sel0과 다를 때만). 정책은 hold_cell_refine과 같은 꼴(같은 코드)로 만듦.
-밤: --seed0 9000부터 --n벌(탐색 8000~8799 및 확인 7000~7799와 겹치지 않게). --k(운행 시간 흔들림, 기본 0.25)를 바꿔 견고성도 봄.
+밤: --seed0 9000부터 --n벌(탐색 8000~8799 및 확인 7000~7799와 겹치지 않게). --k(운행 시간 변동, 기본 0.25)를 바꿔 견고성도 봄.
 사용: python hold_holdout.py <wd|he> [--table 정책 json] [--start goal] [--n 1600] [--seed0 9000] [--k 0.25] [--demand-scale 1] [--hmax 5] [--workers 0] [--out-dir 폴더] [--tag 이름]
 출력: <OPT2_LOGS>/hold_holdout_<이름>.md, _mean.csv 및 _diff.csv
 """

@@ -2,7 +2,7 @@
 // '인가'가 필요할지 가늠하는 참고 표. 법령 판단이 아니라 추정이며 서울시 버스정책과 확인이 필요.
 // 자료: data/console_permit.json (scripts/app/build_console_permit.py: 판단 규칙, 시간대 기준 셋, 출처는 그 파일 머리 주석).
 // console.js 뒤에 불러야 함(map, S, C, ll, setLegend, legend, onAct, esc, fmt를 씀).
-// 탭은 console.js render()의 덧붙인 탭 갈고리(window.CONSOLE_EXT.permit = { show, hide })로 그림.
+// 탭은 console.js render()의 덧붙인 탭 훅(window.CONSOLE_EXT.permit = { show, hide })로 그림.
 'use strict';
 (function (root) {
   if (typeof map === 'undefined' || typeof L === 'undefined') return;
@@ -20,7 +20,7 @@
   const q = (s) => document.querySelector(s);
   let P = null, loading = null, R2 = null, r2loading = null, myLegend = null, LB = null, fitB = '', view0 = null;
 
-  // ---------------- 탭 갈고리 ----------------
+  // ---------------- 탭 훅 ----------------
   const ext = (root.CONSOLE_EXT = root.CONSOLE_EXT || {});
   ext[TAB] = { show, hide };
   const sec = document.getElementById('tab-' + TAB);

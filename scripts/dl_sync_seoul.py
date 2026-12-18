@@ -2,7 +2,7 @@
 """서울 열린데이터광장 파일 맞추기: 00_수집목록.csv에 있는 열린데이터광장 데이터셋마다 사이트 파일 목록을 읽어
 로컬에 없는 파일을 받음.
 
-받는 법: datafile.seoul.go.kr nio_download.do(POST infId, seq 및 infSeq), .part로 받아
+받는 법: datafile.seoul.go.kr nio_download.do(POST infId, seq, infSeq), .part로 받아
   zip이면 Content-Length, 목차 및 CRC 검사를 통과해야 이름 확정. 4개씩 동시에.
 목록: 데이터셋 페이지(F/1) HTML의 <span title="원래이름" onclick="downloadFile('seq')">, 크기(MB) 칸 및 infSeq 양식 값.
 있는지: 폴더에 '원래이름' 또는 '<출처ID>_원래이름'이 있거나 00_수집목록.csv 파일명 칸에 있으면 있음으로 침.
@@ -98,7 +98,7 @@ def site_files(sid):
 
 
 def date_key(name):
-    """파일 이름의 기간 표기(20261130, 202607, 2026.11.23-11.29 및 2017_상반기 등)를 하나의 키로"""
+    """파일 이름의 기간 표기(20261130, 202607, 2026.11.23-11.29, 2017_상반기 등)를 하나의 키로"""
     m = re.search(r'20\d{2}(?:[._-]?\d{2}(?:[._-]?\d{2})?(?:-\d{2}\.\d{2})?|_[상하]반기)?', name)
     return m.group(0) if m else None
 
@@ -132,7 +132,7 @@ def fetch(job):
     tmp = path + '.part'
     is_zip = orig.lower().endswith('.zip')
     err = ''
-    # 페이지에서 읽은 infSeq가 틀린 데이터셋이 많음(OA-12912, 14991 및 21217~20은 3, 22784, 22850 및 12033은 1): 안내 HTML이 오면 다음 값으로
+    # 페이지에서 읽은 infSeq가 틀린 데이터셋이 많음(OA-12912, 14991, 21217~20은 3, 22784, 22850, 12033은 1): 안내 HTML이 오면 다음 값으로
     cands = [x for x in dict.fromkeys([INFSEQ_OK.get(sid), infseq, '3', '1', '2', '4']) if x]
     ci = 0
     data = urllib.parse.urlencode({'infId': sid, 'seqNo': '', 'seq': seq, 'infSeq': cands[0]}).encode()

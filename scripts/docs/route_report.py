@@ -6,7 +6,7 @@
   python scripts/docs/route_report.py --all [--no-pdf]
 결과: 03_결과물/노선리포트/<노선>_노선분석.md, .docx 및 .pdf
   그림: 03_결과물/노선리포트/그림/<노선>_*.png
-  계절 간이 평가: 03_결과물/노선리포트/자료/<노선>_달별_간이평가.csv. 있으면 다시 씀(--resim이면 새로 돌림, 노선 하나 1~2분, 일꾼 3)
+  계절 간이 평가: 03_결과물/노선리포트/자료/<노선>_달별_간이평가.csv. 있으면 다시 씀(--resim이면 새로 돌림, 노선 하나 1~2분, 작업자 3)
 --nt를 주면 그 밤 유형만 씀(기본: 평일 및 휴일전날 둘 다).
 노선별 값이 없는 항목은 「없음」으로 씀. 숫자마다 근거 파일은 부록 A.
 노선별 md는 scripts/docs/route_report_combine.py가 한 권(03_결과물/노선리포트/노선별_분석_리포트.md, pdf)으로 합침.
@@ -121,7 +121,7 @@ def final_plans():
 
 
 def hold_seed(nt):
-    """최종 안 확인 결과(final_more_*.md)가 고른 기다리기 표 씨앗(s1 또는 s2)"""
+    """최종 안 확인 결과(final_more_*.md)가 고른 기다리기 표 시드(s1 또는 s2)"""
     p = os.path.join(L, f'final_more_{FINAL_TAG[nt]}.md')
     if os.path.exists(p):
         m = re.search(r'기다리기 표: s(\d+)', open(p, encoding='utf-8').read())
@@ -245,7 +245,7 @@ def season_sim(rt, plans, months, seeds, workers, resim, nts):
         for sfx in [''] + [f'_cm{mm}' for mm in months]:
             tasks.append((rt, nt, sfx, base[rt], plan[rt], list(seeds), sig, sig_base, 0.25))
     t0 = time.time()
-    print(f'[계절 간이 평가] {rt}, 수요 {len(tasks)}벌 × 난수 {len(seeds)}, 일꾼 {workers}', flush=True)
+    print(f'[계절 간이 평가] {rt}, 수요 {len(tasks)}벌 × 난수 {len(seeds)}, 작업자 {workers}', flush=True)
     if workers > 1:
         import multiprocessing as mp
         with mp.get_context('spawn').Pool(workers, initializer=_sim_init) as pool:
@@ -521,7 +521,7 @@ def build_route(rt, args, nts, share):
             a = a.iloc[0]
             al[bud] = {'cur': json.loads(a['cur_added']).get(rt, 0), 'mix': json.loads(a['mix_cur_added']).get(rt, 0) if isinstance(a['mix_cur_added'], str) else 0,
                        'best': a['best'], 'gain_cur': a['cur_gain_pct'], 'gain_mix': a['mix_gain_pct'], 'gain_new': a['new_gain_pct']}
-    S.add('R2 차량 나누기(현행 노선 증차 몫)', P_ALLOC)
+    S.add('R2 차량 나누기(현행 노선 증차 배분)', P_ALLOC)
     n0 = r2['0']['n_cur'].get(rt)
 
     # 계절
@@ -550,7 +550,7 @@ def build_route(rt, args, nts, share):
     S.add('운행비 단가, 승차 1건당 요금 수입, 망 전체 회수율', P_FARE)
     S.add('노선 한 바퀴 길이, 첫차, 막차(서울시 노선정보)', P_LEN)
     S.add('운행 대수(관측)', P_RREVAL)
-    S.add('노선별 승차 몫(카드 최근 1년)', os.path.join(D, 'od_cy12_평일.npz'), os.path.join(D, 'od_cy12_휴일전날.npz'))
+    S.add('노선별 승차 비중(카드 최근 1년)', os.path.join(D, 'od_cy12_평일.npz'), os.path.join(D, 'od_cy12_휴일전날.npz'))
 
     def add_cost(a):
         """운행 추가 안의 이 노선 늘어난 하룻밤 운행비(가운데, 한 주 가중). fare_offset.change()와 같은 셈:
@@ -576,7 +576,7 @@ def build_route(rt, args, nts, share):
             rec_rows.append(('시간표', f'{nt}: 최종 안이 이 노선 시간표를 바꾸지 않음', '현행 시간표 유지'))
         elif pr['d']['mean_wait'] < -2 * pr['se']['mean_wait']:
             rec_rows.append(('시간표', f'{nt}: 평균 첫 대기 {fx(pr["d"]["mean_wait"], 3, True)}분(± {pr["se"]["mean_wait"]:.3f}), '
-                                     f'20분 넘는 몫 {pct(pr["d"]["p_gt20"], 2, True)}', '최종 시간표 안 적용(운행 수 같음, 출발 시각만 바꿈)'))
+                                     f'20분 넘는 비율 {pct(pr["d"]["p_gt20"], 2, True)}', '최종 시간표 안 적용(운행 수 같음, 출발 시각만 바꿈)'))
         else:
             rec_rows.append(('시간표', f'{nt}: 평균 첫 대기 {fx(pr["d"]["mean_wait"], 3, True)}분(± {pr["se"]["mean_wait"]:.3f}): 뚜렷한 차이 없음',
                              '현행 유지 또는 망 전체 안과 함께 적용'))
@@ -604,7 +604,7 @@ def build_route(rt, args, nts, share):
     if 20 in al:
         bw = {'mix': '섞기', 'new': '새 노선만', 'cur': '현행 증차만'}.get(al[20]['best'], al[20]['best'])
         bn = {'mix': al[20]['mix'], 'cur': al[20]['cur']}.get(al[20]['best'], 0)
-        rec_rows.append(('증차', f'R2 차량 나누기 +20대: 가장 좋은 방식({bw})에서 이 노선 몫 {bn}대, 현행 노선만 늘릴 때 {al[20]["cur"]}대',
+        rec_rows.append(('증차', f'R2 차량 나누기 +20대: 가장 좋은 방식({bw})에서 이 노선 배분 {bn}대, 현행 노선만 늘릴 때 {al[20]["cur"]}대',
                          '예산이 생기면 증차 후보' if bn else '증차 우선순위 낮음'))
     sea, odd = [], []
     for _, nt in nts:
@@ -655,7 +655,7 @@ def build_route(rt, args, nts, share):
     a('| 밤 승차(TOPIS 8~10월 평균) | ' + ' | '.join(f'{sum(hb[nt].values()):,.0f}명' for _, nt in nts) + ' |')
     a('| 평균 첫 대기: 현행 → 최종 안 | ' + ' | '.join(
         (f'{prec[nt]["b"]["mean_wait"]:.2f} → {prec[nt]["p"]["mean_wait"]:.2f}분' if prec.get(nt) else NA) for _, nt in nts) + ' |')
-    a('| 20분 넘게 기다리는 몫: 현행 → 최종 안 | ' + ' | '.join(
+    a('| 20분 넘게 기다리는 비율: 현행 → 최종 안 | ' + ' | '.join(
         (f'{pct(prec[nt]["b"]["p_gt20"])} → {pct(prec[nt]["p"]["p_gt20"])}' if prec.get(nt) else NA) for _, nt in nts) + ' |')
     a('| 거점 기다리기 칸(최종 정책) | ' + ' | '.join(
         (f'{len(holds[nt]["rows"])}곳' if holds.get(nt) else NA) for _, nt in nts) + ' |')
@@ -717,7 +717,7 @@ def build_route(rt, args, nts, share):
     a('')
     a('| 지표 | ' + ' | '.join(f'{nt} 밤' for _, nt in nts) + ' |'); a('|---|' + '---|' * len(nts))
     a('| 평균 첫 대기(분) | ' + ' | '.join((f'{prec[nt]["b"]["mean_wait"]:.2f}(긴 쪽 {prec[nt]["rank_w"]}위/{prec[nt]["nroutes"]})' if prec.get(nt) else NA) for _, nt in nts) + ' |')
-    a('| 20분 넘게 기다리는 몫 | ' + ' | '.join((f'{pct(prec[nt]["b"]["p_gt20"])}(큰 쪽 {prec[nt]["rank_p"]}위)' if prec.get(nt) else NA) for _, nt in nts) + ' |')
+    a('| 20분 넘게 기다리는 비율 | ' + ' | '.join((f'{pct(prec[nt]["b"]["p_gt20"])}(큰 쪽 {prec[nt]["rank_p"]}위)' if prec.get(nt) else NA) for _, nt in nts) + ' |')
     a('| 막차 뒤라 못 탄 승객(명/밤) | ' + ' | '.join((f'{prec[nt]["b"]["stranded"]:.2f}' if prec.get(nt) else NA) for _, nt in nts) + ' |')
     a('| 만차로 지나친 승객(명/밤) | ' + ' | '.join((f'{prec[nt]["b"]["passed"]:.2f}' if prec.get(nt) else NA) for _, nt in nts) + ' |')
     a('')
@@ -737,7 +737,7 @@ def build_route(rt, args, nts, share):
     a('')
     a('| 지표(800밤) | ' + ' | '.join(f'{nt} 현행 → 안 | 차이 ± 표준오차' for _, nt in nts) + ' |')
     a('|---|' + '---|---|' * len(nts))
-    for key, lab, fm_ in (('mean_wait', '평균 첫 대기(분)', lambda v: f'{v:.3f}'), ('p_gt20', '20분 넘는 몫', lambda v: pct(v, 2)),
+    for key, lab, fm_ in (('mean_wait', '평균 첫 대기(분)', lambda v: f'{v:.3f}'), ('p_gt20', '20분 넘는 비율', lambda v: pct(v, 2)),
                           ('stranded', '못 탄 승객(명/밤)', lambda v: f'{v:.2f}'), ('passed', '만차 통과(명/밤)', lambda v: f'{v:.3f}')):
         cells = []
         for _, nt in nts:
@@ -806,7 +806,7 @@ def build_route(rt, args, nts, share):
     a('- 운행 수가 같아도 그 안에서 출발 시각을 다시 맞춘 노선은 대기가 달라짐.')
     a('- 운행비: 서울시 표준운송원가 정산 단위의 가운데 값(늘어난 운행 대수 × 교대 운전 + 늘어난 차량 × 차량비 + 늘어난 거리 × km 단가), 평일 5, 휴일전날 2 가중. '
       '늘어난 차량 = 그 안을 법정 휴식(여객자동차 운수사업법 시행규칙 제44조의6 제1항: 한 바퀴 뒤 10분, 2시간 이상 15분, 4시간 이상 30분)으로 돌릴 최소 차량 − 현행 차량(10분 쉼). 망 전체 비용(콘솔)과 같은 셈.')
-    try:   # 법정 셈으로 현행 시간표에도 차가 더 드는 노선(N30 등)은 운행 수가 같은 안에도 그 몫이 붙음: 까닭을 적음
+    try:   # 법정 셈으로 현행 시간표에도 차가 더 드는 노선(N30 등)은 운행 수가 같은 안에도 그 증차분이 붙음: 까닭을 적음
         _bx = [(nt, rule_veh(nt, rt, 'base', 'FIXED10'), rule_veh(nt, rt, 'base')) for _, nt in NTS]
         _bx = [(nt, f, l) for nt, f, l in _bx if l > f]
         if _bx:
@@ -827,7 +827,7 @@ def build_route(rt, args, nts, share):
         a(f'- 예산 +10, +20, +40에서 고른 새 노선 가운데 이 노선과 정류소가 겹치는 노선: {NA}.')
         a('')
     if al:
-        a('| 예산 | 현행 노선만 늘릴 때 이 노선 몫 | 섞을 때(새 노선 + 증차) 이 노선 몫 | 새 노선만 | 가장 좋은 방식 |')
+        a('| 예산 | 현행 노선만 늘릴 때 이 노선 배분 | 섞을 때(새 노선 + 증차) 이 노선 배분 | 새 노선만 | 가장 좋은 방식 |')
         a('|---|---|---|---|---|')
         for bud, v in al.items():
             a(f'| +{bud}대 | {v["cur"]}대(망 {v["gain_cur"]:.2f}%) | {v["mix"]}대(망 {v["gain_mix"]:.2f}%) | 0대(망 {v["gain_new"]:.2f}%) | '
@@ -887,7 +887,7 @@ def build_route(rt, args, nts, share):
     a(f'- 운행비 = 운행 대수 {veh}대 × 밤 한 교대 {U["shift"]:,.0f}원 + 하룻밤 거리 {km:,.0f} km × {U["km_cost"]:,.1f}원'
       f'(가운데는 차량 {U["own"]:,.0f}원/대, 높음은 밤 및 휴일 가산 {U["extra"]:,.0f}원/대를 더함).')
     a(f'- 요금 수입 = 밤 승차 {ride:,.0f}건 × 승차 1건당 {F["lo"]:,.0f} / {F["mid"]:,.0f} / {F["hi"]:,.0f}원. 밤 승차는 망 전체 {Bn:,.0f}건(카드 최근 1년 하루 평균)에 '
-      f'이 노선 몫 {shr * 100:.1f}%(카드 최근 1년, 평일 5, 휴일전날 2 가중)를 곱함.')
+      f'이 노선 비중 {shr * 100:.1f}%(카드 최근 1년, 평일 5, 휴일전날 2 가중)를 곱함.')
     a(f'- 회수율 범위: 좋은 쪽 = 높은 수입 ÷ 낮은 운행비, 나쁜 쪽 = 낮은 수입 ÷ 높은 운행비. 망 전체 가운데 {net_rec * 100:.1f}%.')
     a(f'- 최종 시간표 안은 운행 수가 같아 정산 운행비 변화 없음. 노선별 요금 수입 변화: {NA}(늘어난 승차는 망 전체로만 셈).')
     a('')
@@ -923,7 +923,7 @@ def build_route(rt, args, nts, share):
     a('- 정밀 평가: sim_v1(갈아타기 포함) 같은 난수 800밤 짝 비교. 표준오차 = 짝 차이의 표준편차 ÷ √800.')
     a('- 간이 평가: sim.py(eval_v6와 같은 설정: 출발 흔들림 1.1분, 현행과 같은 노선은 남은 몫 0.78분, 첫차 전 30분). 노선마다 난수를 따로 써 이 노선만 돌려도 값이 같음.')
     a('- 권고 규칙: 시간표 = 평균 대기 차이가 표준오차 2배보다 크게 음수면 적용, 배차 간격 = 변동계수가 14개 노선 중앙값보다 크면 관리 대상, '
-      '혼잡 = STCIS 판정 그대로, 증차 = R2 차량 나누기 +20대에서 이 노선 몫이 있으면 후보, 계절 = 최근 12달 최대 달이 평균보다 10% 이상 크면 임시 증회 검토, 이 노선만 낮은 달 = 달별 변화에서 망 전체 변화를 빼고 −15%p 이하, '
+      '혼잡 = STCIS 판정 그대로, 증차 = R2 차량 나누기 +20대에서 이 노선 배분이 있으면 후보, 계절 = 최근 12달 최대 달이 평균보다 10% 이상 크면 임시 증회 검토, 이 노선만 낮은 달 = 달별 변화에서 망 전체 변화를 빼고 −15%p 이하, '
       'R2 = +20 안의 새 노선이 이 노선과 정류소 10곳 이상 겹치면 함께 조정, 운행비 = 요금 회수율을 망 평균과 비교.')
     a('- 한계: 재차는 토요일 하루치. 기다리기, R2, 요금 수입 변화는 망 전체 값만 있음. 결과는 모형 값이며 시범 운영으로 확인해야 함.')
     a('- 출처: 생활인구와 생활이동은 서울특별시·KT, 서울시 통신데이터(R2 후보와 평가). 교통카드는 국토교통부(공공데이터포털 15142057), STCIS. 버스 위치와 승하차는 TOPIS.')

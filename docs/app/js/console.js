@@ -21,7 +21,7 @@ const clsTag = (c) => `<span class="tag${Object.prototype.hasOwnProperty.call(CL
 const RAMP = ['#e4edff','#c5dafe','#99bffc','#669df5','#4179df','#2359bd','#143987'];
 
 let C = null;
-let DIRS = {};   // 노선 → 기점 수(data/console_permit.json terms: 2 = 양 기점, 1 = 한 기점 순환 N30). 배차간격을 방향별로 셈
+let DIRS = {};   // 노선 → 기점 수(data/console_permit.json terms: 2 = 양 기점, 1 = 한 기점 순환 N30). 배차간격을 방향별로 계산
 const S = { tab: 'home', metric: 'nostop', cls: new Set(['정류소없음']), topn: 10,   // 서비스 공백은 정류소 거리 색 + 정류소 없음 상위 10구간으로 고정(조작 단추는 숨김)
   showN: true, sel: null,
   nt: 'wd', crowd: false, f: {}, fday: '토요일', fbase: 'sub', fsel: null, fshift: 0 };
@@ -46,7 +46,7 @@ if (location.hostname === 'appassets.androidplatform.net') {
 const P = protomapsL;
 // 바탕 지도가 비지 않게 11부터(자료 z10 = 화면 z11). 좁은 화면은 서울이 더 들어오게 10.5까지(0.5 단위, live.js와 같음)
 const NARROW = window.matchMedia && window.matchMedia('(max-width:820px)').matches;
-const COARSE = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;   // 손가락 화면: 마우스 올리기 풍선 대신 누르면 뜨는 풍선
+const COARSE = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;   // 손가락 화면: 마우스 올리기 팝업 대신 누르면 뜨는 팝업
 const map = L.map('map', { minZoom: 10.5, zoomSnap: 0.5, maxZoom: 17, zoomControl: false }).setView([37.555, 126.99], 11);
 L.control.zoom({ zoomInTitle: '확대', zoomOutTitle: '축소' }).addTo(map);
 // 끝까지 확대 또는 축소해 꺼진 단추는 Tab 초점에서 뺌
@@ -60,14 +60,14 @@ L.control.zoom({ zoomInTitle: '확대', zoomOutTitle: '축소' }).addTo(map);
     L.DomEvent.disableClickPropagation(d); d.firstChild.addEventListener('click', (e) => { e.preventDefault(); map.closePopup(); const lg = document.querySelector('#map .legend'), lh = lg && lg.offsetHeight ? lg.offsetHeight + 12 : 8; map.fitBounds(seoulB(), { paddingTopLeft: [8, 8], paddingBottomRight: [8, lh] });   /* 범례가 덮는 아래쪽을 비움 */ }); return d; };
   c.addTo(map);
 })();   // 단추 이름을 한국어로
-// Leaflet 기본 영어 글을 한국어로: 풍선 닫기 단추, 지도 출처의 Leaflet 링크 풍선
+// Leaflet 기본 영어 글을 한국어로: 팝업 닫기 단추, 지도 출처의 Leaflet 링크 팝업
 map.on('popupopen', (e) => { const c = e.popup._closeButton; if (c) { c.setAttribute('aria-label', '닫기'); c.title = '닫기'; } });
 if (map.attributionControl && map.attributionControl.options.prefix) map.attributionControl.setPrefix(String(map.attributionControl.options.prefix).replace(/ title="[^"]*"/, ' title="Leaflet 지도 라이브러리"'));
-// Esc로 지도 풍선 닫기(목록 행이나 지도로 연 풍선)
+// Esc로 지도 팝업 닫기(목록 행이나 지도로 연 팝업)
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && map._popup && map.hasLayer(map._popup)) map.closePopup(); });
-// 지도 선과 점(값은 목록과 표에도 있음)은 Tab 순서에서 뺌: Tab이 지도 path 수십 개를 거치지 않고 확대, 범례로 가게. 마우스와 터치 풍선은 그대로
+// 지도 선과 점(값은 목록과 표에도 있음)은 Tab 순서에서 뺌: Tab이 지도 path 수십 개를 거치지 않고 확대, 범례로 가게. 마우스와 터치 팝업은 그대로
 map.on('layeradd', (e) => { const el = e.layer && e.layer.getElement ? e.layer.getElement() : null; if (el && el.tagName && el.tagName.toLowerCase() === 'path') el.setAttribute('tabindex', '-1'); });
-map.on('popupopen', () => map.eachLayer((l) => { if (l.closeTooltip) l.closeTooltip(); }));   // 터치에서 툴팁과 풍선이 같은 내용으로 겹쳐 뜨지 않게
+map.on('popupopen', () => map.eachLayer((l) => { if (l.closeTooltip) l.closeTooltip(); }));   // 터치에서 툴팁과 팝업이 같은 내용으로 겹쳐 뜨지 않게
 map.setMaxBounds([[37.25, 126.55], [37.85, 127.45]]);
 P.leafletLayer({ url: 'data/seoul.pmtiles', maxDataZoom: 14, paintRules: P.paintRules(FL), labelRules: P.labelRules(FL, 'ko'), backgroundColor: FL.background,
   attribution: '지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 | 행정동 경계: 통계청 SGIS(vuski/admdongkor, CC BY 4.0) | 출처: 서울특별시·KT, 서울시 통신데이터 | 자료: 서울특별시 공공데이터' }).addTo(map);   // 열린데이터광장 약관 제10조③
@@ -190,7 +190,7 @@ function ffSync(first) {
 document.addEventListener('click', (e) => { if (!FF.prog && e.target.closest && e.target.closest('#fffold')) FF.auto = false; }, true);
 if (window.MutationObserver) {
   const mo = new MutationObserver(() => { if (document.getElementById('ffbox') && ffOpen() != null) { mo.disconnect(); ffSync(true); } });
-  mo.observe(document.body, { childList: true });      // firefly.js는 상자를 body에 바로 붙임
+  mo.observe(document.body, { childList: true });      // 상자(#ffbox)가 body에 붙으면 한 번 맞춤(지금 firefly.js는 상자를 붙이지 않음)
 }
 const ll = (p) => [p[1], p[0]];
 // 두 점 사이를 살짝 휜 선으로(겹치는 왕복과 가까운 동쌍을 구분)
@@ -218,14 +218,14 @@ function dongAt(x, y) {
   }
   return null;
 }
-// 통행 유형을 하나만 고르면 툴팁, 범례, 풍선 이름도 그 유형으로(KPI와 같게), 걸러져 값이 없는 동은 '선택 유형 해당 없음'
+// 통행 유형을 하나만 고르면 툴팁, 범례, 팝업 이름도 그 유형으로(KPI와 같게), 걸러져 값이 없는 동은 '선택 유형 해당 없음'
 const clsOne = () => (S.cls.size === 1 ? clsName([...S.cls][0]) : '');
 let TOPD = null;
 let PMORE = false;   // 공백 구간 목록을 다 펼쳤는지
 const emptyTxt = (c) => (S.cls.size < 2 && (TOPD || (TOPD = new Set(C.pairs.flatMap((p) => [p.o, p.d])))).has(c) ? '해당 통행 없음' : '상위 300개 구간 밖');   /* '정류소 없음 통행 없음'처럼 겹치지 않게 */
 function dongValue() {
   const v = {};
-  if (S.metric === 'gap') { for (const p of C.pairs) if (S.cls.has(p.cls)) { const t = Math.round(p.trips); v[p.o] = (v[p.o] || 0) + t; v[p.d] = (v[p.d] || 0) + t; } }   // 풍선에 보이는 구간 값(반올림)의 합
+  if (S.metric === 'gap') { for (const p of C.pairs) if (S.cls.has(p.cls)) { const t = Math.round(p.trips); v[p.o] = (v[p.o] || 0) + t; v[p.d] = (v[p.d] || 0) + t; } }   // 팝업에 보이는 구간 값(반올림)의 합
   else if (S.metric === 'nostop') { for (const x of C.nostop) v[x.c] = Math.round(x.trips); }   // 정류소 없는 행정동(500m)의 '정류소 없음' 심야 이동
   else if (S.metric === 'routes') { for (const d of C.dongs) { const n = C.dongN[d.c]; v[d.c] = n ? n.b.length : 0; } }
   else for (const d of C.dongs) { const n = C.dongN[d.c]; if (n) v[d.c] = n.near; }
@@ -300,7 +300,7 @@ function drawPairs() {
     const line = L.polyline(arc([a.cx, a.cy], [b.cx, b.cy]), { pane: 'lines', color: CLS_COL[p.cls], weight: w, opacity: S.sel && S.sel !== p ? 0.18 : 0.82, lineCap: 'round' });
     const tt = `${esc(a.n)} → ${esc(b.n)}<br>${fmt(p.trips, 0)} [수요/밤], ${esc(clsName(p.cls))}, 택시, 승용차 ${fmt(p.car * 100)}%`;
     if (!COARSE) line.bindTooltip(tt, { sticky: true, className: 'lbltip' });   // 손가락 화면은 누른 곳 툴팁이 화면 밖으로 잘림
-    // 선을 누르면 목록 행을 누른 것과 같게(고름, 확대, 풍선). 목록(상위 20개) 밖 구간은 누른 곳에 지도 안에 맞추는 풍선
+    // 선을 누르면 목록 행을 누른 것과 같게(고름, 확대, 팝업). 목록(상위 20개) 밖 구간은 누른 곳에 지도 안에 맞추는 팝업
     line.on('click', (e) => { if (!PMORE && S.tab === 'gap' && !document.querySelector(`#pairlist li[data-i="${C.pairs.indexOf(p)}"]`)) { PMORE = true; renderGap(); } const li = document.querySelector(`#pairlist li[data-i="${C.pairs.indexOf(p)}"]`); if (li) { li.click(); li.scrollIntoView({ block: 'nearest' }); } else L.popup({ className: 'lbltip', autoPanPaddingTopLeft: [56, 12], autoPanPaddingBottomRight: [12, 12], maxWidth: 260 }).setLatLng(e.latlng).setContent(tt).openOn(map); });
     line.addTo(lyr.pair);
   });
@@ -343,7 +343,7 @@ function renderGap() {
       map.fitBounds(L.latLngBounds([[a.cy, a.cx], [b.cy, b.cx]]).pad(0.6), { maxZoom: 13, padding: [24, 24], animate: false });
       L.popup({ className: 'lbltip', autoPanPaddingTopLeft: [56, 12], autoPanPaddingBottomRight: [12, 12], maxWidth: 260 }).setLatLng([(a.cy + b.cy) / 2, (a.cx + b.cx) / 2])
         .setContent(`${esc(a.n)} → ${esc(b.n)}<br>${fmt(p.trips, 0)} [수요/밤], ${esc(clsName(p.cls))}, 택시, 승용차 ${fmt(p.car * 100)}%`)
-        .on('remove', () => { if (S.sel !== p) return; S.sel = null; drawPairs(); document.querySelectorAll('#pairlist li[data-i]').forEach((x) => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); }); })   // 풍선을 닫으면(Esc, ✕, 다른 풍선, 탭 이동) 선택도 풂
+        .on('remove', () => { if (S.sel !== p) return; S.sel = null; drawPairs(); document.querySelectorAll('#pairlist li[data-i]').forEach((x) => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); }); })   // 팝업을 닫으면(Esc, ✕, 다른 팝업, 탭 이동) 선택도 풂
         .openOn(map);
     }
   }));
@@ -393,17 +393,17 @@ function renderReq() {
   const btn = $('#demo'); btn.setAttribute('aria-pressed', String(!RQ.off)); btn.classList.toggle('ghost', RQ.off); btn.textContent = '가상 요청';   // 켜짐은 aria-pressed와 채운 색
   $('#export').disabled = !R.length;   // 0건이면 빈 파일을 받지 않게
   $('#export').title = R.length ? '' : '내보낼 요청이 없습니다';
-  const many = R.length > 200;   // 요청이 많으면 상위 20구간 선만(지도가 선과 점으로 덮이지 않게)
-  for (const g of groups.slice(0, many ? 20 : groups.length).reverse()) {      // 가상 자료를 켜면 상위 20구간만 그림(지도가 선으로 덮이지 않게)
+  const many = R.length > 200;   // 요청이 200건을 넘으면 상위 20구간 선만 그림(지도가 선과 점으로 덮이지 않게)
+  for (const g of groups.slice(0, many ? 20 : groups.length).reverse()) {
     for (const r of g.list) {
       if (many) continue;                                    // 가상 요청 점은 많으면 생략(선만)
       L.circleMarker(ll(r.o), { pane: 'lines', radius: 4, color: '#ffffff', weight: 1, fillColor: '#3ccf86', fillOpacity: r.demo ? 0.35 : 0.9 }).addTo(lyr.req);
       L.circleMarker(ll(r.d), { pane: 'lines', radius: 4, color: '#ffffff', weight: 1, fillColor: '#d64262', fillOpacity: r.demo ? 0.35 : 0.9 }).addTo(lyr.req);
     }
-    const on = !!(g.a && g.b) && RQ.sel === g.a.c + '>' + g.b.c;   // 목록에서 고른 구간: 굵게, 실선, 풍선
+    const on = !!(g.a && g.b) && RQ.sel === g.a.c + '>' + g.b.c;   // 목록에서 고른 구간: 굵게, 실선, 팝업
     if (g.a && g.b) {
       const ln = L.polyline(arc([g.a.cx, g.a.cy], [g.b.cx, g.b.cy], 0.22), { pane: 'lines', color: on ? '#b8400f' : '#ef5f24', weight: (on ? 5 : 2) + 6 * g.n / mx, opacity: on ? 1 : RQ.sel ? 0.35 : 0.85, dashArray: g.demo === g.n && !on ? '6 6' : null })
-        .bindTooltip(`${esc(g.a.n)} → ${esc(g.b.n)}<br>요청 ${g.n}건`, { sticky: true, className: 'lbltip', direction: on ? 'top' : 'auto', offset: on ? [0, -12] : [0, 0] }).addTo(lyr.req);   // 고른 구간 풍선은 선을 덮지 않게 위로
+        .bindTooltip(`${esc(g.a.n)} → ${esc(g.b.n)}<br>요청 ${g.n}건`, { sticky: true, className: 'lbltip', direction: on ? 'top' : 'auto', offset: on ? [0, -12] : [0, 0] }).addTo(lyr.req);   // 고른 구간 팝업은 선을 덮지 않게 위로
       if (on) ln.openTooltip(ln.getCenter());
     }
   }
@@ -461,11 +461,11 @@ function renderRun() {
   $('#runkpi').innerHTML = [
     [`${fmt(F1)}<small>회/밤</small>`, '총 운행횟수', F1 === F0 ? '' : 'bad'],
     // 기준 표지(.kb)는 탭마다 같은 꼴: 간이 추정(이 탭), 정밀 평가(개선안 비교), 개선안 비교 값 기준(운영 여건)
-    [`${sgn(W1 / B - W0 / B)}<small>분</small>`, '평균 대기 시간 변화(간이 추정)', W1 < W0 - 0.05 * B ? 'good' : W1 > W0 + 0.05 * B ? 'bad' : ''],   // 절대값보다 변화를 앞에(탭마다 셈이 달라 절대값끼리 견주지 않게)
+    [`${sgn(W1 / B - W0 / B)}<small>분</small>`, '평균 대기 시간 변화(간이 추정)', W1 < W0 - 0.05 * B ? 'good' : W1 > W0 + 0.05 * B ? 'bad' : ''],   // 절대값보다 변화를 앞에(탭마다 계산이 달라 절대값끼리 견주지 않게)
     [`${isFinite(SD1 - SD0) ? sgn(SD1 - SD0) : '–'}<small>분</small>`, '대기 시간 표준편차 변화(간이 추정)', SD1 < SD0 - 0.05 ? 'good' : SD1 > SD0 + 0.05 ? 'bad' : ''],
     ...(!crowdOn() || Math.abs(dT) < 0.05 ? [] : [[`${dT > 0 ? '+' : '−'}${fmt(Math.abs(dT), 1)}<small>%</small>`, '혼잡 반영 증감', dT < 0 ? 'good' : 'bad']]),
   ].map(([v, k, c]) => `<div class="kpi"><div class="v ${c}">${v}</div><div class="k">${k}</div></div>`).join('');
-  // 탭마다 평균 대기가 다른 까닭(셈 방식)을 짧게: 이 탭은 배차 간격 식으로 셈(사용설명서 0절 표)
+  // 탭마다 평균 대기가 다른 까닭(계산 방식)을 짧게: 이 탭은 배차 간격 식으로 계산(사용설명서 0절 표)
   // 변동계수 0.32 = 위치 기록 11/27(금), 11/28(토) 2밤의 14개 노선 중앙값. 성과지표 0.30은 11/26~12/06 9밤 값(console_metrics.json)
   $('#runnote').textContent = '';
   $('#runsum').textContent = `${fmt(F1)}회/밤, 평균 대기 시간 변화 ${sgn(W1 / B - W0 / B)}분, 표준편차 변화 ${isFinite(SD1 - SD0) ? sgn(SD1 - SD0) : '–'}분(추정)${!crowdOn() || Math.abs(dT) < 0.05 ? '' : `, 혼잡 반영 ${dT > 0 ? '+' : '−'}${fmt(Math.abs(dT), 1)}%`}`;   // 낮은 화면(가로 휴대폰)에서 요약 숫자 대신 한 줄
@@ -525,7 +525,7 @@ function firstCount(x) {
   const on = x && S.fshift, n1 = on ? L0.filter((y) => (sameR(x, y) ? y[key] - S.fshift : y[key]) >= 30).length : n0;
   const nt = Math.min(15, L0.filter((y) => y[key] > 0).length);   // 목록 줄 수(공백 상위 15곳): 소제목 곳 수와 목록 줄 수가 달라 보이지 않게
   $('#firstk').textContent = nt >= 15 ? '막차 후 공백 상위 15곳' : nt ? `막차 후 공백 역 ${nt}곳` : '막차 후 공백 역 없음';   // 목록 줄 수는 제목에
-  $('#firstn').textContent = !nt ? '' : `${S.fday}, ` + (on && n1 !== n0 ? `30분 이상 ${n0}곳 → ${n1}곳` : `30분 이상 ${n0}곳`);   // 고른 막차 시각표(처음은 토요일)를 숫자 옆에   // 바뀔 때만 화살표
+  $('#firstn').textContent = !nt ? '' : `${S.fday}, ` + (on && n1 !== n0 ? `30분 이상 ${n0}곳 → ${n1}곳` : `30분 이상 ${n0}곳`);   // 고른 막차 시각표(처음은 토요일)를 숫자 옆에, 바뀔 때만 화살표
 }
 function fillSel(box, x) {
   const v = x[fkey()], g0 = Math.max(0, v); if (S.fshift > fMax(v)) S.fshift = fMax(v);
@@ -577,7 +577,7 @@ function renderFirst() {
   const gtxt = (v) => (v > 0 ? fmt(v) + '분' : '공백 없음');
   // 고른 역의 상자는 그 항목 바로 아래에(목록 아래쪽 역을 골라도 보이게). 목록 밖 역(지도에서 고름)은 목록 위 상자에
   // 30분 이상 역 수(이 탭의 기준: 분 단위 시각표, 성과 지표의 '0~4곳'은 1시간 칸 범위, 사용설명서 4절과 7절)
-  firstCount(null);   // 성과지표 '0~4곳'(1시간 단위 운행횟수 범위)과 셈이 다른 것은 산정 기준에
+  firstCount(null);   // 성과지표 '0~4곳'(1시간 단위 운행횟수 범위)과 계산이 다른 것은 산정 기준에
   // 한 줄: 시각을 이름과 함께 나열(→는 시간 순서로 읽히므로 쓰지 않음: N버스 첫 통과가 일반 버스 막차보다 이를 수 있음)
   $('#firstlist').innerHTML = top.map((y) => `<li tabindex="0" role="button" aria-pressed="${S.fsel === y.g}" data-g="${esc(y.g)}"${S.fsel === y.g ? ' class="sel"' : ''}><span class="t"><b>${esc(y.name)}</b><span class="s">${S.fbase === 'all' ? (y.lastBus > y.lastSub ? `일반 버스 막차 ${hmF(y.lastBus)}` : `지하철 막차 ${hmF(y.lastSub)}`) : `막차 ${hmF(y.lastSub)}`}, ${esc(y.nRoute || 'N버스')} 첫차 ${hmF(y.firstN)}</span></span><span class="n" style="color:${gtcol(y[key])}">${gtxt(y[key])}</span></li>`
     + (inTop && y === x ? '<li class="selrow"><div class="selbox" id="fselin"></div></li>' : '')).join('');   // 빈 목록은 제목 '첫차 공백 역 없음'만
@@ -803,12 +803,12 @@ function renderFare() {
   $('#faretbl tbody').innerHTML = FO.rows.filter((r) => r.kind === 'lever').map((r) => {
     // 증편 +40시간은 시간표만 조정 안에 더한 몫: '개선안 비교', 아래 규모별 표(추천 시간표 기준)와 값이 달라 기준을 이름 줄에
     // 막차계산기는 운행비용만 0(앱 구축과 운영비는 표 밖)
-    const car = r.veh > 0.05 ? `약 ${Math.round(r.veh)}대` : '';   // km와 기준은 산정 기준에   // 추천안 '증차 없음'은 이름, 비용 0과 겹쳐 뺌
+    const car = r.veh > 0.05 ? `약 ${Math.round(r.veh)}대` : '';   // km와 기준은 산정 기준에 두고, 0.05대 이하(추천안)는 비움
     // 회수율 범위는 운행비용 범위까지 섞여 화면 숫자로 되짚을 수 없어 가운데 값만
     const rec = recNA(r, r.recovery.mid) || pct(r.recovery.mid);
     // 기준은 무엇이 빠졌는지로, 막차계산기는 다른 표처럼 '(가정)', 순비용은 보이는 값끼리 뺌
-    const nm = ({ joint: '추천안', app: '막차계산기(가정)' })[r.id] || LEVER_NAME[r.id] || r.name;   // 정책별 변화 표와 같은 이름   // 막차계산기는 SHORT에 '(가정)'이 있음
-    const sm = /\+\d+대/.test(nm) ? '' : car;   // 기준은 이름에(개선안 비교의 '증편 +40시간/밤'과 다른 항목임을 이름으로)   // 개선안 비교 표(추천안 기준)와 수입이 다른 까닭
+    const nm = ({ joint: '추천안', app: '막차계산기(가정)' })[r.id] || LEVER_NAME[r.id] || r.name;   // 정책별 변화 표와 같은 이름(막차계산기는 SHORT처럼 '(가정)'을 붙임)
+    const sm = /\+\d+대/.test(nm) ? '' : car;   // 이름에 '+N대'가 있으면 차량 수(car)는 따로 붙이지 않음
     return `<tr><td>${esc(nm)}${sm ? `<small>${sm}</small>` : ''}</td><td>${man(r.cost.mid)}${r.cost.hi > 0 ? `<small>${man(r.cost.lo)}~${man(r.cost.hi)}</small>` : ''}</td><td>${man(r.rev.mid)}<small>${man(r.rev.lo)}~${man(r.rev.hi)}</small></td>`
       // 순비용 범위 = 비용 하한 − 수입 상한 ~ 비용 상한 − 수입 하한(묶음 표와 같게)
       + `<td>${manS((M4(r.cost.mid) - M4(r.rev.mid)) * 1e4)}<small>${manS((M4(r.cost.lo) - M4(r.rev.hi)) * 1e4)}~${manS((M4(r.cost.hi) - M4(r.rev.lo)) * 1e4)}</small></td><td>${rec}</td></tr>`;
@@ -816,7 +816,7 @@ function renderFare() {
   // 공동 탐색 곡선은 현행 대비, 차량 없이 얻는 시간표와 거점 기다리기 몫(+0 줄)이 들어 있어, 그 몫을 뺀 '늘린 몫' 회수율을 따로 보임
   const cc = FO.curve.filter((r) => r.kind === 'cc');
   const c0 = cc.find((r) => r.level === 0);
-  // '전체 회수율'(추천안 수입 47 포함 ÷ 증편 비용)은 노선망 전체로 읽혀 빼고 증편분만. +0 줄 = 추천안(자료 cc0 = 시간표와 거점 기다리기)
+  // 회수율은 증편분만((수입 − +0 줄 수입) ÷ 비용). +0 줄 = 추천안(자료 cc0 = 시간표와 거점 기다리기)
   $('#curvetbl tbody').innerHTML = cc.map((r) => {
     const inc = r.level > 0 && c0 ? (r.rev.mid - c0.rev.mid) / r.cost.mid : null;
     return `<tr><td>${r.level ? `+${Number(r.level)}` : '+0 <small>추천안</small>'}</td><td>${r.veh > 0.05 ? `약 ${Math.round(r.veh)}대` : '증차 없음'}</td><td>${man(r.cost.mid)}</td><td>${man(r.rev.mid)}</td>`
@@ -832,7 +832,7 @@ const VW = { tab: null, saved: null };
 function render() {
   if (S.tab !== VW.tab) {
     if (VW.saved && VIEW_TABS.has(VW.tab)) map.setView(VW.saved.c, VW.saved.z, { animate: false });
-    else if (VW.tab && map.getZoom() > 11) map.setView([37.555, 126.99], 11, { animate: false });   // 12 이하 확대도 되돌림   // 목록 행으로 확대한 보기는 다른 탭에 남기지 않음
+    else if (VW.tab && map.getZoom() > 11) map.setView([37.555, 126.99], 11, { animate: false });   // 12 이하 확대도 되돌림(목록 행으로 확대한 보기는 다른 탭에 남기지 않음)
     VW.saved = VIEW_TABS.has(S.tab) ? { c: map.getCenter(), z: map.getZoom() } : null;
     VW.tab = S.tab;
   }
@@ -877,7 +877,7 @@ function bindUI() {
     if (S.tab !== 'share') map.invalidateSize({animate:false});
     tabs.forEach((x) => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
     document.querySelectorAll('.tab').forEach((t) => { t.hidden = t.id !== 'tab-' + S.tab; });
-    map.closePopup(); map.eachLayer((l) => { if (l.closeTooltip) l.closeTooltip(); });   // 앞 탭의 풍선과 툴팁이 남지 않게
+    map.closePopup(); map.eachLayer((l) => { if (l.closeTooltip) l.closeTooltip(); });   // 앞 탭의 팝업과 툴팁이 남지 않게
     render();
     if (back && SCR[S.tab]) $('#panel').scrollTop = SCR[S.tab];
   };
@@ -937,7 +937,7 @@ function bindUI() {
 (async () => {
   try {
     fetch('data/console_xfer_sd.json').then((r) => (r.ok ? r.json() : null)).then((j) => { XSD = j; if (S.tab === 'gap') renderGap(); }).catch(() => {});   // 환승 대기 평균과 표준편차(현황 진단)
-    const pmP = fetch('data/console_permit.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);   // 기점 수만 씀(없으면 양 기점 2로 셈)
+    const pmP = fetch('data/console_permit.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);   // 기점 수만 씀(없으면 양 기점 2로 계산)
     C = await (await fetch('data/console.json')).json();
     { const pm = await pmP; if (pm && pm.nt && pm.nt.wd) for (const r of pm.nt.wd.routes) if (r.terms && r.terms.length) DIRS[r.id] = r.terms.length; }
     // 덧붙인 탭(js/console_*.js)이 모두 붙은 뒤에 처음 그리기(처음 화면은 맨 끝 console_guide.js가 그림: 자료가 먼저 오면 그 파일을 아직 안 읽었을 수 있음)

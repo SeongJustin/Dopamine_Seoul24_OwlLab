@@ -10,7 +10,7 @@ walk.bin의 '안심'(64) 비트는 CCTV나 비상벨 40m 안 또는 보안등 25
   안전비상벨(LOCALDATA, 2026-11-28) 설치장소유형 ≠ 화장실, 건물, 주차장
 서울 경계: 01_원천데이터/경계/admdongkor_HangJeongDong_ver20261001.geojson의 서울 행정동 합집합(조각 가운데 점으로 판정).
 출력: 03_결과물/3단계_막차계산기/data/walk_safe_cb.bin.gz(조각 순서는 walk.bin과 같음, walk.bin은 안 바꿈) + 같은 폴더 walk_safe_cb_meta.json
-자체 시험: CCTV와 비상벨 기준 안전 ⊂ walk.bin 안심(64)이어야 함(walk.bin 안심 = CCTV와 비상벨 기준 ∪ 보안등 기준). 좌표 반올림 몫으로 0.1%까지는 허용.
+자체 시험: CCTV와 비상벨 기준 안전 ⊂ walk.bin 안심(64)이어야 함(walk.bin 안심 = CCTV와 비상벨 기준 ∪ 보안등 기준). 좌표 반올림 오차로 0.1%까지는 허용.
 """
 import csv, gzip, json, os, time
 import numpy as np

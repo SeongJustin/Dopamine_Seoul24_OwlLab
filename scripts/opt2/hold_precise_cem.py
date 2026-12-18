@@ -1,6 +1,6 @@
 """거점 기다리기 정책을 정밀 평가기(sim_v1)로 직접 찾기: CEM
 빠른 평가기(vec_torch, GPU)로 학습한 정책이 정밀 평가기에서는 나빠질 수 있어, 탐색 자체를 정밀 평가기로 한다.
-정책 꼴(손잡이 4개), sim_v1 mode='state'(hold_confirm_v1과 같은 규칙):
+정책 꼴(매개변수 4개), sim_v1 mode='state'(hold_confirm_v1과 같은 규칙):
   꼴 c(기본) 거점(holds_jointg_<시작 안>_<밤>.json의 30곳) 모두에 같은 최대 대기: Ha = 23, 0, 1시, Hb = 2~5시 (0 ~ --hmax 분)
   꼴 t(--table <정책 json>) 그 정책의 거점 × 시간대 H 표에 배율: 23~1시 × a, 2~5시 × b (0 ~ --mmax, 상한 --hmax)
       (CEM 정책의 짧은 H 표만 써도 정밀 평가기에서 득이 커서, 표의 모양은 두고 크기와 조건만 찾음)
@@ -25,7 +25,7 @@ import opt_v6 as o
 
 _ORIG_HOLD_FOR = hc.hold_for
 HOURS = [23, 0, 1, 2, 3, 4, 5]
-NA = 3                                   # 앞 손잡이가 맡는 시간대 수(23, 0, 1시), 나머지 4개(2~5시)는 뒤 손잡이
+NA = 3                                   # 앞 매개변수(Ha)가 맡는 시간대 수(머리 설명)
 
 
 def arg(name, default, cast=str):

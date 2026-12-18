@@ -2,7 +2,7 @@
 // 처리율, 기다림, 1인당 비용이 어떻게 되는지 본 시뮬레이션. 운영 중인 서비스가 아님.
 // 자료: data/console_drt.json (scripts/opt2/drt_report.py, 시뮬레이터 scripts/opt2/drt_sim.py).
 // console.js 뒤에 불러야 함(map, S, C, D, ll, setLegend, legend, onAct, esc, fmt를 씀).
-// 탭은 console.js render()의 덧붙인 탭 갈고리(window.CONSOLE_EXT.drt = { show, hide })로 그림. 떠날 때 지도 보기 되돌림은 console.js가 함.
+// 탭은 console.js render()의 덧붙인 탭 훅(window.CONSOLE_EXT.drt = { show, hide })로 그림. 떠날 때 지도 보기 되돌림은 console.js가 함.
 'use strict';
 (function (root) {
   if (typeof map === 'undefined' || typeof L === 'undefined') return;
@@ -15,7 +15,7 @@
   const q = (s) => document.querySelector(s);
   let J = null, loading = null, IX = null, ROWS = null, myLegend = null, hubMk = {};
 
-  // ---------------- 탭 갈고리 ----------------
+  // ---------------- 탭 훅 ----------------
   const ext = (root.CONSOLE_EXT = root.CONSOLE_EXT || {});
   ext[TAB] = { show, hide };
   const sec = document.getElementById('tab-' + TAB);
@@ -80,14 +80,14 @@
     const V = g(r, 'V');
     // DRT 실무 용어 '배차 성공률'(배차된 요청 ÷ 요청), rate10은 '하위 10% 밤'(밤 30개 중 성공률 낮은 쪽 10%), 90백분위는 '10명 중 9명'
     return kpi(`<span${dv('rate', g(r, 'rate'))}>${fmt(g(r, 'rate') * 100, 1)}</span><small>%</small>`,
-      `배차 성공률<span hidden${dv('rate10', g(r, 'rate10'))}></span>`)   // 보조 줄(하위 10% 밤, 10명 중 9명, 택시 요금)은 보이지 않게 두고, 값은 표에
+      `배차 성공률<span hidden${dv('rate10', g(r, 'rate10'))}></span>`)   // 보조 값(하위 10% 밤, 10명 중 9명, 택시 요금)은 숨긴 칸(data-k, data-v)에만 두고 화면에는 보이지 않음
       + kpi(`<span${dv('wait', g(r, 'wait'))}>${fmt(g(r, 'wait'), 1)}</span><small>분</small>`,
         `평균 대기<span hidden${dv('wait90', g(r, 'wait90'))}></span>`)
       + kpi(`<span${dv('cost_mid', g(r, 'cost_mid'))}>${fmt(g(r, 'cost_mid'))}</span><small>원</small>`,
         `1인당 운행비용<span hidden${dv('taxi', g(r, 'taxi'))}></span>`)
       + `<span hidden${dv('night_mid', g(r, 'night_mid'))}></span><span hidden${dv('V', V)}></span>`;
   }
-  // 밀대 옆에는 대수만(권장 대수는 바로 아래 줄에 한 번만)
+  // 슬라이더 옆에는 대수만(권장 대수는 바로 아래 줄에 한 번만)
   function vHtml() {
     return `${T.V}대`;
   }
@@ -119,7 +119,7 @@
       const V = g(r, 'V');
       // 접근성: 키보드와 화면 낭독기는 첫 칸 단추(눌림 상태), 줄 어디를 눌러도 같음
       return `<tr data-v="${V}"${V === T.V ? ' class="on"' : ''}><td><button type="button" class="pm-rb" aria-pressed="${String(V === T.V)}" aria-label="${V}대">${V}</button>${V === rc.V ? ' <span class="tag rec">권장</span>' : ''}</td>`
-        + `<td>${fmt(g(r, 'rate') * 100, 1)}</td><td>${fmt(g(r, 'wait'), 1)}</td>`   // 표는 평균만, 하위 10% 밤과 10명 중 9명 값은 위 카드(고른 대수)에
+        + `<td>${fmt(g(r, 'rate') * 100, 1)}</td><td>${fmt(g(r, 'wait'), 1)}</td>`   // 표는 평균만(하위 10% 밤과 10명 중 9명 값은 위 카드의 숨긴 칸에만 있음)
         + `<td>${fmt(g(r, 'cost_mid'))}</td><td>${fmt(g(r, 'night_mid') / 1e4)}</td></tr>`;
     }).join('');
   }
@@ -168,8 +168,8 @@
       map.setView(mk.getLatLng(), Math.max(map.getZoom(), 14)); mk.openTooltip();   // 구역 경계가 보이게 한 단계 덜
     }));
   }
-  function bindRec() { const b = q('#drtGo'); if (b) b.addEventListener('click', () => { setV(rec().V, true); const s = q('#drtV'); if (s) s.focus(); }); }   // 단추가 사라져도 초점이 밀대에 남게
-  // 차량 수만 바꿀 때는 패널을 다시 그리지 않음(밀대를 끄는 중에 다시 그리면 끌기가 끊김)
+  function bindRec() { const b = q('#drtGo'); if (b) b.addEventListener('click', () => { setV(rec().V, true); const s = q('#drtV'); if (s) s.focus(); }); }   // 단추가 사라져도 초점이 슬라이더에 남게
+  // 차량 수만 바꿀 때는 패널을 다시 그리지 않음(슬라이더를 끄는 중에 다시 그리면 끌기가 끊김)
   function setV(V, moveSlider) {
     if (V == null || V === T.V) return;
     T.V = V;

@@ -1,4 +1,4 @@
-"""구간 시간 보정 배율: 로거로 되짚은(prep_trips.py) 완주 한 바퀴의 실측 시간 ÷ 계획(구간 중앙값 합): 노선 및 밤 유형별 중앙값
+"""구간 시간 보정 배율: 로거로 재구성한(prep_trips.py) 완주 한 바퀴의 실측 시간 ÷ 계획(구간 중앙값 합): 노선 및 밤 유형별 중앙값
 계획 구간 시간이 실제보다 2~6% 짧아 보정함. 결과: data/speed_factor.json"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -6,7 +6,7 @@ import opt2cfg
 import json
 import pandas as pd
 import sim
-NT = {'20261127': '휴일전날', '20261128': '휴일전날', '20261129': '평일', '20261130': '평일'}   # 되짚은 밤 → 밤 유형(유형마다 두 밤)
+NT = {'20261127': '휴일전날', '20261128': '휴일전날', '20261129': '평일', '20261130': '평일'}   # 재구성한 밤 → 밤 유형(유형마다 두 밤)
 rows = []
 nets = {nt: sim.Net(nt) for nt in set(NT.values())}
 for night, nt in NT.items():

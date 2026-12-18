@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """올빼미랩 콘솔 '노선 추가안' 탭 자료: data/console_plans.json 만들기
 사용: python build_console_plans.py <프로젝트 폴더> <out.json>   (1분 안쪽)
-- 안 비교(밤 유형별): 정밀 평가기 sim_v1의 밤별 값(결과메모/2단계_최적화_운행일)을 수요 × 1, k 0.25로 평균, 차이는 같은 밤 짝 차이.
+- 안 비교(밤 유형별): 정밀 평가기 sim_v1의 밤별 값(결과메모/2단계_최적화_운행일)을 수요 × 1, k 0.25로 평균, 차이는 같은 밤 대응 표본 차이.
   현행, 시간표만 및 공동 탐색 최종 안: scen_grid_final_he_fix 및 final_wd_rb(밤 51000~51799, 800벌)
   + 거점 기다리기: hold_holdout ..._k0.25_n1600_s71000(R1 − 없음, 밤 71000~72599). 최종 안 값에 기다리기 차이를 더해 씀(밤 묶음이 다름)
   운행 추가 +20~+160시간: scen_grid_cc1_supply(공동 탐색 곡선 jointgcc1_add*, 밤 91000~91399)
   목표 우선: scen_grid_jointgsopwe0t15_goal_*_n400의 joint(밤 13000~13399)
   운행비, 요금 수입 및 순비용: data/fare_offset.json(분담률 분석 탭과 같은 값, 밤 평균)
 - 거점 기다리기 정책: holds_cell_refine ..._z1.json(R1), 정류소는 02_가공데이터/2단계_최적화/routes.json(stops 순번 = 0부터)
-- 노선 추가안 R2 v2: out/eval5_op_p2(sens/decide_final.json, metrics.csv, first_1of1.csv 및 calib.json), 후보 out/pool5_v2,
+- 노선 추가안 R2 v2: out/eval5_op_p2(sens/decide_final.json, metrics.csv, first_1of1.csv, calib.json), 후보 out/pool5_v2,
   도로선 data/edge_geo.pkl(없는 구간은 정류소 직선).
   노선별 승차는 R2 평가기(rr_eval5_sens.detail_eval, 기본 설정)로 다시 셈: 합이 metrics.csv newroute_board와 같을 때만 씀.
-  v1과 견줌: out/eval5_op(같은 파일들), 후보 out/pool5.
+  v1과 비교: out/eval5_op(같은 파일들), 후보 out/pool5.
 - 반딧불이 연계: 결과메모/2단계_노선재설계/ 아래 반딧불이 연계 결과 표(ff_link.py가 만든 md) + out/rl_op_xg320p64k128_ff12_seed*/rl_결과.json(노선),
   반딧불이 정류소는 data/firefly.json. 연계 = 새 노선 정류소가 반딧불이 정류소 300m 안(scripts/rr/ff_link.py와 같은 뜻).
 시연용 계산값.
@@ -46,7 +46,7 @@ MET = ['J_user', 'mean_wait', 'p_wait_gt20', 'stranded', 'xfer_mean_wait']
 
 
 def grid(path, plans, ds=1.0, k=0.25):
-    """밤별 값 → 안마다 평균과 현행 대비 같은 밤 짝 차이(± se)"""
+    """밤별 값 → 안마다 평균과 현행 대비 같은 밤 대응 표본 차이(± se)"""
     d = pd.read_csv(path)
     d = d[(d.ds == ds) & (d.k == k)]
     seeds = sorted(d.seed.unique())
@@ -97,7 +97,7 @@ for nt, (kr, label, ftag, fin, hs) in NT.items():
     tag = f'goal_{kr}_goal_{kr}_cem_warm_st_base+nov+dlnn_{hs}_h5_on_{fin}'
     H = holdout(src(f'hold_{nt}', os.path.join(RES, f'hold_holdout_{tag}_k0.25_n1600_s71000_diff.csv')))
     HM = pd.read_csv(src(f'hold_mean_{nt}', os.path.join(RES, f'hold_holdout_{tag}_k0.25_n1600_s71000_mean.csv')), encoding='utf-8-sig').set_index('안')
-    # 최종 안 + 기다리기: 시간표 값(800밤) + 기다리기 차이(새 1600밤, 같은 시간표에서 R1 − 없음)
+    # 최종 안 + 기다리기 차이
     j = G1['pl_' + fin]
     hd = {'J_user': H['d_J_user'], 'mean_wait': H['d_mean_wait'], 'p_wait_gt20': H['d_p_wait_gt20'], 'stranded': H['d_stranded'],
           'xfer_mean_wait': H['d_xfer_mean_wait']}
@@ -233,7 +233,7 @@ def mrow(M, B):
     return q.iloc[0]
 
 
-# 노선별 승차: R2 평가기로 다시 셈(기본 설정, 15초쯤). 못 하면 비워 둠
+# 노선별 승차(못 하면 비워 둠)
 board, Lnew = {}, {nt: CAL[nt]['L_new_median'] for nt in NTS}
 try:
     os.environ.update({'RR_POP': 'v2', 'RR_PTS': 'pop', 'RR_EVAL_TAG': 'op_p2',
@@ -286,7 +286,7 @@ for B in ('10', '20', '40'):
     print('R2 +%s' % B, ', '.join(f"{routes[x['cid']]['A'].split()[-1]}↔{routes[x['cid']]['B'].split()[-1]}({x['n']})" for x in lst),
           budgets[B]['pct'], '%', '승차' if B in board else '')
 
-# v1과 견줌(동 쌍 기준)
+# v1과 비교(동 쌍 기준)
 pair = lambda rec: tuple(sorted((rec['A_nm'], rec['B_nm'])))
 v1cmp = {}
 for B in ('10', '20', '40'):

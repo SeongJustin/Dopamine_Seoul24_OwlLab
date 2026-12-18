@@ -13,8 +13,6 @@
 옮긴 노선의 J는 같은 목적식(쉼만 규칙으로)으로 전후를 셈(전 = 10분 쉼으로 센 그 안의 J).
 
 쓰기: python scripts/opt2/rest_law_fix.py <he|wd> <안1,안2,...> [--rule LAW_RT|LAW_OW|R15|R30] [--force] [--check]
-  --force  결과 파일이 이미 있어도 덮음(없으면 이미 있는 파일은 건드리지 않고 건너뜀)
-  --check  쓰지 않고, 이미 있는 결과 파일과 같은지만 봄(회귀 시험)
 출력: <OPT2_DATA>/scen_v6_<안><꼬리표>_<밤>.json: 꼬리표 LAW_RT '_law', LAW_OW '_lawow', R15 '_r15' 및 R30 '_r30'
   (고칠 것이 없으면 만들지 않음), <OPT2_LOGS>/rest_law_fix_<밤>.md(덧붙임)
 """
@@ -153,8 +151,7 @@ def main():
                 out[rt] = runs
                 continue
             new, moved, j0, j1, how = fix_route(o, net.r[rt], rt, runs, [(int(s), float(t)) for s, t in base[rt]], rule)
-            # 반올림하지 않음: 담금질 및 늦추기가 '앞 차 도착 + 쉼 = 다음 출발'로 딱 맞춘 출발은 소수 넷째 자리 반올림만으로도
-            # 규칙을 어김(확인: jointgsopwe0t15_goal_law 휴일전날 N30 148.00152 → 148.0015, 0.00002분 모자라 9대)
+            # 반올림하지 않음: 담금질 및 늦추기가 '앞 차 도착 + 쉼 = 다음 출발'로 딱 맞춘 출발은 소수 넷째 자리 반올림만으로도 규칙을 어길 수 있음
             out[rt] = [[s, float(t)] for s, t in new] if moved else [[s, t] for s, t in runs]
             if moved:
                 grp = sorted({x[0] for x in out[rt]})

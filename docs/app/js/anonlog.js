@@ -85,7 +85,7 @@
   }
 
   // ---------------- 기록 ----------------
-  const order = (xs) => { const ys = (xs || []).map((m) => (m === 'fbus' || m === 'abus' ? 'bus' : m)); return ORDER.filter((m) => ys.includes(m)); };   // 반딧불이와 새벽 자율주행은 '버스'로 셈(서버 수단 목록 그대로)
+  const order = (xs) => { const ys = (xs || []).map((m) => (m === 'fbus' || m === 'abus' ? 'bus' : m)); return ORDER.filter((m) => ys.includes(m)); };   // 반딧불이와 새벽 자율주행은 '버스'로 계산(서버 수단 목록 그대로)
   const slot = (min) => { const m = ((Math.floor(min) % 1440) + 1440) % 1440, h = Math.floor(m / 60); return `${pad(h)}:${m % 60 < 30 ? '00' : '30'}`; };
   let pending = null, lastKey = null, timer = null, chain = Promise.resolve();
 

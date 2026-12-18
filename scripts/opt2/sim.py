@@ -1,7 +1,7 @@
 """2단계 최적화: 심야버스 평가기(시뮬레이터)
 
 한 밤을 분 단위로 모사함. 노선끼리 갈아타기는 없음(갈아타기 및 연결 기다리기는 sim_v1.py).
-- 버스: 한 바퀴(출발 정류소 → 루프를 돌아 출발 정류소로 돌아옴). 구간 시간 = 노선, 구간 및 시간대 중앙값 × 차량 계수 × 구간 흔들림
+- 버스: 한 바퀴(출발 정류소 → 루프를 돌아 출발 정류소로 돌아옴). 구간 시간 = 노선, 구간 및 시간대 중앙값 × 차량 계수 × 구간 변동
   (로그정규, 85% 값으로 폭을 맞춤). TOPIS 구간 시간에 보통 정차가 이미 들어 있어(로거 한 바퀴 시간과 중앙값 비 1.02),
   정차는 승차 1명당 0.03분만 더함. 정원 넘으면 못 태움.
 - 제어(선택): 간격 지키기: 통제 정류소에서 앞 차 출발 뒤 α × 계획 간격이 안 됐으면 기다림(최대 hold_max분).
@@ -18,7 +18,7 @@ import numpy as np, pandas as pd
 
 
 def _bus_sd(sigma_v, noise_k):
-    """버스 한 대의 바퀴 전체 배율(vf) 흔들림 크기. 평가기 검증(e4_validate.py)에서 실측 12밤의 바퀴 시간 흔들림이 k 0.25 평가기의 약 2배로 나와
+    """버스 한 대의 바퀴 전체 배율(vf) 변동 크기. 평가기 검증(e4_validate.py)에서 실측 12밤의 바퀴 시간 변동이 k 0.25 평가기의 약 2배로 나와
     OPT2_BUS_SD(예 0.028)를 주면 k와 따로 그 값을 씀(민감도 변형). 없으면 sigma_v × noise_k(기본): 어느 쪽이든 난수 흐름은 같음"""
     v = os.environ.get('OPT2_BUS_SD')
     return float(v) if v else sigma_v * noise_k
@@ -116,7 +116,7 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
     rng0 = np.random.default_rng(seed)
     pax_rows, bus_rows, pass_rows = [], [], []
     # route_rng: 노선마다 승객용 및 버스용 난수를 seed와 노선 이름으로 따로 정함 → 다른 노선 운행 수 및 순서와 무관한 같은 승객
-    # dep_sd: 차고지 출발 흔들림(분, 정규): 모든 안에 똑같이 줌(dep_sd_by_route가 있으면 노선별)
+    # dep_sd: 차고지 출발 변동(분, 정규): 모든 안에 똑같이 줌(dep_sd_by_route가 있으면 노선별)
     for rt in (routes or (sorted(scen.keys()) if route_rng else scen.keys())):
         runs = sorted(scen[rt], key=lambda x: x[1])
         if not runs:
@@ -193,10 +193,10 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
         nb = len(runs)
         vf = np.exp(brng.normal(0, _bus_sd(sigma_v, noise_k), nb)) if noise_k > 0 else np.ones(nb)
         Zseg = None
-        if route_rng:                                       # 늘 표준정규를 뽑고 크기만 곱함 → 출발 흔들림 크기가 안마다 달라도(현행은 남은 흔들림만) 같은 난수 흐름
-            dsd = dep_sd_by_route.get(rt, dep_sd) if dep_sd_by_route is not None else dep_sd   # 시간표가 현행과 같은 노선은 현행의 남은 흔들림
+        if route_rng:                                       # 늘 표준정규를 뽑고 크기만 곱함 → 출발 변동 크기가 안마다 달라도(현행은 남은 변동만) 같은 난수 흐름
+            dsd = dep_sd_by_route.get(rt, dep_sd) if dep_sd_by_route is not None else dep_sd   # 시간표가 현행과 같은 노선은 현행의 남은 변동
             ddep = brng.standard_normal(nb) * dsd
-            Zseg = brng.standard_normal((nb, N + 1))        # 버스 및 구간별 구간 흔들림을 미리 뽑음(사건 순서가 바뀌어도 같은 버스는 같은 흔들림)
+            Zseg = brng.standard_normal((nb, N + 1))        # 버스 및 구간별 구간 변동을 미리 뽑음(사건 순서가 바뀌어도 같은 버스는 같은 변동)
         else:
             ddep = brng.normal(0, dep_sd, nb) if dep_sd > 0 else np.zeros(nb)
         onboard = [dict() for _ in range(nb)]           # 내릴 곳 → 인원 목록
@@ -248,7 +248,7 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
             if step < N:
                 last_dep[i] = tdep
                 k_seg = i
-                # noise_k: 구간 흔들림 크기 배율(평가기 맞춤용, 1이면 자료의 구간 흔들림(버스 몫을 뺀 것) 그대로)
+                # noise_k: 구간 변동 크기 배율(평가기 맞춤용, 1이면 자료의 구간 변동(버스 몫을 뺀 것) 그대로)
                 sd_seg = noise_k * max(r['sig'][k_seg, hour_index(tdep)] ** 2 - sigma_v ** 2, 0.0004) ** 0.5
                 if Zseg is not None:
                     tt = r['med'][k_seg, hour_index(tdep)] * vf[b] * (math.exp(sd_seg * Zseg[b, step]) if sd_seg > 0 else 1.0)

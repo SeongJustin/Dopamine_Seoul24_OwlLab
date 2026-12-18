@@ -1,12 +1,12 @@
 """v6 시나리오 평가: 현행과 시간표 안들(data/scen_v6_<안>_<밤>.json, 안 = tt, fixed, add20~add160, goal, goal_nopre, goal_lead10 및 goal_ext 중 있는 것)을
 같은 난수로 평가기(sim.simulate)에서 견줌
- - Net(speed=True), 노선별 같은 난수(구간 흔들림도 버스 및 구간마다 미리 뽑음 → 안끼리 같은 흔들림), 정차 0
+ - Net(speed=True), 노선별 같은 난수(구간 변동도 버스 및 구간마다 미리 뽑음 → 안끼리 같은 변동), 정차 0
  - 승객 도착 창을 현행 시간표로 고정(win_scen = 현행) → 시간표를 바꿔도 승객은 지금 시각대로 나옴. 못 탄 승객(stranded)을 표에 넣음.
- - 출발 흔들림 σ = 두 밤 짝 차이로 다시 잰 1.1분(data/dep_jitter_v4.json). 현행은 여러 밤 중앙값이라 이미 흔들림 일부를 품고 있어
+ - 출발 변동 σ = 두 밤 짝 차이로 다시 잰 1.1분(data/dep_jitter_v4.json). 현행은 여러 밤 중앙값이라 이미 변동 일부를 품고 있어
    남은 몫 σ × √(1 − 1/m)만 줌(m = 현행을 만든 밤 수; 한 밤이면 0). σ를 인자로 바꿔 민감도를 볼 수 있음(예 2.4분).
- - 흔들림 방식: std = 시간표가 현행과 같은 노선은 남은 몫, 바뀐 노선만 σ(보수적, 기본),
-   eq = 현행을 포함해 모든 안 및 모든 노선에 같은 흔들림(비대칭 없앤 대조: 보호 선택에 씀).
- - 구간 흔들림 k = 0.25와 0.5(결과를 범위로). 첫차 전 도착 폭 lead를 바꿔 민감도를 볼 수 있음.
+ - 변동 방식: std = 시간표가 현행과 같은 노선은 남은 몫, 바뀐 노선만 σ(보수적, 기본),
+   eq = 현행을 포함해 모든 안 및 모든 노선에 같은 변동(비대칭 없앤 대조: 보호 선택에 씀).
+ - 구간 변동 k = 0.25와 0.5(결과를 범위로). 첫차 전 도착 폭 lead를 바꿔 민감도를 볼 수 있음.
  - 현행보다 나빠지는 노선: 노선별 같은 짝 차이가 max(한도, 2 × 표준오차)를 넘으면(평균 대기 0.1분, 20분 초과 0.5%p, 못 탄 승객 1명,
    꽉 찬 차 지나침 2명). 기본 난수 40벌.
 결과: <OPT2_LOGS>/eval_v6_<밤>_k<k>.csv(안별 평균), eval_v6_diff_<밤>_k<k>.csv, eval_v6_routes_<밤>_k<k>.csv 및 eval_v6_worse_<밤>.json
@@ -38,7 +38,7 @@ def dep_sigma(ntype, sigma=None):
 
 
 def dep_map(scen, base, sig, sig_base):
-    """노선별 출발 흔들림: 시간표가 현행과 똑같은 노선은 현행의 남은 몫(sig_base), 바뀐 노선은 sig: 바뀌지 않은 노선이 흔들림 차이만으로
+    """노선별 출발 변동: 시간표가 현행과 똑같은 노선은 현행의 남은 몫(sig_base), 바뀐 노선은 sig: 바뀌지 않은 노선이 변동 차이만으로
     나빠 보이지 않게(공정한 비교를 노선 단위로)"""
     out = {}
     for rt, runs in scen.items():
@@ -78,7 +78,7 @@ if __name__ == '__main__':
     base = load(f"scen_v6_base_{ntype}")
     t0 = time.time()
     if mode == 'eq':
-        sig_base = sig                                                   # 흔들림 같게(현행도 안과 같은 σ)
+        sig_base = sig                                                   # 변동 같게(현행도 안과 같은 σ)
     out = {'dep_sigma': sig, 'dep_sigma_base': round(sig_base, 3), 'nights': opt_v4.NIGHTS[ntype], 'mode': mode, 'seeds': [s0, s0 + ns - 1], 'lead': lead}
     print(ntype, '출발 흔들림: 안', sig, '분 / 현행(남은 몫)', round(sig_base, 2), '분, 현행을 만든 밤', opt_v4.NIGHTS[ntype], '| 첫차 전 도착 폭', lead, '분 | 난수', s0, '~', s0 + ns - 1, '| 흔들림 방식', mode, flush=True)
     for k in ks:

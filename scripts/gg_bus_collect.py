@@ -11,8 +11,8 @@
 - --near 및 --per: 대상에서 이 거리(m, GBIS distance) 안의 정류소를 가까운 순으로 --per곳까지만 경유 노선을 물음(미정차 및 경유 표시 정류소는 묻지 않음)
 - --seoul-keep: 서울 밖에 서는 서울 버스 노선 목록 csv(첫 열 노선 이름). 서울 노선은 노선 정보가 없어
   늘 노선 정보를 묻지 않고, 이 목록이 있으면 목록에 없는 서울 노선은 경유 정류소도 받지 않음
-- 호출 어림: 주변 정류소(대상마다 1) + 경유 노선(정류소마다 1) + 새 노선(경기 등은 2, 서울 노선은 노선 정보가 없어 경유 정류소만 1).
-  주변 정류소 및 경유 노선을 받은 뒤 어림이 --budget을 넘으면 우선이 낮은 대상부터 뺌. 실제 호출(다시 하기 포함)은 --max-calls를 넘지 않음
+- 호출 수 근사치: 주변 정류소(대상마다 1) + 경유 노선(정류소마다 1) + 새 노선(경기 등은 2, 서울 노선은 노선 정보가 없어 경유 정류소만 1).
+  주변 정류소 및 경유 노선을 받은 뒤 근사치가 --budget을 넘으면 우선이 낮은 대상부터 뺌. 실제 호출(다시 하기 포함)은 --max-calls를 넘지 않음
 - --dry: 대상과 설정만 찍고 끝(API를 부르지 않고 키도 읽지 않음). 결과 폴더는 <날짜><suffix>, 요약 메모는 gg_bus_collect_결과<suffix>.txt
 - 경기도 버스정보(GBIS) 공공데이터 API 3종
   ① 주변 정류소: busstationservice/v2/getBusStationAroundListv2 (x, y, 반경 500m 고정): 남태령역 및 복정역 좌표
@@ -217,10 +217,10 @@ def main_targets():
     os.makedirs(os.path.dirname(MEMO), exist_ok=True)
     open(MEMO, 'w', encoding='utf-8').write('')
     log(f'=== 경기도 버스 노선 받기(대상 목록): 대상 {len(T)}곳 중 받을 곳 {len(get)}곳, 앞서 받은 정류소 {len(kvia)}, 노선 {len(kroutes)}'
-        f', 정류소 {NEAR:.0f}m 안 {PER}곳까지, 서울 노선 목록 {len(keep) if keep is not None else "없음"}, 어림 상한 {BUDGET}, 호출 상한 {MAX_CALLS} ===')
+        f', 정류소 {NEAR:.0f}m 안 {PER}곳까지, 서울 노선 목록 {len(keep) if keep is not None else "없음"}, 근사치 상한 {BUDGET}, 호출 상한 {MAX_CALLS} ===')
     for t in get:
         log(f"   우선 {t['prio']:g} {t['name']} ({t['x']:.6f}, {t['y']:.6f})")
-    log(f'   어림(받기 전): ① {len(get)} + ② 많아야 {len(get) * PER if PER < 99 else "?"} + 새 노선마다 2(서울 노선 0~1)')
+    log(f'   근사치(받기 전): ① {len(get)} + ② 많아야 {len(get) * PER if PER < 99 else "?"} + 새 노선마다 2(서울 노선 0~1)')
     if DRY:
         log('(--dry: 부르지 않고 끝)')
         return 0
@@ -260,7 +260,7 @@ def main_targets():
             cand.sort(key=lambda z: z[0])
             pick_st[id(t)] = [(sid, row) for _, sid, row in cand[:PER]]
             log(f"① {t['name']} 500m 안 정류소 {len(rs)}곳 → 경유 노선을 물을 곳 {len(pick_st[id(t)])}곳 ({st})")
-        # ② 경유 노선: 우선 순서로, 새 노선까지 받으면 어림 상한을 넘는 대상부터 뺌
+        # ② 경유 노선: 우선 순서로, 새 노선까지 받으면 근사치 상한을 넘는 대상부터 뺌
         via, routes, kept = [], {}, []
         asked = {}
         def need():
@@ -271,7 +271,7 @@ def main_targets():
             new = [sid for sid, _ in pick_st[id(t)] if sid not in asked and sid not in kvia]
             if TRIES + len(new) + need() > BUDGET:
                 status[id(t)] = '예산'
-                log(f"   {t['name']}: 경유 노선 {len(new)}회 + 받을 노선 {need()}회면 어림 {TRIES + len(new) + need()}회 > {BUDGET}: 여기서부터 뺌")
+                log(f"   {t['name']}: 경유 노선 {len(new)}회 + 받을 노선 {need()}회면 근사치 {TRIES + len(new) + need()}회 > {BUDGET}: 여기서부터 뺌")
                 break
             for sid, row in pick_st[id(t)]:
                 if sid in asked or sid in kvia:
@@ -291,7 +291,7 @@ def main_targets():
             more = sum(cost(m) for m in add.values())
             if TRIES + need() + more > BUDGET:
                 status[id(t)] = '예산'
-                log(f"   {t['name']}: 새 노선 {len(add)}개({more}회)까지 받으면 어림 {TRIES + need() + more}회 > {BUDGET}: 여기서부터 뺌")
+                log(f"   {t['name']}: 새 노선 {len(add)}개({more}회)까지 받으면 근사치 {TRIES + need() + more}회 > {BUDGET}: 여기서부터 뺌")
                 break
             routes.update(add)
             kept.append(t)

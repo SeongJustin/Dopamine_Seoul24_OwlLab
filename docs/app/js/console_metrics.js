@@ -1,9 +1,9 @@
 // 올빼미랩 콘솔: 성과 지표(시범 효과 이중차분 포함)와 현장 조건(미리 계산한 값으로 바로 답하기)
 // 자료: data/console_metrics.json, data/fare_offset.json, data/did_demo.csv, data/holidays.json
 // console.js 뒤에 불러야 함(S, C, D, map, lyr, render, drawDongs, setLegend, esc, fmt를 씀).
-// 두 탭(metrics, cond)은 console.js render()의 덧붙인 탭 갈고리(window.CONSOLE_EXT)로 그림.
+// 두 탭(metrics, cond)은 console.js render()의 덧붙인 탭 훅(window.CONSOLE_EXT)로 그림.
 // 이중차분은 scripts/opt2/did_eval.py와 같은 식과 같은 난수(mulberry32)라 같은 입력이면 같은 값.
-// 현장 조건은 evalScenario(cond) 하나로 셈:
+// 현장 조건은 evalScenario(cond) 하나로 계산:
 //   cond = { nt: 'wd'|'he', scale: 1~1.4, cancel: 0~0.1, add: 0~160(버스 운행 시간), month: 'base'|'cy12'|'YYYYMM', plan: 'final'|'tt' }
 //   결과 = { cond, kind: 'grid'|'interp'|'approx', base: {지표: 값}, plan: {지표: 값}, cost: {...}|null }
 //   서버에 붙일 때는 window.OLB_SCENARIO_URL에 주소를 넣으면 cond를 POST로 보내고 같은 꼴의 결과(JSON)를 받아 씀.
@@ -11,9 +11,9 @@
 //   콘솔이 열릴 때 data/api.json을 한 번 읽음(js/anonlog.js의 OwlApi.caps와 같은 방식: Capacitor, file://에서는 묻지 않음,
 //   실패하면 조용히 정적 모드). 정적 실행(serve.py, 윈도우 앱, 안드로이드)은 빈 목록이라 아무것도 바뀌지 않음.
 //   - 'scenario'가 있고 OLB_SCENARIO_URL이 비어 있으면 '/api/scenario'로 둠. 서버 답이 실패하면(4초 초과, HTTP 오류, 꼴이 다름)
-//     그 셈은 브라우저 안 evalScenario로 하고, 30초 동안은 서버를 부르지 않음. '달마다' 표는 늘 브라우저 셈.
+//     그 계산은 브라우저 안 evalScenario로 하고, 30초 동안은 서버를 부르지 않음. '달마다' 표는 늘 브라우저 계산.
 //   - 'eval'이 있으면(127.0.0.1로 연 시연 서버만) 현장 조건 칸 아래 '직접 계산(서버)' 단추: 누를 때만 POST /api/eval →
-//     2초마다 GET /api/eval/<번호> → done이면 결과(kind 'run')를 콘솔 셈 값(ref)과 나란히. 운행 추가는 직접 계산 격자
+//     2초마다 GET /api/eval/<번호> → done이면 결과(kind 'run')를 콘솔 계산 값(ref)과 나란히. 운행 추가는 직접 계산 격자
 //     (0, 20, 40, 60, 80, 120, 160)의 가장 가까운 값으로 맞춰 보냄(같은 거리면 큰 쪽). 한 번에 하나, 기다리는 동안 다른 조작은 그대로.
 'use strict';
 (function () {
@@ -25,7 +25,7 @@
     if (M) return;
     if (!loading) {
       const get = (u) => fetch(u, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); });
-      // console_plans.json: 20분 초과 대기 지표의 현행 및 증편 +40시간 값을 '개선안 비교' 탭과 같은 셈(compare.*.rows base, cc40)으로 보이려고
+      // console_plans.json: 20분 초과 대기 지표의 현행 및 증편 +40시간 값을 '개선안 비교' 탭과 같은 계산(compare.*.rows base, cc40)으로 보이려고
       loading = Promise.all([get('data/console_metrics.json'), get('data/fare_offset.json').catch(() => null), get('data/holidays.json').catch(() => null), get('data/console_plans.json').catch(() => null), get('data/console_plan_xfer.json').catch(() => null)])
         .then(([m, f, h, p, x]) => { M = m; FA = f; PL = p; XF = x; HOL = new Set(h && h.days ? Object.keys(h.days) : []); HOLN = (h && h.days) || {}; })
         .catch((e) => { loading = null; throw e; });
@@ -34,7 +34,7 @@
   }
   function failBox(id, e) { const b = $(id); if (b) b.innerHTML = `<p class="note err">자료를 불러오지 못했습니다: ${esc(e)}</p>`; }
 
-  // ---------------- 탭 갈고리(console.js render의 window.CONSOLE_EXT) ----------------
+  // ---------------- 탭 훅(console.js render의 window.CONSOLE_EXT) ----------------
   let myLegend = null;
   function legendMine(html) { setLegend(html); myLegend = legend; }
   window.CONSOLE_EXT = window.CONSOLE_EXT || {};
@@ -48,7 +48,7 @@
     };
   }
 
-  // ---------------- 이중차분(did_eval.py와 같은 셈) ----------------
+  // ---------------- 이중차분(did_eval.py와 같은 계산) ----------------
   const W_NT = { wd: 5, he: 2 }, Z95 = 1.96;
   const COLS = { night: ['밤', 'night', 'date', '날짜'], unit: ['노선', 'unit', 'route', '단위'], group: ['구분', 'group', '무리'],
     value: ['값', 'value', '지표값'], period: ['시기', 'period'], nt: ['밤유형', '밤 유형', 'nt', 'daytype'], metric: ['지표', 'metric'] };
@@ -106,7 +106,7 @@
     }
     const miss = ['night', 'unit', 'group', 'value'].filter((k) => !(k in col)).map((k) => COLS[k][0]);
     if (miss.length) return { rows: [], error: '필수 열이 없습니다: ' + miss.join(', ') };
-    // 뺀 행은 까닭별로 셈. '시기' 값이 틀린 행, 밤과 노선과 지표가 모두 같은 행이 두 번 나온 것, 음수 값도 뺌
+    // 뺀 행은 까닭별로 계산. '시기' 값이 틀린 행, 밤과 노선과 지표가 모두 같은 행이 두 번 나온 것, 음수 값도 뺌
     // 칸 수가 머리글보다 많은 행(따옴표 없는 '2,100' 등)은 칸이 밀려 빼고, 까닭마다 첫 행 번호를 같이
     const rows = []; let skip = 0; const why = { 칸수: 0, 날짜: 0, 구분: 0, 값: 0, 시기: 0, 중복: 0, 음수: 0 }, whyAt = {}, seen = new Set(), seenV = new Map(); let dupDiff = 0;
     for (let ri = 1; ri < rd.length; ri++) {
@@ -299,7 +299,7 @@
   // 지금 값 아래 짧은 기준(두 값이면 어느 밤인지, 범위면 무엇의 범위인지). 숫자는 자료(now_sub, nights)에서만 가져옴
   // 지표 이름: 자료(console_metrics.json)의 name은 그대로 두고 화면에서만 실무 용어로 바꿈
   // ride는 시범 구간 정류소만 센 값: 아래 시범 효과 표(노선 전체 승차)와 범위가 달라 이름에 '정류소'
-  // 행정동 7곳은 '시범 지역'(구간, 구역 섞어 쓰지 않음), 남태령과 복정은 '시범 역', '모형' 대신 다른 탭과 같은 '정밀 평가'
+  // 행정동 7곳은 '시범 지역'(구간, 구역 섞어 쓰지 않음), 남태령과 복정은 '시범 역', 평가 이름은 다른 탭과 같은 '정밀 평가'
   // '혼잡' 비율의 분모(위치 기록)를 이름에
   const IND_NAME = { gap30: '30분 이상 비는 역(일반 버스 포함)', wait20: '환승 후 20분 초과 대기', ride: '시범 정류소 승차', crowd: 'N15 혼잡 비율', cv: '배차간격 변동계수', users: '막차계산기 이용자', night_pop: '주요 장소 인구' };   // 뜻은 산정 기준
   const mm = (xs) => (xs.length ? [Math.min(...xs), Math.max(...xs)] : null);
@@ -331,7 +331,7 @@
   const manP = (s) => '약 ' + String(s).split(', ').map((x) => fmt(Number(x.replace(/,/g, '')) / 10000, 1) + '만').join(' / ');
   // 20분 초과 대기: 현행과 목표(증편 +40시간/밤)를 '개선안 비교' 탭과 같은 값(console_plans.json)으로, 없으면 자료 글 그대로
   function wait20Plans() {
-    // 개선안 비교 표의 '환승 후 20분 초과'(console_plan_xfer.json xfer_p20)와 같은 값, 같은 셈: 별도 시뮬레이션 줄은 그 밤 묶음 현행 대비 차이를 표 현행에 더함(console_plans.js shownV)
+    // 개선안 비교 표의 '환승 후 20분 초과'(console_plan_xfer.json xfer_p20)와 같은 값, 같은 계산: 별도 시뮬레이션 줄은 그 밤 묶음 현행 대비 차이를 표 현행에 더함(console_plans.js shownV)
     const pw = (nt, id) => {
       const x = XF && XF[nt], c = PL && PL.compare && PL.compare[nt], r = c && Array.isArray(c.rows) ? c.rows.find((y) => y.id === id) : null;
       const v = x && x.rows && x.rows[id], b0 = x && x.rows && x.rows.base;
@@ -432,7 +432,7 @@
     if (R.error) return clear(`${tag}<span class="err">${esc(DS.demo ? (DS.start ? '시행일 형식 오류' : '시행일을 넣어 주세요') : someCol ? "'시기' 칸이 빈 행이 있습니다: 전, 후를 채우거나 시행일을 넣어 주세요" : R.error)}</span>`);
     // 가상 자료는 파일 이름, 행 수 대신 무엇을 넣었는지만. 늘린 날은 자료의 시행일(시행일 칸을 바꿔도 자료는 그대로)
     // 위 카드(시범 지역 정류소 승차)와 다른 지표임을 밝힘
-    // 뺀 행은 칸과 고칠 법으로, 셈한 노선을 밝힘, 시기 열로 나눴으면 '후'가 시작한 밤
+    // 뺀 행은 칸과 고칠 법으로, 계산한 노선을 밝힘, 시기 열로 나눴으면 '후'가 시작한 밤
     // 괄호 안에 덧붙임(괄호가 두 번 붙지 않게)
     const addIn = (s, x) => (!x ? s : s.endsWith(')') ? `${s.slice(0, -1)}, ${x})` : `${s}(${x})`);
     const HOW = { 칸수: '칸이 머리글보다 많은 행 n개(숫자 속 쉼표는 따옴표로)', 날짜: '날짜 칸 n행(2027-03-04 꼴로)', 구분: '구분 칸 n행(시범, 대조)', 값: '값 칸 n행(빈칸, 숫자 아님)', 시기: '시기 칸 n행(전, 후)', 중복: '중복 n행', 음수: '음수 n행' };
@@ -486,7 +486,7 @@
       const cl = isLog ? v.pct_ci : v.ci, wk = noCI.has(k) || !cl || (cl[0] <= 0 && cl[1] >= 0) || trK.has(k) || (k === 'all' && trK.size > 0);
       return `<tr class="${k === 'all' ? 'sum' : ''}${wk ? ' weak' : ''}"${wk ? ' title="신뢰구간이 0을 포함하거나 없음, 또는 시행 전 추세 주의: 판정에 쓰지 않음"' : ''}><td>${NM[k]}</td><td><b>${cell(v)}</b></td><td>${ci}</td><td>${fmt(v.n_pre)}, ${fmt(v.n_post)}</td></tr>`;
     }).join('');
-    // 가상 자료의 지표는 노선 전체 승차: 위 '시범 구간 정류소 승차'와 범위가 다름을 이름에
+    // 가상 자료의 지표 이름(노선 전체 승차)
     $('#mDidUnit').textContent = R.metric ? `${DS.demo ? '전 구간 ' : ''}${R.metric}${DS.demo ? ', 명/밤' : ''}` : '';
     mt.innerHTML = ['wd', 'he'].map((k) => {
       const v = R.by[k];
@@ -532,7 +532,7 @@
     const both = [...gOf].filter(([, g]) => g.size > 1).map(([u]) => u).sort();
     const planT = new Set(M.pilot.routes || []), offPlan = [...gOf].filter(([u, g]) => planT.has(u) && g.has('C') && !g.has('T')).map(([u]) => u).sort();
     const prePost = perOut;
-    // 같은 밤에 밤유형, 시기가 다른 행: 밤마다 몇 행이 어떤 값인지, 첫 행 값으로 셈(did_eval.py와 같음)
+    // 같은 밤에 밤유형, 시기가 다른 행: 밤마다 몇 행이 어떤 값인지, 첫 행 값으로 계산(did_eval.py와 같음)
     // 계획 시범 노선이 이 지표 줄에 없으면(지표 이름이 조금 다르면 빠짐)
     const planMiss = isTpl || DS.demo ? [] : (M.pilot.routes || []).filter((u) => !offPlan.includes(u) && !used.some((r) => r.unit === u && r.group === 'T'));
     const otherM = [...new Set(P.rows.filter((r) => planMiss.includes(r.unit) && r.metric !== R.metric).map((r) => r.metric))];
@@ -603,7 +603,7 @@
   }
 
   // ---------------- 서버(있을 때만, 머리 주석) ----------------
-  // 콘솔은 js/anonlog.js를 부르지 않으므로 같은 셈의 OwlApi.caps()를 둠(먼저 읽힌 console_layers.js가 이미 뒀으면 그것을 씀, 한 번만 물음)
+  // 콘솔은 js/anonlog.js를 부르지 않으므로 같은 계산의 OwlApi.caps()를 둠(먼저 읽힌 console_layers.js가 이미 뒀으면 그것을 씀, 한 번만 물음)
   if (!window.OwlApi) {
     let p = null;
     window.OwlApi = {
@@ -671,7 +671,7 @@
         d0 = at(Gb[fam][m], sx, c, K) - at(Gb[fam][m], r, 0, K) + Gb[fam][m][0][0] + ((mo[fam][m] - mo.base[m]) - (ref[fam][m] - ref.base[m]));
       }
       // 운행 늘린 몫: 8~10월 격자에서 운행 a시간 안 − +0 안(a 사이는 꺾은선)
-      // 증편 몫은 격자 안(수요 ×1.00 이상)에서만 셈: 수요가 낮은 달(r < 1)에 아래로 늘이면 만차 통과가 +93처럼 뒤집힘
+      // 증편 몫은 격자 안(수요 ×1.00 이상)에서만 계산: 수요가 낮은 달(r < 1)에 아래로 늘이면 만차 통과가 +93처럼 뒤집힘
       const si = Math.max(sx, K.S[0]), inc = lin(K.A, K.A.map((lv, k) => (k ? at(e.add[fam][k - 1][m], si, c, K) - at(Gb[fam][m], si, c, K) : 0)), a);
       let pv = b + d0 + inc;
       if (m === 'p_wait_gt20') { b = clamp(b, 0, 1); pv = clamp(pv, 0, 1); } else { b = Math.max(0, b); pv = Math.max(0, pv); }
@@ -687,8 +687,8 @@
     } else out.cost = null;
     return out;
   }
-  // '현장 조건(evalScenario)' 표지부터 이 함수 이름 앞까지는 node로 따로 돌려 서버 셈과 견줄 수 있게 바깥(window 등)을 쓰는 줄을 두지 않음
-  // → { R: 결과, src: 'local'(서버 주소 없음) | 'server' | 'fallback'(서버 답 실패 → 브라우저 셈) }
+  // '현장 조건(evalScenario)' 표지부터 이 함수 이름 앞까지는 node로 따로 돌려 서버 계산과 견줄 수 있게 바깥(window 등)을 쓰는 줄을 두지 않음
+  // → { R: 결과, src: 'local'(서버 주소 없음) | 'server' | 'fallback'(서버 답 실패 → 브라우저 계산) }
   async function runScenario(cond) {
     const u = window.OLB_SCENARIO_URL;
     if (!u) return { R: evalScenario(cond), src: 'local' };
@@ -768,13 +768,13 @@
   }
   // 꼬리표 이름의 뜻은 탭 위 '산정 기준'
   const KIND = { grid: ['', 'ok'], interp: ['추정(사이값)', 'pl', '미리 계산한 두 조건 사이를 이어 낸 값'], approx: ['추정(월 수요 환산)', 'md', '8~10월 결과를 그 달 심야 수요 비율로 옮긴 값'], run: ['서버 계산', 'ok'] };   // approx는 표의 '(추정)'과 같은 말로
-  // 셈한 곳: 브라우저만(정적 모드)이면 아무것도 덧붙이지 않음
+  // 계산한 곳: 브라우저만(정적 모드)이면 아무것도 덧붙이지 않음
   const SRC_TXT = { local: () => '', server: () => '서버', fallback: () => `브라우저(서버 응답 없음: ${esc(SRV.err)})` };
   // 탭마다 같은 항목의 숫자가 같도록 대기, 20분 초과 대기, 미승차, 환승 대기를 '개선안 비교' 탭 값에 맞춤.
   // 2026-08~10, 수요 ×1.00, 결행 0%에서는 개선안 비교 표의 값(현행, 추천 시간표, 시간표만, 증편은 그 표의 증편 줄 사이 꺾은선) 그대로,
-  // 조건(수요, 결행, 기준월)을 바꾸면 출발 불규칙 모의 운행(evalScenario)에서 잰 변화율을 곱함. 운행횟수, 차량 운행시간, 만차 통과는 모의 운행 값 그대로.
+  // 조건(수요, 결행, 기준월)을 바꾸면 출발 불규칙 시뮬레이션(evalScenario)에서 측정한 변화율을 곱함. 운행횟수, 차량 운행시간, 만차 통과는 시뮬레이션 값 그대로.
   const ANC_M = ['mean_wait', 'p_wait_gt20', 'stranded', 'xfer_mean_wait'];
-  function plansV(nt, id, m) {   // 개선안 비교 표에 보이는 값(console_plans.js shownV, 20분 초과 대기는 성과지표 탭 wait20Plans와 같은 셈)
+  function plansV(nt, id, m) {   // 개선안 비교 표에 보이는 값(console_plans.js shownV, 20분 초과 대기는 성과지표 탭 wait20Plans와 같은 계산)
     const c = PL && PL.compare && PL.compare[nt], rows = c && Array.isArray(c.rows) ? c.rows : null;
     const r = rows && rows.find((y) => y.id === id), b = rows && rows.find((y) => y.id === 'base');
     if (!r || !b) return null;
@@ -790,7 +790,7 @@
   }
   const ANC_ADD = [[0, 'joint'], [20, 'cc20'], [40, 'cc40'], [80, 'cc80'], [160, 'cc160']];   // 추천 시간표 + 증편 = 개선안 비교의 '증편 +n시간/밤' 줄
   function planAnchor(nt, fam, add, m) {
-    if (fam === 'tt') return plansV(nt, 'tt', m);   // 시간표만 + 증편은 표에 줄이 없어 아래에서 모의 운행 변화율로
+    if (fam === 'tt') return plansV(nt, 'tt', m);   // 시간표만 + 증편은 표에 줄이 없어 아래에서 시뮬레이션 변화율로
     const pts = ANC_ADD.map(([a, id]) => [a, plansV(nt, id, m)]);
     if (pts.some(([, v]) => v == null)) return null;
     const a = clamp(add, 0, 160);
@@ -805,7 +805,7 @@
     const sc = (v, v0, a) => (Math.abs(v0) > 1e-9 ? a * v / v0 : a + (v - v0));
     for (const m of ANC_M) {
       const ab = plansV(nt, 'base', m), ap = planAnchor(nt, fam, c.add, m);
-      if (ab == null || ap == null) return R;   // 자료가 없으면 모의 운행 값 그대로
+      if (ab == null || ap == null) return R;   // 자료가 없으면 시뮬레이션 값 그대로
       let b = sc(R.base[m], S0.base[m], ab), p = sc(R.plan[m], S0.plan[m], ap);
       if (m === 'p_wait_gt20') { b = clamp(b, 0, 1); p = clamp(p, 0, 1); } else { b = Math.max(0, b); p = Math.max(0, p); }
       out.base[m] = b; out.plan[m] = p;
@@ -813,7 +813,7 @@
     return out;
   }
   const evalA = (cond) => anchorR(evalScenario(cond));
-  // 추정 오차(모의 운행 단위)도 같은 비율로(현행 8~10월 값 기준)
+  // 추정 오차(시뮬레이션 단위)도 같은 비율로(현행 8~10월 값 기준)
   function ancF(nt, m) {
     const a = plansV(nt, 'base', m), s = evalScenario({ nt, plan: 'final', scale: 1, cancel: 0, month: 'base', add: 0 }).base[m];
     return a != null && s > 1e-9 ? a / s : 1;
@@ -861,7 +861,7 @@
       [`${fmt(P.stranded, 0)}<small>명</small>`, inErr(dS, es) ? 0 : dS, '미승차', dd(dS, 0, '명') + (inErr(dS, es) ? ER : ''), false],
     ];
     const dimS = apx && es >= P.stranded;   // 추정 오차가 값보다 크면 판정 줄을 내지 않음
-    const mr = (x) => Math.round(x / 1e4), mS = (x) => `${x < 0 ? '−' : ''}${fmt(Math.abs(x), 0)}`;   // 만 원 단위로 반올림한 값끼리 셈
+    const mr = (x) => Math.round(x / 1e4), mS = (x) => `${x < 0 ? '−' : ''}${fmt(Math.abs(x), 0)}`;   // 만 원 단위로 반올림한 값끼리 계산
     // 비용, 수입은 연평균 1밤, 결행 0%, 수요 ×1.00 값: 그 조건을 바꾸면 흐리게 하고 카드에도 밝힘
     const noA = !!(CS.cancel || CS.scale !== 1);
     const dC = R.cost ? mr(R.cost.plan.mid) - mr(R.cost.base.mid) : 0;
@@ -893,9 +893,9 @@
     // 추정 오차가 값보다 크면 흐리게 하고 그 뜻을 밝힘
     if (dimS) { cards[2][4] = true; cards[2][5] = (cards[2][5] || '') + '<br><span title="추정 오차가 값보다 큼">참고용</span>'; }
     if (nd) cards[1][5] = (cards[1][5] || '') + nd;
-    // 첫 카드에 셈 기준 표지(.kb, 탭마다 같은 꼴: 간이 추정, 정밀 평가, 출발 불규칙 가정)
+    // 첫 카드에 계산 기준 표지(.kb, 탭마다 같은 꼴: 간이 추정, 정밀 평가, 출발 불규칙 가정)
     $('#cKpi').innerHTML = cards.map(([v, d, kx, dt, dim, ex], i) => `<div class="kpi${dim ? ' dim' : ''}"><div class="v">${v}</div><div class="k">${kx}<br><b class="${cls(d)}">${dt}</b>${ex || ''}</div></div>`).join('');
-    // 이 탭의 셈 기준(탭마다 현행 값이 다른 까닭)
+    // 이 탭의 계산 기준(탭마다 현행 값이 다른 까닭)
     const gb = (M.cond.nt[R.cond.nt].grid[R.cond.month] || M.cond.nt[R.cond.nt].grid.base);
     $('#cBasis').textContent = `기준: 2026-08~10, 수요 ×1.00, 결행 0%의 환승 후 20분 초과 대기, 미승차, 환승 대기는 개선안 비교 탭 값과 같음. 수요, 결행, 기준월을 바꾸면 출발이 고르지 않은 날을 가정한 모의 운행(${fmt(gb.n)}회 평균)에서 잰 변화율을 곱함(20분 초과는 첫 승차 기준 변화율).`;
     const rowsT = [
@@ -914,10 +914,10 @@
     if (R.cost) {
       const c = R.cost, rv = c.rev;
       // 비용과 수입은 결행, 수요 배율을 반영하지 않은 기준 조건 값: 범위는 증가분에만, 수입과 순비용은 '차이' 칸에만
-      // 순비용은 보이는 값끼리 셈하고 부호를 붙임
+      // 순비용은 보이는 값끼리 계산하고 부호를 붙임
       const addR = mr(c.add.mid) ? `${man(c.add.lo)}~${man(c.add.hi)}` : '';
-      const noAdj = '', dm = chg ? ' class="dim"' : '';
-      // 비용, 수입, 순비용 세 줄은 늘 연평균 1밤(달, 운행일, 결행, 수요 미반영): 한 번에 밝힘
+      const noAdj = '', dm = chg ? ' class="dim"' : '';   // noAdj: 쓰지 않음(빈 글)
+      // 비용, 수입, 순비용 세 줄의 계산 조건은 한 번에 밝힘
       tb += `<tr class="sep${chg ? ' dim' : ''}"><td colspan="4"><small>만 원/밤, 연평균</small></td></tr>`;
       const net = rv ? dC - mr(rv.mid) : null;
       // 수입 바탕: 추천 시간표는 추천안(거점 대기 포함), 시간표만 조정은 +20시간부터만 자료가 있음
@@ -929,7 +929,7 @@
     $('#cTbl tbody').innerHTML = tb;
     // 달마다(같은 조건): evalScenario를 바로 부름(서버를 붙여도 표는 이 자료로)
     // 어림값 달은 접어 둠: 바로 센 달과 지금 고른 달만, 단추로 모두
-    const nAp = heX ? 0 : K.months.filter(([key]) => !K.direct.includes(key) && key !== R.cond.month).length;   // 이미 보이는 고른 달은 빼고 셈
+    const nAp = heX ? 0 : K.months.filter(([key]) => !K.direct.includes(key) && key !== R.cond.month).length;   // 이미 보이는 고른 달은 빼고 계산
     $('#cMonAll').textContent = CS.monAll ? '추정 월 접기' : `추정 월 ${nAp}개`; $('#cMonAll').hidden = !nAp; $('#cMonAll').setAttribute('aria-expanded', CS.monAll ? 'true' : 'false');
     $('#cMon tbody').innerHTML = K.months.filter(([key]) => (CS.monAll && !heX) || K.direct.includes(key) || key === R.cond.month).map(([key, t]) => {
       const x = evalA({ ...cond, month: key }), mo = M.cond.nt[x.cond.nt].month[key === 'base' ? 'molit' : key];
@@ -945,9 +945,9 @@
   }
 
   // ---------------- 직접 계산(서버 POST /api/eval, api.json에 'eval'이 있을 때만) ----------------
-  // 서버(owl_core.py Evaluator): 한 번에 하나, 현행과 고른 안을 같은 밤(난수 6000번대)에서 정밀 평가기로 다시 셈.
+  // 서버(owl_core.py Evaluator): 한 번에 하나, 현행과 고른 안을 공통 난수(6000번대)에서 정밀 평가기로 다시 계산.
   // POST 답: running(202), done(같은 조건을 앞서 셌으면 바로), rejected(예상이 90초를 넘음), busy(429, 다른 계산이 도는 중), 400 및 403은 {error}.
-  // GET /api/eval/<번호>: running → done, timeout(90초), failed. done이 아니면 서버가 준 콘솔 셈 값(ref)과 note를 보여 줌.
+  // GET /api/eval/<번호>: running → done, timeout(90초), failed. done이 아니면 서버가 준 콘솔 계산 값(ref)과 note를 보여 줌.
   const EVAL_ADD = [0, 20, 40, 60, 80, 120, 160];        // owl_core.py LEVELS: 직접 계산은 이 운행 추가만 받음(사이 값은 400)
   const POLL_MS = 2000, RUN_GIVEUP_S = 300, RUN_MAX_FAIL = 5;
   const RUN = { busy: false, n: 0, id: null, state: '', cond: null, want: 0, ref: null, res: null, note: '', est: null, sec: null, source: '', t0: 0, poll: 0, tick: 0, fails: 0 };
@@ -1051,7 +1051,7 @@
     clearTimeout(RUN.poll); clearInterval(RUN.tick);
     RUN.busy = false; RUN.state = state;
     if (note) RUN.note = note;
-    if (!RUN.ref && RUN.cond) { try { RUN.ref = evalScenario(RUN.cond); } catch (e) { RUN.ref = null; } }   // 서버가 콘솔 셈 값을 못 줬으면 브라우저 셈
+    if (!RUN.ref && RUN.cond) { try { RUN.ref = evalScenario(RUN.cond); } catch (e) { RUN.ref = null; } }   // 서버가 콘솔 계산 값을 못 줬으면 브라우저 계산
     runBtn(false); drawRun();
   }
   function runSec() {

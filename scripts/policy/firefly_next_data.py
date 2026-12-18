@@ -283,7 +283,7 @@ def load_od():
 
 
 def od_night_check():
-    """생활이동 밤별 합계로 9/3 밤 같은 이상값이 01~03시 평일 평균에 주는 몫(필터 전 전체 이동 기준, 참고)"""
+    """생활이동 밤별 합계로 9/3 밤 같은 이상값이 01~03시 평일 평균에서 차지하는 비중(필터 전 전체 이동 기준, 참고)"""
     s = pd.read_csv(os.path.join(PRO, '생활이동_OD_심야', 'v3', '밤별요약.csv'), encoding='utf-8-sig', dtype={'night': str, 'hour': str})
     s = s[s.night.str[:6].isin(OD_MONTHS) & s.hour.isin(['01', '02', '03'])]
     t = s.groupby(['night', 'night_type']).cnt_seoul_internal.sum().reset_index()

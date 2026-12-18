@@ -6,8 +6,8 @@
 # - 시간표: 밤마다 강남역 출발 8회(회차 수가 8인 밤만)의 회차별 출발 중앙값 + 정류소마다 '출발 뒤 시간'의 중앙값(모든 밤 및 회차).
 #   요일 구분 없음(8밤 모두 같은 시간표: 주말 포함). 정류소 막차(lastBoard)는 두지 않음(마지막 차편이 곧 막차).
 # - 방향 둘: 0 = 강남역 → 홍대입구역(순번 1~31), 1 = 홍대입구역 → 강남역(순번 31~64, 회차 정류소 31을 맨 앞에: N버스와 같은 방식).
-# - 정류소는 새로 만들지 않고 지금 판의 같은 ARS 정류소(N버스 정류소가 있으면 그것, 없으면 일반 버스 정류소)를 씀: 걷는 길 및 갈아타기가 그대로 붙음.
-# - 확인: 정류소 64곳이 모두 같은 ARS로 맞음, 좌표 차 60m 안, 차편마다 시각이 늘어남, 앞지르기 없음, 다른 값은 하나도 안 바뀜.
+# - 정류소는 새로 만들지 않고 지금 버전의 같은 ARS 정류소(N버스 정류소가 있으면 그것, 없으면 일반 버스 정류소)를 씀: 걷는 길 및 갈아타기가 그대로 붙음.
+# - 확인: 정류소 64곳이 모두 같은 ARS로 맞음, 좌표 차 60m 안, 차편마다 시각이 늘어남, 추월 없음, 다른 값은 하나도 안 바뀜.
 import ast, collections, csv, glob, gzip, json, math, os, statistics, sys
 import numpy as np
 
@@ -41,9 +41,9 @@ def hav(x1, y1, x2, y2):
 raw = open(OLD, 'rb').read()
 T = json.loads(gzip.decompress(raw))
 if any(r.get('mode') == 'fbus' for r in T['routes']):
-    sys.exit('[ERROR] 이미 반딧불이 노선이 들어 있는 판입니다: 넣기 전 판을 주세요.')
+    sys.exit('[ERROR] 이미 반딧불이 노선이 들어 있는 버전입니다: 넣기 전 버전을 주세요.')
 
-# ---- 정류소: 같은 ARS의 지금 판 정류소
+# ---- 정류소: 같은 ARS의 지금 버전 정류소
 rows = sorted(csv.DictReader(open(STOPCSV, encoding='utf-8-sig')), key=lambda r: int(r['seq']))
 assert [int(r['seq']) for r in rows] == list(range(1, len(rows) + 1)), '정류소 순번이 1부터 이어지지 않음'
 byars = collections.defaultdict(list)
@@ -54,13 +54,13 @@ sidx, far = [], []
 for r in rows:
     c = byars.get(r['arsId'])
     if not c:
-        sys.exit(f"[ERROR] 순번 {r['seq']} {r['stationNm']}({r['arsId']})와 같은 ARS 정류소가 지금 판에 없음")
+        sys.exit(f"[ERROR] 순번 {r['seq']} {r['stationNm']}({r['arsId']})와 같은 ARS 정류소가 지금 버전에 없음")
     x, y = float(r['gpsX']), float(r['gpsY'])
     c.sort(key=lambda i: (T['stops'][i][3] != 1, hav(x, y, T['stops'][i][1], T['stops'][i][2])))
     i = c[0]
     d = hav(x, y, T['stops'][i][1], T['stops'][i][2])
     if d > 60:
-        sys.exit(f"[ERROR] 순번 {r['seq']} {r['stationNm']}: 지금 판 정류소와 {d:.0f}m 떨어짐")
+        sys.exit(f"[ERROR] 순번 {r['seq']} {r['stationNm']}: 지금 버전 정류소와 {d:.0f}m 떨어짐")
     sidx.append(i); far.append(d)
 turn = max(int(r['seq']) for r in rows if r['direction'] == rows[0]['direction'])   # 방향 0의 마지막 = 회차 정류소
 dir0, dir1 = rows[0]['direction'], rows[-1]['direction']
@@ -89,7 +89,7 @@ times = [[sec(d + o) for o in off] for d in deps]          # 차편 × 순번(1~
 for t in times:
     assert all(b >= a for a, b in zip(t, t[1:])), '차편 안에서 시각이 줄어듦'
 for a, b in zip(times, times[1:]):
-    assert all(y > x for x, y in zip(a, b)), '앞지르기'
+    assert all(y > x for x, y in zip(a, b)), '추월'
 
 # ---- 노선 모양(firefly.json line = [[위도, 경도]]): build_transit.py와 같은 맞춤
 F = shape_funcs()
@@ -123,6 +123,6 @@ O = json.loads(gzip.decompress(raw)); B = json.loads(gzip.decompress(open(OUT, '
 assert B['routes'][:len(O['routes'])] == O['routes'] and len(B['routes']) == len(O['routes']) + 2
 assert all(B[k] == O[k] for k in O if k not in ('routes', 'src')) and all(B['src'][k] == O['src'][k] for k in O['src'])
 hm = lambda s: f'{(s // 3600) % 24:02d}:{s // 60 % 60:02d}'
-print(f'[OK] 반딧불이01 넣음: 정류소 {N}곳(지금 판과 좌표 차 최대 {max(far):.0f}m), 방향0 {len(R0["stops"])}곳, 방향1 {len(R1["stops"])}곳, 차편 8, '
+print(f'[OK] 반딧불이01 넣음: 정류소 {N}곳(지금 버전과 좌표 차 최대 {max(far):.0f}m), 방향0 {len(R0["stops"])}곳, 방향1 {len(R1["stops"])}곳, 차편 8, '
       f'강남역 출발 {", ".join(hm(t[0]) for t in times)}, 한 바퀴 {round((times[0][-1] - times[0][0]) / 60)}분, 배차 {R0["hw"]}분, 모양 {"있음" if "sh" in R0 and "sh" in R1 else "없음"}')
 print(f'    밤 {len(nights)}개({", ".join(sorted(nights))}), 회차 8개인 밤 {len(full)}개 → {OUT} ({os.path.getsize(OUT):,} B)')

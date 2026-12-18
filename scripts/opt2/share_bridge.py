@@ -343,8 +343,8 @@ def main():
         basis1 = ('운행 수가 현행과 같은 공동 탐색 안 가운데 J_user가 가장 작은 것 ' + ', '.join(f'{n} {JB[n]["tag"]}({JB[n]["made"]})' for n in NIGHTS)
                   + ': joint_hold − 현행, 무작위 출발 흔들림 k ' + '/'.join(str(k) for k in JB['평일']['k']) + ' 평균')
     else:
-        basis1 = ('최종 안(운행 수는 현행과 같음) — ' + ' · '.join(f'{n} {JB[n]["tag"]}' for n in NIGHTS)
-                  + ' — 시간표(scen_grid_final_big2 8,000밤, 안 − 현행) + 거점 기다리기(hold_holdout R1 − 없음), 무작위 출발 흔들림 k '
+        basis1 = ('최종 안(운행 수는 현행과 같음): ' + ' 및 '.join(f'{n} {JB[n]["tag"]}' for n in NIGHTS)
+                  + ' 기준, 시간표(scen_grid_final_big2 8,000밤, 안 − 현행) + 거점 기다리기(hold_holdout R1 − 없음), 무작위 출발 흔들림 k '
                   + '/'.join(str(k) for k in KS_FINAL) + ' 평균')
     levers.append({'id': 'joint', 'name': '시간표, 거점 기다리기(차량 그대로)', 'trips': wait_lever(M, per, EPS_W),
                    'what': {'첫 기다림(분)': wk({n: JB[n]['dW1'] for n in NIGHTS}), '갈아탈 때 기다림(분)': wk({n: JB[n]['dWx'] for n in NIGHTS}),

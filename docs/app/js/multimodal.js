@@ -7,18 +7,18 @@
 //   2) 차편 고정 바꾸기: 기본 경로 여정의 처음과 마지막 걷기를 택시나 따릉이로 바꿔, 같은 차를 타면서 걷기만 줄이는 후보.
 //   3) (도착, 더 드는 돈, 안전시설에서 먼 곳에 있는 시간) 세 기준 비열위 → 대표 최대 3개. 대표마다 '택시를 못 잡거나 자전거가 없으면'
 //      그 자리, 그 시각에서 기본 경로 방식(대중교통과 도보)으로 다시 찾은 대안.
-//   4) 늦게 나서기: 첫 차까지 시간이 남으면 카드의 나서는 시각을 늦춤. 첫 다리가 택시나 따릉이면 그 다리를 1분 단위로 늦춰 같은 길로
-//      다시 세어(잡는 시간, 시각별 속도, 요금 시간대, 따릉이 칸 확률) 같은 첫 차에 닿고 요금이 오르지 않을 때만 늦춤(shiftFirst).
-//  택시: 표준노드링크 방향 그래프, TOPIS 밤 링크 속도 B0(1시간 칸, 칸이 바뀌면 다음 칸 속도로 셈: 늦게 떠나 일찍 닿지 않음), 길 고르기 = 시간 + km당 20초.
-//        출발과 환승은 여러 출발점 다익스트라(주행 25분 컷오프), 도착 쪽은 도착지에서 거꾸로 한 번(45분, 시간 칸별 주행 시간을 함께 셈).
+//   4) 늦게 나서기: 첫 차까지 시간이 남으면 카드의 나서는 시각을 늦춤. 첫 구간이 택시나 따릉이면 그 구간을 1분 단위로 늦춰 같은 길로
+//      다시 계산해(잡는 시간, 시각별 속도, 요금 시간대, 따릉이 칸 확률) 같은 첫 차에 닿고 요금이 오르지 않을 때만 늦춤(shiftFirst).
+//  택시: 표준노드링크 방향 그래프, TOPIS 밤 링크 속도 B0(1시간 칸, 칸이 바뀌면 다음 칸 속도로 계산: 늦게 떠나 일찍 닿지 않음), 길 고르기 = 시간 + km당 20초.
+//        출발과 환승은 여러 출발점 다익스트라(주행 25분 컷오프), 도착 쪽은 도착지에서 거꾸로 한 번(45분, 시간 칸별 주행 시간을 함께 계산).
 //        환승 택시의 도착 대상은 지하철과 N버스 정류소만. 21:00~06:00에 타는 것만(속도표가 밤뿐).
-//        시각이 정해진 차로 이을 때는 잡는 시간 10분(23~02시 15분), 주행 시간 × 1.15, 타기 여유 max(5분, 기본 경로의 타기 여유)로 보수적으로 셈.
+//        시각이 정해진 차로 이을 때는 잡는 시간 10분(23~02시 15분), 주행 시간 × 1.15, 타기 여유 max(5분, 기본 경로의 타기 여유)로 보수적으로 계산.
 //        요금 범위 = 아래(거리 단위만) ~ 높게 잡은 값(자유 흐름보다 늦은 시간을 모두 저속으로, 단위는 시작할 때). 예산 판정은 높게 잡은 값.
 //        02:00과 04:00에 요금이 싸지므로, 예산을 넘으면 60분 안의 그 경계까지 기다렸다 타는 후보도 봄(같은 길, 같은 주행 시간으로 어림).
 //  따릉이: 대여소 사이 자전거 시간 표(30분, 7km 안), 자전거 2대 이상 있을 확률(B0, 20분 칸 22:30~05:50, 그 밖 시각은 쓰지 않음).
 //        뒤에 차를 탈 때 p ≥ 0.9이고 300m 안 다른 대여소 p ≥ 0.8, 그 대여소로 가는 시간(약 6분)을 여유로 더함. 마지막 구간은 p ≥ 0.8.
 //  한계: 여러 출발점 다익스트라는 노드마다 표지 하나라 예산을 넘는 출발점이 노드를 차지하면 더 싼 출발점 길을 놓칠 수 있음.
-//        도착 쪽 택시는 탄 시각의 1시간 칸 속도로 길 전체를 어림. 카드는 그 길(거꾸로 찾은 나무)을 그대로 따라 시각별 속도로 다시 셈
+//        도착 쪽 택시는 탄 시각의 1시간 칸 속도로 길 전체를 어림. 카드는 그 길(거꾸로 찾은 나무)을 그대로 따라 시각별 속도로 다시 계산
 //        (앞으로 새로 찾으면 더 멀고 비싼 자동차길이 나와 예산 안에서 고른 후보가 카드에서 예산을 넘을 수 있으므로).
 //        승하차점은 걷는 길 노드마다 차도 링크 하나(build_pickup.py)라서 양방향 길의 반대 방향에서 타는 경우는 보지 않음.
 'use strict';
@@ -34,7 +34,7 @@
     CAR_CUT_EGR: 2700,    // 도착 쪽(거꾸로) 주행 최대
     CAR_CUT_DOOR: 7200,   // 처음부터 끝까지 택시
     KM_PEN: 0.02,         // 길 고르기 벌점(초/m) = km당 20초
-    BIKE_WALK: 900,       // 걸어서 대여소까지 최대(큰길 우선 길로 셈. 직선 300m 남짓도 9분을 넘는 곳이 있어 15분, 표본 420건에서 노출 45 → 59%)
+    BIKE_WALK: 900,       // 걸어서 대여소까지 최대(큰길 우선 길로 계산. 직선 300m 남짓도 9분을 넘는 곳이 있어 15분, 표본 420건에서 노출 45 → 59%)
     RENT: 120, RETURN: 60,
     P_NEXT: 0.9, P_ALT: 0.8, ALT_M: 300, P_END: 0.8, P_TRIP: 0.8,
     ALT_EXTRA: 370,       // 대체 대여소까지 걷기(300m ≈ 250초) + 다시 빌리기(120초)
@@ -263,7 +263,7 @@
   }
   const cpt = (n) => [V.car.nx[n] / 1e6, V.car.ny[n] / 1e6];
   function onEdge(e, f) { const a = cpt(V.car.eu[e]), b = cpt(V.car.ev[e]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
-  // 정해진 길을 앞으로 다시 셈(시각별 속도) → 정확한 시각, 요금(taxi_fare.js), 선 모양
+  // 정해진 길을 앞으로 다시 계산(시각별 속도) → 정확한 시각, 요금(taxi_fare.js), 선 모양
   function taxiExact(src, board, edges, dropE, dropF, nto) {
     const A = V.car, P = [], PH = [];
     let t = board;
@@ -284,7 +284,7 @@
       : [onEdge(src.e, src.f), cpt(A.ev[src.e]), ...edges.map((e) => cpt(A.ev[e])), onEdge(dropE, dropF)];
     return { board, arr: t, dur: t - board, lenM: Math.round(lo.lenM), lo: lo.fare, hi: hi.fare, geom, edges: same ? [] : edges };
   }
-  // 한 출발점에서 한 내리는 곳까지(카드용): 길(벌점 pen) 찾고 앞으로 다시 셈
+  // 한 출발점에서 한 내리는 곳까지(카드용): 길(벌점 pen) 찾고 앞으로 다시 계산
   function taxiLeg(src, board, dropE, dropF, nto, pen = MM.KM_PEN) {
     if (dropE === src.e && dropF > src.f) return taxiExact(src, board, [], dropE, dropF, nto);
     const u = V.car.eu[dropE];
@@ -396,7 +396,7 @@
     return w;
   }
   // 대여소 → 반납 대여소 자전거 길 모양: 걷는 길 그래프에서 계단, 육교, 지하도, 지하 통로를 빼고 찾은 길(G.cost.bike).
-  // 시각은 자전거 길 그래프로 미리 셈(bbt). 여기서는 지도 선과 지나는 길 이름만
+  // 시각은 자전거 길 그래프로 미리 계산(bbt). 여기서는 지도 선과 지나는 길 이름만
   function bikePath(n0, n1, a, c) {
     if (n0 < 0 || n1 < 0 || n0 === n1) return null;
     dijkstra([[n0, 0, 0, 0]], 'bike', 20000, n1);
@@ -628,7 +628,7 @@
     for (const s of segs) { if (isTaxi(s.k)) { hi += s.x.hi; lo += s.x.lo; } if (isBike(s.k)) bike = true; }
     return bike ? { hi: hi + MM.PASS, lo: lo + MM.PASS } : { hi, lo };
   }
-  // 걷기 시간(표지 값, 거르기용; 카드는 길을 다시 찾아 셈)
+  // 걷기 시간(표지 값, 거르기용; 카드는 길을 다시 찾아 계산)
   function walkOf(segs) {
     let w = 0;
     for (const s of segs) {
@@ -643,7 +643,7 @@
 
   // ---------------- 카드 만들기 ----------------
   function mgOf(mode) { return mode === 'bus' ? BUS_MARGIN_RB : mode !== 'subway' ? BUS_MARGIN : 0; }
-  // 택시 다리 → 화면용. 시각은 표지 값(보수)과 다시 센 값(중앙값)을 함께, 요금은 taxi_fare.js로 다시 셈(벌점 0인 가장 빠른 길 요금도)
+  // 택시 구간 → 화면용. 시각은 표지 값(보수)과 다시 계산한 값(중앙값)을 함께, 요금은 taxi_fare.js로 다시 계산(벌점 0인 가장 빠른 길 요금도)
   function taxiOut(X, s, role) {
     const x = s.x, A = V.car;
     let src, dropE, dropF;
@@ -652,8 +652,7 @@
     else { src = x.src; dropE = A.sce[x.j]; dropF = A.sct[x.j] / 255; }
     let ex = null;
     if (s.k === 'taxiE' && !(dropE === src.e && dropF > src.f)) {
-      // 도착 쪽은 표지와 같은 길(거꾸로 찾은 나무)을 따라 다시 셈. 앞으로 새로 찾으면 시각별 속도로 다른 길(더 멀고 비싼 자동차길)이 나와
-      // 예산 안에서 고른 후보가 카드에서 예산을 넘을 수 있음
+      // 도착 쪽은 표지와 같은 길(거꾸로 찾은 나무)을 따라 다시 계산(까닭은 머리 설명의 한계)
       const R = V.rv, edges = [];
       let y = x.g.y, guard = 0;
       while (R.nxt[y] >= 0 && guard++ < 200000) { const e = R.nxt[y]; edges.push(e); y = A.ev[e]; }
@@ -689,7 +688,7 @@
       geom: bp ? bp.geom : [[a.lon, a.lat], [c.lon, c.lat]], roadGeom: !!bp, via: bp ? bp.via : [], walkTo: wTo, walkFrom: wFrom, walkASec: x.walkA, walkCSec: x.walkC,
       nights: V.nights ? V.nights[nt] : null, ntype: nt, altExtra: role === 'access' || role === 'transfer' ? MM.ALT_EXTRA : 0, _q: { a: x.a, c: x.c } };
   }
-  // 걷기 다리(기본 경로와 같은 모양, alts[0]에 고른 방식의 길 하나)
+  // 걷기 구간(기본 경로와 같은 모양, alts[0]에 고른 방식의 길 하나)
   function walkOut(X, role, pt, node, add, reverse, extra) {
     const w = walkPath(pt, node, add, X.profile, reverse);
     return { type: 'walk', role, node, add, alts: w ? [w] : [], ...extra, sec: w ? w.sec : extra.sec, m: w ? w.m : extra.m };
@@ -716,7 +715,7 @@
     flush();
     return finishCard(X, out, cand);
   }
-  // 차편 고정 바꾸기 후보 → 카드(기본 경로 여정의 대중교통 다리를 그대로 쓰고 처음과 마지막만 바꿈)
+  // 차편 고정 바꾸기 후보(머리 설명 2) → 카드
   function cardFixed(X, c) {
     const bs = c.base, legs = [];
     for (const s of c.segs) {
@@ -730,7 +729,7 @@
   // 갈아타기 걷기의 노출: 같은 역 안은 0, 아니면 걷는 시간 전부(길 자료가 없어 보수적으로)
   const xferExpo = (l) => (l.same ? 0 : l.sec || 0);
   // 정류장에서 기다리는 시간(버스와 N버스만, 지하철은 역 안이라 뺌). 나서는 시각부터 차례로, 택시와 따릉이는 보통 경우 시각(잡는 5분, 중앙값 주행)
-  // 첫 다리가 택시나 따릉이면 그 다리는 이미 늦게 나서는 시각으로 다시 센 것(shiftFirst)
+  // 첫 구간이 택시나 따릉이면 그 구간은 이미 늦게 나서는 시각으로 다시 계산한 것(shiftFirst)
   function stopWait(legs, leave) {
     let t = leave, w = 0;
     for (const l of legs) {
@@ -741,8 +740,7 @@
     }
     return w;
   }
-  // 늦게 나서기: 첫 다리(택시, 따릉이)를 L초 늦춰 다시 셈. 늦추면 잡는 시간(23~02시 15분), 시각별 속도, 요금 시간대,
-  //   따릉이 20분 칸 확률이 바뀌므로, 같은 길로 다시 세어 같은 첫 차에 닿고(deadline) 요금이 오르지 않고 따릉이 기준을 넘을 때만 늦춘 다리를 돌려줌
+  // 늦게 나서기(머리 설명 4): 첫 구간을 L초 늦춰 다시 계산, 같은 첫 차에 닿고(deadline) 요금이 오르지 않고 따릉이 기준을 넘을 때만 늦춘 구간을 돌려줌
   function shiftFirst(X, l, L, deadline) {
     if (l.type === 'taxi') {
       const q = l._q;
@@ -765,11 +763,11 @@
     }
     return null;
   }
-  // 다리 목록 → 지표(도착, 늦게 나서도 되는 몫, 걷기, 노출, 돈)
+  // 구간 목록 → 지표(도착, 늦게 나서도 되는 몫, 걷기, 노출, 돈)
   function finishCard(X, out, c) {
     const rides = out.filter((l) => l.type === 'ride');
-    // 늦게 나서도 되는 몫: 첫 차 출발 − 여유 − (지금 나섰을 때 그 정류소에 닿는 시각). 첫 다리가 택시나 따릉이면 1분 단위로 큰 쪽부터
-    //   늦춘 다리를 다시 세어 처음 맞는 것(할증 경계까지 기다리는 택시는 그 기다림만큼 더 늦게 나설 수 있음)
+    // 늦게 나서도 되는 몫: 첫 차 출발 − 여유 − (지금 나섰을 때 그 정류소에 닿는 시각). 첫 구간이 택시나 따릉이면 1분 단위로 큰 쪽부터
+    //   늦춘 구간을 다시 계산해 처음 맞는 것(할증 경계까지 기다리는 택시는 그 기다림만큼 더 늦게 나설 수 있음)
     let late = 0, pSucc = c.p;
     const first = out[0];
     if (rides.length && first) {
@@ -832,7 +830,7 @@
     return { arrive: jo.arrive, leave: jo.leave, walkSec: Math.round(walkSec), walkM: Math.round(walkM), farSec: Math.round(farSec), farM: Math.round(farM),
       waitStop: Math.round(waitStop), expo: Math.round(farSec + waitStop), transfers: jo.transfers, modes: jo.modes };
   }
-  // 대표 카드만: 택시 다리마다 벌점 0(가장 빠른 길)일 때 요금, 거리, 도착(기사가 다른 길로 가면 요금이 달라짐)
+  // 대표 카드만: 택시 구간마다 벌점 0(가장 빠른 길)일 때 요금, 거리, 도착(기사가 다른 길로 가면 요금이 달라짐)
   function addFast(X, card) {
     for (const l of card.legs) {
       if (l.type !== 'taxi' || !l._q) continue;
@@ -842,7 +840,7 @@
   }
   const dropQ = (card) => { for (const l of card.legs) if (l.type === 'taxi' || l.type === 'bike') delete l._q; };
   // 대여소에 자전거가 없을 때 300m 안 다른 대여소: 가 보고(60초) 걸어가서(직선 × 1.3) 빌림.
-  //   뒤에 탈 차가 있으면 그 차를 놓치지 않는 곳만, 도착지까지 자전거면 도착 시각을 다시 셈. 대여 가능 확률 80% 이상 가운데 가장 일찍 닿는 곳
+  //   뒤에 탈 차가 있으면 그 차를 놓치지 않는 곳만, 도착지까지 자전거면 도착 시각을 다시 계산. 대여 가능 확률 80% 이상 가운데 가장 일찍 닿는 곳
   function altRent(X, card, leg) {
     const a = leg._q ? leg._q.a : -1;
     if (a < 0) return null;
@@ -866,7 +864,7 @@
     }
     return best;
   }
-  // 못 잡거나 자전거가 없으면: 그 자리, 그 시각에서 기본 경로 방식(택시와 따릉이 없이)으로 다시 찾음
+  // 못 잡거나 자전거가 없을 때의 대안(머리 설명 3)
   function fallbackOf(X, card) {
     const leg = card.legs.find((l) => l.type === 'taxi' || l.type === 'bike');
     if (!leg) return null;
@@ -980,7 +978,7 @@
       b = nb;
     }
     tick('raptor', t1);
-    // 후보 2: 차편 고정 바꾸기: 기본 경로 여정의 처음과 마지막 걷기를 택시나 따릉이로(같은 차를 탐)
+    // 후보 2: 차편 고정 바꾸기(머리 설명 2)
     t1 = performance.now();
     for (const jo of r6.journeys || []) {
       const rides = jo.legs.filter((l) => l.type === 'ride');
@@ -1081,7 +1079,7 @@
     // 돈이 안 드는 기준(기본 경로 첫 여정, 걷기만)이 도착도 노출도 같거나 나으면 그 카드는 뺌(돈만 더 듦)
     const refs = [base, walkOnly].filter(Boolean);
     const byRef = (c) => refs.some((r) => r.arrive <= c.arrive && r.expo <= c.expo);
-    // 거리 규칙: 택시 다리는 2km 이상, 따릉이 다리는 1km 이상 탈 때만 카드로 보여 줌
+    // 거리 규칙: 택시 구간은 2km 이상, 따릉이 구간은 1km 이상 탈 때만 카드로 보여 줌
     const ruleOK = (c) => c.legs.every((l) => (l.type !== 'taxi' || (l.lenM || 0) >= MM.TAXI_MIN_M) && (l.type !== 'bike' || (l.rideM || 0) >= MM.BIKE_MIN_M));
     const cardsR = cards.filter(ruleOK);
     const P = cardsR.filter((c) => !byRef(c) && !cardsR.some((o) => o !== c && domC(o, c)));

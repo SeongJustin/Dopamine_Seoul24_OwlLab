@@ -12,9 +12,9 @@
 첫 출발 --first(기본 23:30, 지금 N버스 주 노선 첫차), 마지막 출발 = --end(기본 04:00) − h 이후 첫 자리
   → 모든 정류소 및 두 방향이 --end 전까지 h 안에 한 대씩 지남(R2 평가 창 01~03시를 다 덮음).
 
-사용(몇 초): python scripts/rr/x12_r2v2_timetable.py [--first 23:30 --end 04:00 --tag 20261216]
+사용(몇 초): python scripts/rr/x12_r2v2_timetable.py [--first 23:30 --end 04:00 --tag <YYYYMMDD>]
   시험만: python scripts/rr/x12_r2v2_timetable.py --test
-결과: 04_실행파일_메모/결과메모/2단계_노선재설계/R2v2_B10_휴게시간표_<tag>.md, .csv(차례별 시간표) 및 _요약.csv
+결과: 04_실행파일_메모/결과메모/2단계_노선재설계/R2v2_B10_휴게시간표_<tag>.md, .csv(차례별 시간표), _요약.csv
 """
 import os, sys, math, json, argparse
 

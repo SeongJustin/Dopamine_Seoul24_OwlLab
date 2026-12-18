@@ -11,7 +11,7 @@ const NOSVC_RB = 17 * 3600;         // 일반 버스 자료의 '밤 운행 없�
 const AFTER_BUS = 180;             // N버스에서 내려 다른 차로 갈아탈 때 3분 여유(버스 시각은 예정이라 늦게 닿을 수 있음)
 const AFTER_BUS_RB = 300;          // 일반 버스는 추정 시각이라 내려서 갈아탈 때 5분 여유(타기 5분 일찍과 같은 폭)
 const XFER_SAME = 120;             // 같은 역 같은 호선의 다른 계통(성수와 신도림의 지선, 구로의 경인선과 경부선 등)으로 갈아탈 때 최소 2분.
-const XFER_THRU = 30;              // 다만 2호선 순환열차가 성수에서 끝나 같은 방향으로 이어지는 차(같은 열차)는 30초~3분(낮에 0초 짝이 섞임)
+const XFER_THRU = 30;              // 다만 2호선 성수에서 이어 달리는 같은 열차는 30초~3분(낮에 0초 짝이 섞임)
 const ACCESS_MAX = 1500;           // 정류소나 역까지 걷기 최대(초, 25분)
 const WALK_ONLY_MAX = 3600;        // 걷기만 하는 길 최대(초)
 const MAX_ROUNDS = 4;              // 갈아타기 3번까지
@@ -91,7 +91,7 @@ async function load() {
 
   TR = await (await fetch('../data/transit.json')).json();
   TR.S = TR.stops.length;
-  TR.thru = new Uint8Array(TR.S);   // 시각표가 열차를 끊어 둔 곳 중 같은 열차로 이어짐을 확인한 역: 2호선 성수만(구로, 용산, 강동 등은 지나가는 다른 열차)
+  TR.thru = new Uint8Array(TR.S);   // 같은 열차로 이어짐을 확인한 역: 2호선 성수만(구로, 용산, 강동 등은 지나가는 다른 열차)
   TR.stops.forEach((st, i) => { if (st[3] === 0 && st[0] === '성수역' && String(st[4]).split('·').includes('2')) TR.thru[i] = 1; });
   // 역 묶음(같은 역의 여러 호선은 한 묶음, 버스 정류소는 저마다): 처음 탄 역으로 되돌아와 내리지 않게
   TR.grp = new Int32Array(TR.S);
@@ -537,7 +537,7 @@ function rideDetail(leg, day) {
       dirLabel = `${r.dir === 'IN' ? '외선' : '내선'}순환 · ${nx} 방면` + (term !== '성수' ? ` · ${term}행` : '');
     } else dirLabel = `${term}행`;
   }
-  // 'N개 정류장 이동'은 가상 정류소(노선 꺾임점)를 빼고 셈
+  // 'N개 정류장 이동'은 가상 정류소(노선 꺾임점)를 빼고 계산
   let stopsCount = 0;
   for (let i = leg.fromIdx + 1; i <= leg.toIdx; i++) if (!TR.virt[R.stops[i]]) stopsCount++;
   return { ri: leg.route, line: r.line, name: r.name, dir: r.dir, dirLabel, color: r.color, mode: r.mode, btype: r.type || null, hw: r.hw || null, stopsCount, geom: pts,
@@ -663,7 +663,7 @@ function journeyOut(res, day, oPt, dPt, accMap, egrMap, profile, T0) {
       const d = rideDetail(L, day);
       if (!firstBoard) firstBoard = L;
       const P = out[out.length - 1];
-      // 같은 호선, 같은 방향 열차가 그 역에서 끝나고 바로 이어지는 차(2호선 성수 등)는 한 번 타기로 합침
+      // 이어 달리는 같은 열차(2호선 성수)는 한 번 타기로 합침
       const linked = (A_, B_) => {
         // 같은 열차로 이어 달림: 짝 자료가 있으면 열차번호 짝만, 없으면 30초~3분
         const D_ = dayData(day);
@@ -675,7 +675,7 @@ function journeyOut(res, day, oPt, dPt, accMap, egrMap, profile, T0) {
         P.toName = d.toName; P.toXY = d.toXY; P.geom = P.geom.concat(d.geom.slice(1)); P.stopsCount += d.stopsCount; P.arr = L.arr; P._rk = L.rk; P._trip = L.trip;
         P.through = (P.through || 0) + 1; P._endsHere = L.toIdx === dayData(day).routes[L.rk].n - 1;
         P._vias.push(L.from); P._to = L.to;
-        // 다음 차와 막차: 처음 탄 역에서 떠나 성수에서 이어지는 열차로 내릴 역까지 가는 차만 셈 (성수에서 끝나는 열차는 셈에서 뺌)
+        // 다음 차와 막차: 처음 탄 역에서 떠나 성수에서 이어지는 열차로 내릴 역까지 가는 차만 계산 (성수에서 끝나는 열차는 계산에서 뺌)
         const deps = throughDeps(day, P.line, P.dir, P._from, P._vias, P._to);
         P.next = deps.filter((v) => v > P.dep).slice(0, 3);
         const before = deps.filter((v) => v < P.dep); P.prev = before.length ? before[before.length - 1] : null;

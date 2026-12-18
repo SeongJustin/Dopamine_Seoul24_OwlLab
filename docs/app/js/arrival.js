@@ -3,8 +3,8 @@
 //   앱 시각표의 차이(N버스 위치 기록 11/27~12/8 밤)의 10~90%. 기록된 밤이 4개보다 적거나 차편을 못 찾으면(시각표가 바뀜) 보이지 않음.
 // 지도 N버스 정류장 이름표: '첫 통과(양쪽 기점 반영)'. 그 밤 유형에 처음 지나는 시각(반대쪽 기점에서 떠난 차 포함, 노선마다).
 // 실시간(서버가 있을 때만): OwlApi.caps()(js/anonlog.js)에 arrivals가 있으면 GET /api/arrivals?route=N15&stop=<정류장 번호(ARS)>를 먼저 씀.
-//   응답 JSON: { "route": "N15", "stop": "22026", "at": <잰 시각 epoch ms>, "arr": [<도착까지 남은 초>, …] }(가까운 차부터, 없으면 []).
-//   '지금' 출발로 찾은 결과에서 승차 시각이 지금부터 -10~+60분 안인 다리에만 붙임. 못 받으면 기록 범위만.
+//   응답 JSON: { "route": "N15", "stop": "22026", "at": <측정한 시각 epoch ms>, "arr": [<도착까지 남은 초>, …] }(가까운 차부터, 없으면 []).
+//   '지금' 출발로 찾은 결과에서 승차 시각이 지금부터 -10~+60분 안인 구간에만 붙임. 못 받으면 기록 범위만.
 (() => {
   'use strict';
   const A = { range: null, byLine: new Map(), ars: new Map() };
@@ -39,7 +39,7 @@
     }).catch(() => {});
   }
 
-  // N버스 다리(engine.js rideDetail) → 그 차편과 승차 정류장의 기록 범위
+  // N버스 구간(engine.js rideDetail) → 그 차편과 승차 정류장의 기록 범위
   function cell(l) {
     if (!A.range || !l || l.mode !== 'nbus' || !l.fromXY) return null;
     const rids = [...(A.byLine.get(l.line) || [])].sort((a, b) => (A.range.routes[b].dir === l.dir) - (A.range.routes[a].dir === l.dir));
@@ -75,7 +75,7 @@
       if (!c || c.p !== p) liveCache.set(key, { t: Date.now(), p });
       p.then((j) => {
         if (!j || !Array.isArray(j.arr) || !j.arr.length) return;
-        // 잰 뒤 흐른 시간만큼 뺌(기기 시계가 서버와 2분 넘게 어긋나면 빼지 않음)
+        // 측정한 뒤 흐른 시간만큼 뺌(기기 시계가 서버와 2분 넘게 어긋나면 빼지 않음)
         const age = j.at && Math.abs(Date.now() - j.at) < 120000 ? Math.max(0, (Date.now() - j.at) / 1000) : 0;
         const ms = j.arr.slice(0, 2).map((s) => Math.round((Number(s) - age) / 60)).filter((m) => isFinite(m) && m >= 0);
         if (!ms.length) return;

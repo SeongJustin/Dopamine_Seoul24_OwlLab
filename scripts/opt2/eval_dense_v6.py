@@ -1,4 +1,4 @@
-"""밀집 정류소(01~03시 승차 상위 50칸) 출발 승객의 지표: v6 시나리오, eval_v6과 같은 평가기 설정(창 고정, 출발 흔들림 1.1분 및 현행은 남은 몫)
+"""밀집 정류소(01~03시 승차 상위 50칸) 출발 승객의 지표: v6 시나리오, eval_v6과 같은 평가기 설정(창 고정, 출발 변동 1.1분 및 현행은 남은 몫)
 사용: python3 eval_dense_v6.py <평일|휴일전날>"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

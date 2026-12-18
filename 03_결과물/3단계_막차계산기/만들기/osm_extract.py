@@ -1,4 +1,4 @@
-# OSM(geofabrik 남한 2026-11-27)에서 서울 지도 타일, 검색 및 계단 자료 뽑기: 막차계산기 다운로드판 지도용
+# OSM(geofabrik 남한 2026-11-27)에서 서울 지도 타일, 검색 및 계단 자료 뽑기: 막차계산기 다운로드 버전 지도용
 # 사용: python osm_extract.py <south-korea.osm.pbf> <출력 폴더>
 import json, sys, time, os
 import osmium

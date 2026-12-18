@@ -10,12 +10,12 @@ NumPy(CPU)와 CuPy(GPU)에서 같은 코드로 돎: 배열 모듈 xp만 바꿈.
       (처음 대기 적분 안에 이미 같은 크기의 '고르지 않음 몫'이 들어 있으므로 W_EVEN = 1이면 고르게 하려는 힘이 2배)
     + 운행 시간대 묶기 벌점(정류소별 첫 통과 = 현행, 막차 = 현행 ~ +5분, 계획 기준)
     + 노선 보호 벌점(노선별 처음 대기 평균이 현행보다 0.05분 넘게 나빠지면)
-받아들이기: 고른 난수에서 가장 좋은 후보를, 따로 뽑은 확인용 난수에서 같은 난수 짝 차이로 다시 재어
+받아들이기: 고른 난수에서 가장 좋은 후보를, 따로 뽑은 확인용 난수에서 공통 난수 짝 차이로 다시 재어
   평균 개선이 표준오차 × Z_VAL(=2)보다 클 때만 받음: 난수에 맞춰진 개선을 받지 않게.
 결정 변수: 노선별 운행 출발 시각(운행 수 및 출발 끝 그대로, N30은 차량 수 때문에 고정), 거점(갈아타 오는 흐름이 많은 노선 및 정류소 30곳)별
   최대 기다림 H(0~10분). 받는 차는 거점을 떠나려 할 때 H분 안에 갈아탈 사람(θ = 0.3명 이상)이 닿으면 그때 + 0.3분까지 기다리고,
   그 뒤 정류소는 모두 늦어짐(뒤 정류소의 바깥 대기가 늘어나는 비용이 그대로 들어감).
-평가: 구간 흔들림(sim.py와 같은 모양: 버스 속도 × 구간별 로그정규) 및 출발 흔들림을 S벌 뽑아 같은 난수로 후보 C개를 한꺼번에 계산.
+평가: 구간 변동(sim.py와 같은 모양: 버스 속도 × 구간별 로그정규) 및 출발 변동을 S벌 뽑아 같은 난수로 후보 C개를 한꺼번에 계산.
   정원은 보지 않음(좋은 후보는 CPU 정밀 평가기 sim_v1로 다시 확인).
 사용: python vec_joint.py <평일|휴일전날|he|wd> [시작 안=tt] [시간(시)=1] [후보 C=256] [난수 S=32] [장치=gpu|cpu] [speedtest] [--hmax 분]
   --hmax 5: 거점 최대 기다림 상한(기본 10). 10보다 작으면 결과 및 기록 파일 이름에 _h<분>을 붙임(정차 5분 이내)
@@ -87,7 +87,7 @@ def tal(a, idx, axis):
 class VecNet:
     def __init__(self, ntype, start='tt', lead=30.0, noise_k=NOISE_K, dep_sd=None):
         import eval_v6
-        dsig, dsig_b = eval_v6.dep_sigma(ntype)                                       # 출발 흔들림: 바뀐 노선 dsig, 현행 그대로인 노선 dsig_b(정밀 평가와 같은 약속)
+        dsig, dsig_b = eval_v6.dep_sigma(ntype)                                       # 출발 변동: 바뀐 노선 dsig, 현행 그대로인 노선 dsig_b(정밀 평가와 같은 약속)
         if dep_sd is not None:
             dsig = dsig_b = dep_sd
         self.nt, self.start, self.lead, self.k, self.dep_sd = ntype, start, lead, noise_k, (dsig, dsig_b)
@@ -229,7 +229,7 @@ class VecNet:
         return T, segT, hr
 
     def plan_terms(self, k, T, segT):
-        """계획 시각(흔들림 없음)으로 혼잡 및 배차간격 고르기: 각 [C]
+        """계획 시각(변동 없음)으로 혼잡 및 배차간격 고르기: 각 [C]
         혼잡은 fastcost5.cost와 같은 셈: 정류소마다 계획 통과 순서대로 그 사이에 온 승객을 그 차가 태우고(collect),
         내릴 몫은 승하차 행렬 P로, 차 안 승객이 정원(50) 및 만차(70)를 넘은 만큼 × 다음 구간 시간(분)."""
         R = self.R[k]; N = R['N']; C, n, _ = T.shape
@@ -406,9 +406,9 @@ class VecNet:
         if base_ref is not None:
             for k in range(len(self.R)):
                 guard = guard + W_GUARD * xp.maximum(per_w[k] - base_ref[k] - GUARD_TOL, 0.0)
-        Js = J + xcost + hold_cost                                                           # [C, S] 난수마다(같은 난수 짝 비교용)
+        Js = J + xcost + hold_cost                                                           # [C, S] 난수마다(공통 난수 짝 비교용)
         eta = getattr(self, 'cvar_eta', None)
-        if CVAR_A > 0 and eta is not None:                                                   # 나쁜 밤 목적식: 밤마다 바꿔 넣으므로 같은 난수 짝 비교 및 받아들이기가 그대로 맞음
+        if CVAR_A > 0 and eta is not None:                                                   # 나쁜 밤 목적식: 밤마다 바꿔 넣으므로 공통 난수 짝 비교 및 받아들이기가 그대로 맞음
             Js = (1.0 - CVAR_L) * Js + CVAR_L * (eta + xp.maximum(Js - eta, 0.0) / CVAR_A)
         Jdet = pen + guard + WCAP * crowd + WCRUSH * crush + W_EVEN * even                   # [C] 난수와 무관(계획 기준)
         Jt = Js.mean(axis=1) + Jdet
@@ -443,7 +443,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
         return [to_np(x)[0] for x in out['per_w']]
 
     def paired(out, i, j):
-        """같은 난수 짝 차이(i − j): 평균, 표준오차"""
+        """공통 난수 짝 차이(i − j): 평균, 표준오차"""
         d = to_np(out['Js'])[i].astype(np.float64) - to_np(out['Js'])[j].astype(np.float64)
         d = d + float(to_np(out['Jdet'])[i]) - float(to_np(out['Jdet'])[j])
         se = float(d.std(ddof=1) / np.sqrt(len(d))) if len(d) > 1 else 0.0
@@ -498,7 +498,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
             vo = batch([t0] + [cands_t0[b] for b in top], [H] + [cands_H[b] for b in top], vnoise, vbref)
             best, best_m = None, 0.0
             for q, b in enumerate(top):
-                m, se = paired(vo, q + 1, 0)                                         # 확인용 난수에서 같은 난수 짝 차이
+                m, se = paired(vo, q + 1, 0)                                         # 확인용 난수에서 공통 난수 짝 차이
                 if m < -max(Z_VAL * se, thr) and m < best_m:
                     best, best_m = b, m
             if best is not None:
@@ -516,7 +516,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
     report('end')
     if save:
         save(t0, H)
-    # 마지막 확인: 새 난수 큰 묶음으로 시작 안 및 결과를 같은 난수 짝으로 견줌(보호 벌점은 뺌)
+    # 마지막 확인: 새 난수 큰 묶음으로 시작 안 및 결과를 공통 난수 짝으로 견줌(보호 벌점은 뺌)
     nb = max(S * 4, 64)
     big = vn.make_noise(nb, 999)
     st0 = [R['t0'].copy() for R in vn.R]

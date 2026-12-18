@@ -1,7 +1,7 @@
-# 걷는 길 그래프(walk.bin) 만들기: 막차계산기 다운로드판
+# 걷는 길 그래프(walk.bin) 만들기: 막차계산기 다운로드 버전
 #   osm 모드:     python build_walk.py osm <osm/roads.ndjson> <out 폴더> [안전 점 csv...]
 #   seoul 모드(기본): python build_walk.py seoul <OA-21208 서울전체 CSV> <osm/roads.ndjson> <osm/steps.ndjson> <행정동 geojson> <out 폴더> [safe:… elev:… lift:… ug:지하도 ovp:육교 lit:보안등 폴더]
-#   oa21208 모드(API판): python build_walk.py oa21208 <OA-21208 폴더> <osm/roads.ndjson> <osm/steps.ndjson> <out 폴더> [안전 점 csv...]
+#   oa21208 모드(API 버전): python build_walk.py oa21208 <OA-21208 폴더> <osm/roads.ndjson> <osm/steps.ndjson> <out 폴더> [안전 점 csv...]
 #   안전 점 csv: '경로|x열|y열|인코딩', '경로|x열|y열|인코딩|열=값,값'(그 값만) 또는 '경로|x열|y열|인코딩|열!=값,값'(그 값 빼고)
 # 출력: walk.bin(이진) + walk_meta.json
 # flags 비트: 1 = 큰길(왕복 4차로급 이상 도로 옆), 2 = 계단, 육교, 지하보도 및 지하철 통로, 4 = 횡단보도, 8 = 공원 안 길, 16 = 골목(작은 길),

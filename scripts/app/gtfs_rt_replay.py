@@ -344,7 +344,7 @@ class Replay:
         return self._speed(a, b) > V_MAX or b['t'] - a['t'] < 0.6 * need
 
     def _clean(self, obs):
-        """방향 0 기점에 찍혔는데 다음 기록과 이어지지 않는 기록(다른 쪽 기점에서 출발하는 차의 운행 전 자리로 보임)은 뺌"""
+        """방향 0 기점의 운행 전 기록을 뺌(머리 설명 참고)"""
         keep = []
         for o in reversed(obs):
             if keep and o['k0'] and self._odd(o, keep[-1]):
@@ -378,7 +378,7 @@ class Replay:
             pts = [(o['t'], o['g'] - o1) for o in run['obs']]
             use = [x for x in pts if x[1] > p['d'][0] + 1 and x[1] < p['d'][-1] - 1]
             if not use:
-                continue                                   # 기점 및 종점에만 있는 운행은 trip을 맞추지 않음
+                continue
             for tid in S.by_rd[key]:
                 T = S.tt[tid]
                 if use[-1][0] < T['t'][0] - 1800 or use[0][0] > T['t'][-1] + 1800:

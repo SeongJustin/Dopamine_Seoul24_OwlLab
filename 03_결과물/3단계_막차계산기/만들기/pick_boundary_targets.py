@@ -1,6 +1,6 @@
 # 경계 거점 고르기: 서울 시계에서 가까운 N버스 정류소를 묶어 경기 버스 환승 거점 후보를 만듦(gg_bus_collect.py --targets 및 build_boundary.py가 씀)
 # 사용: python pick_boundary_targets.py [거점 수(기본 20)] [출력 csv]
-#   기본 출력: <프로젝트>/02_가공데이터/막차계산기/경계거점_대상.csv. Python(shapely 및 pyproj), 1분 안.
+#   기본 출력: <프로젝트>/02_가공데이터/막차계산기/경계거점_대상.csv. Python(shapely, pyproj), 1분 안.
 # 방법
 # - 서울 경계: 01_원천데이터/경계 행정동 GeoJSON에서 서울(시도 11) 동을 합친 바깥 선. 거리는 EPSG:5179(m).
 # - N버스 정류소: 막차계산기 transit.json.gz의 N버스 노선 정류소(앱과 같은 14개 노선).

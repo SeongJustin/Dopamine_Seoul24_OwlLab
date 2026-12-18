@@ -1,16 +1,16 @@
 # 막차계산기 transit.json의 N버스 차편만 바꿈
 # 사용: python patch_transit_nbus.py <지금 transit.json 또는 .json.gz> <막차계산기 자료 폴더> <새 transit.json.gz> [N버스_현행안_차편.json] [N노선 경로좌표 csv]
 #   (차편 파일 기본값: <막차계산기 자료 폴더>/N버스_현행안_차편.json(만들기\prep_nbus_trips.py가 만듦).
-#    경로좌표 기본값: <프로젝트>/01_원천데이터/노선정류소/ 안에서 지금 판 src.shape.nbus와 이름이 같은 파일, 회차 정류소를 넣거나 뺄 때만 씀)
+#    경로좌표 기본값: <프로젝트>/01_원천데이터/노선정류소/ 안에서 지금 버전 src.shape.nbus와 이름이 같은 파일, 회차 정류소를 넣거나 뺄 때만 씀)
 # - build_transit.py를 처음부터 다시 돌릴 재료(osm 폴더, rbus.json 및 열차 시각표 등)가 없을 때를 위해,
-#   지금 판에서 N버스 방향 28개의 'trips', 'hw'와 src.nbus만 build_transit.py와 같은 규칙으로 바꿈(정류소, 걷기, 지하철, 철도,
+#   지금 버전에서 N버스 방향 28개의 'trips', 'hw'와 src.nbus만 build_transit.py와 같은 규칙으로 바꿈(정류소, 걷기, 지하철, 철도,
 #   일반 버스, 노선 모양 및 정류소 막차(lastBoard)는 그대로).
-# - 차편 파일 방향의 '회차정류소_앞'(prep_nbus_trips.py NBUS_TURN_BOARD)이 지금 판과 다르면 그 방향의 stops, lastBoard, firstApi 및 lastFix 맨 앞에
+# - 차편 파일 방향의 '회차정류소_앞'(prep_nbus_trips.py NBUS_TURN_BOARD)이 지금 버전과 다르면 그 방향의 stops, lastBoard, firstApi, lastFix 맨 앞에
 #   회차 정류소(방향 0 마지막 정류소: 같은 정류소 번호)를 넣거나 빼고, 노선 모양(sh, si)을 build_transit.py의 맞춤 함수(sh_*)로 다시 냄.
-#   회차 정류소의 lastBoard = 방향 1 첫 정류소 막차 − 마지막 차편의 회차 정류소 → 첫 정류소 시간, firstApi 및 lastFix = false(build_transit.py와 같음).
-# - 확인: (1) 지금 판 N버스 방향의 정류소(ARS 및 이름)와 막차(lastBoard)가 정류소 시각표(N버스_정류소_시각표.csv)와 같고, 차편 파일의 정류소 ID 순서도 같음
-#   (2) 차편마다 시각이 늘어나고 정류소마다 앞지르기 없음 (3) 바꾼 뒤 N버스 trips, hw, src.nbus(회차 정류소를 넣은 방향은 stops, lastBoard,
-#   firstApi, lastFix, sh, si도) 말고 다른 값은 하나도 안 바뀜 (4) 경로좌표로 다시 낸 방향 0 모양이 지금 판과 같음(맞춤 함수 및 경로좌표가 같은지).
+#   회차 정류소의 lastBoard = 방향 1 첫 정류소 막차 − 마지막 차편의 회차 정류소 → 첫 정류소 시간, firstApi, lastFix = false(build_transit.py와 같음).
+# - 확인: (1) 지금 버전 N버스 방향의 정류소(ARS 및 이름)와 막차(lastBoard)가 정류소 시각표(N버스_정류소_시각표.csv)와 같고, 차편 파일의 정류소 ID 순서도 같음
+#   (2) 차편마다 시각이 늘어나고 정류소마다 추월 없음 (3) 바꾼 뒤 N버스 trips, hw, src.nbus(회차 정류소를 넣은 방향은 stops, lastBoard,
+#   firstApi, lastFix, sh, si도) 말고 다른 값은 하나도 안 바뀜 (4) 경로좌표로 다시 낸 방향 0 모양이 지금 버전과 같음(맞춤 함수 및 경로좌표가 같은지).
 import ast, csv, glob, gzip, json, math, os, sys, collections
 import numpy as np
 OLD, D14, OUT = sys.argv[1:4]
@@ -76,11 +76,11 @@ for r in T['routes']:
     if di == 1 and (T['stops'][ti][4], T['stops'][ti][0]) != (turn['ARS'], turn['정류소명']):
         sys.exit(f'[ERROR] {rt}: 방향 0 마지막 정류소가 정류소 시각표의 회차 정류소와 다름')
     has_turn = di == 1 and len(r['stops']) == len(seg) + 1 and r['stops'][0] == ti
-    k0 = 1 if has_turn else 0                                   # 지금 판에 회차 정류소가 이미 있으면 그 칸은 빼고 확인
+    k0 = 1 if has_turn else 0                                   # 지금 버전에 회차 정류소가 이미 있으면 그 칸은 빼고 확인
     if [(T['stops'][s][4], T['stops'][s][0]) for s in r['stops'][k0:]] != [(x['ARS'], x['정류소명']) for x in seg]:
-        sys.exit(f'[ERROR] {r["id"]}: 지금 판 정류소가 정류소 시각표와 다름')
+        sys.exit(f'[ERROR] {r["id"]}: 지금 버전 정류소가 정류소 시각표와 다름')
     if r['lastBoard'][k0:] != [tsec(x['막차예정']) for x in seg]:
-        sys.exit(f'[ERROR] {r["id"]}: 지금 판 정류소 막차가 정류소 시각표와 다름')
+        sys.exit(f'[ERROR] {r["id"]}: 지금 버전 정류소 막차가 정류소 시각표와 다름')
     if J['정류소ID'] != ([turn['정류소ID']] if want_turn else []) + [x['정류소ID'] for x in seg]:
         sys.exit(f'[ERROR] {r["id"]}: 차편 파일의 정류소 순서가 정류소 시각표와 다름')
     trips = [list(t) for t in J['차편']]
@@ -107,7 +107,7 @@ if done != set(segs):
 old_src = T['src']['nbus']
 T['src']['nbus'] = nbt['설명']
 
-# 회차 정류소를 넣거나 뺀 방향의 노선 모양: build_transit.py와 같은 맞춤(sh_match 및 sh_build)
+# 회차 정류소를 넣거나 뺀 방향의 노선 모양: build_transit.py와 같은 맞춤(sh_match, sh_build)
 sh_note = ''
 if reshape:
     SHAPES = sys.argv[5] if len(sys.argv) > 5 else None
@@ -129,10 +129,10 @@ if reshape:
         if sum(m is not None for m in M) < 2:
             return None, None
         return F['sh_build'](pth, M)
-    # 맞춤 함수 및 경로좌표가 지금 판을 만든 것과 같은지: 방향 0을 다시 내어 견줌
+    # 맞춤 함수 및 경로좌표가 지금 버전을 만든 것과 같은지: 방향 0을 다시 내어 비교
     same = sum(1 for k, rr in nb.items() if k.endswith('-0') and make_shape(rr) == (rr.get('sh'), rr.get('si')))
     if same != sum(1 for k in nb if k.endswith('-0')):
-        sys.exit(f'[ERROR] 경로좌표로 다시 낸 방향 0 모양이 지금 판과 다름({same}개만 같음): 다른 경로좌표 파일이거나 build_transit.py 맞춤 함수가 바뀜')
+        sys.exit(f'[ERROR] 경로좌표로 다시 낸 방향 0 모양이 지금 버전과 다름({same}개만 같음): 다른 경로좌표 파일이거나 build_transit.py 맞춤 함수가 바뀜')
     for rr in reshape:
         enc, si = make_shape(rr)
         if enc is None:
@@ -141,8 +141,8 @@ if reshape:
             rr['sh'], rr['si'] = enc, si
     sh_note = f'회차 정류소 {"넣음" if any(nbt["노선"][x["line"]]["방향"][1].get("회차정류소_앞") for x in reshape) else "뺌"} {len(reshape)}방향, 모양 다시 냄(방향 0 {same}개로 맞춤 함수 확인, {os.path.basename(SHAPES)})'
 
-# 다른 값이 그대로인지: 지금 판을 다시 읽어 바꿔도 되는 값만 새 값으로 덮은 것과 새 판이 같아야 함
-#   (N버스 방향은 trips 및 hw, 회차 정류소가 있는 방향은 맨 앞 칸 하나의 stops, lastBoard, firstApi 및 lastFix, 넣거나 뺀 방향은 sh 및 si도)
+# 다른 값이 그대로인지: 지금 버전을 다시 읽어 바꿔도 되는 값만 새 값으로 덮은 것과 새 버전이 같아야 함
+#   (N버스 방향은 trips, hw, 회차 정류소가 있는 방향은 맨 앞 칸 하나의 stops, lastBoard, firstApi, lastFix, 넣거나 뺀 방향은 sh, si도)
 O = json.loads(gzip.decompress(raw) if OLD.endswith('.gz') else raw)
 TURN_KEYS = ('stops', 'lastBoard', 'firstApi', 'lastFix')
 rs_ids = {x['id'] for x in reshape}

@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""딥러닝 공용: 밤 패널 읽기, 나누기(학습, 검증 및 시험), 과거값 및 변수 만들기, 평가 지표
+"""딥러닝 공용: 밤 패널 읽기, 나누기(학습, 검증, 시험), 과거값과 변수 만들기, 평가 지표
 
 판(version)
-  'expl'(설명용): 그 밤에 함께 관측되는 값(같은 정류소 다른 노선 승차, 그 밤 운행 및 날씨)과 전날까지의 과거값을 씀
+  'expl'(설명용): 그 밤에 함께 관측되는 값(같은 정류소 다른 노선 승차, 그 밤 운행, 날씨)과 전날까지의 과거값을 씀
   'pred'(예측용): 7일 전까지 알 수 있는 값만(과거값은 7일 전부터, 운행은 지난 같은 유형 밤의 계획값, 날씨는 예보 대용 실측)
-나누기: 학습 ~2026-08-31, 검증 2026-09-01~10-31 및 시험 2026-11-01~ (표본 밖)
-환경 변수로 패널 폴더, 학습 시작, 고정 변수 파일 및 행사 변수를 고름(안 주면 아래 기본값)
+나누기: 학습 ~2026-08-31, 검증 2026-09-01~10-31, 시험 2026-11-01~ (표본 밖)
+환경 변수로 패널 폴더, 학습 시작, 고정 변수 파일, 행사 변수를 고름(안 주면 아래 기본값)
   DL_PAN     패널 폴더 이름(기본 '패널', 긴 기간 패널은 '패널_v3'): build_* 도 이 폴더에 씀
   DL_WARM    과거값이 찰 때까지 학습에서 뺄 날(기본 20231201, 패널_v3는 20220201)
   DL_STATIC  고정 변수 파일(기본 static_nodes.parquet, 패널_v3는 static_nodes_v2.parquet). DL_PAN 폴더에 없으면 '패널' 폴더에서 찾음
   행사 변수: DL_PAN 폴더에 events_v1.npz가 있고 DL_EVENTS=1이면 'event' 묶음을 더함(선택 기능, 그 자료와 만드는 스크립트는 이 저장소에 없음)
-  DL_TRAIN_END, DL_VALID_END 및 DL_TEST_END(YYYYMMDD): 학습, 검증 및 시험 끝 날(롤링 검증용, 안 주면 위 나누기)
+  DL_TRAIN_END, DL_VALID_END, DL_TEST_END(YYYYMMDD): 학습, 검증, 시험 끝 날(롤링 검증용, 안 주면 위 나누기)
 """
 import json, os, warnings
 import numpy as np, pandas as pd
@@ -19,8 +19,8 @@ warnings.filterwarnings('ignore', category=RuntimeWarning)
 BASE = os.environ.get('PROJ') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PAN0 = os.path.join(BASE, '02_가공데이터', '딥러닝', '패널')
 PAN = os.path.join(BASE, '02_가공데이터', '딥러닝', os.environ.get('DL_PAN', '패널'))
-RES = os.path.join(BASE, '04_실행파일_메모', '결과메모', '딥러닝')   # 지표 및 기록을 쓰는 폴더
-TRAIN_END = int(os.environ.get('DL_TRAIN_END', '20260831'))   # 롤링 검증용: 환경 변수로 나누는 날을 바꿈(기본은 그대로)
+RES = os.path.join(BASE, '04_실행파일_메모', '결과메모', '딥러닝')   # 지표, 기록을 쓰는 폴더
+TRAIN_END = int(os.environ.get('DL_TRAIN_END', '20260831'))
 VALID_END = int(os.environ.get('DL_VALID_END', '20261031'))
 TEST_END = int(os.environ.get('DL_TEST_END', '99999999'))      # 이 날 뒤 밤은 쓰지 않음(-1): 시험 달 하나만 재려고
 WARM = int(os.environ.get('DL_WARM', '20231201'))          # 과거값이 찰 때까지(28일) 학습에서 뺌
@@ -185,7 +185,7 @@ class FeatureSet:
                 self.GROUPS += ['road']
                 self.names['road'] = ['road_t', 'road_t_prev', 'road_na', 'road_cover']
         ep = os.path.join(PAN, 'events_v1.npz')
-        if USE_EVENTS and os.path.exists(ep):       # 행사 변수(선택 기능, 자료는 이 저장소에 없음)
+        if USE_EVENTS and os.path.exists(ep):
             ze = np.load(ep, allow_pickle=True)
             assert ze['EV'].shape[:2] == (P.ND, P.V), ('events_v1 모양이 패널과 다름', ze['EV'].shape, P.ND, P.V)
             assert np.array_equal(ze['nights'].astype(np.int64), P.night_int), 'events_v1과 패널의 밤이 다름'

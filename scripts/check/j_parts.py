@@ -22,8 +22,8 @@ for nt, (fn, plan) in CASES.items():
     dJ = (p['J_user'] - b['J_user']).mean()
     parts = {'처음 기다림 합(분)': (p['c_first'] - b['c_first']).mean(),
              '20분 넘김 벌점(20×명)': 20 * (p['c_n20'] - b['c_n20']).mean(),
-             '못 탐 벌점(60×명)': 60 * (p['c_st'] - b['c_st']).mean(),
-             '갈아타기 · 차 안 기다림': (rest(p) - rest(b)).mean()}
+             '승차 실패 벌점(60×명)': 60 * (p['c_st'] - b['c_st']).mean(),
+             '갈아타기 및 차 안 기다림': (rest(p) - rest(b)).mean()}
     se = lambda x: float(x.std(ddof=1) / np.sqrt(len(x)))
     r = {'plan': plan, 'nights': int(len(s)), 'J_base': float(b['J_user'].mean()), 'dJ': float(dJ), 'dJ_pct': float(dJ / b['J_user'].mean() * 100),
          'parts': {k: float(v) for k, v in parts.items()}, 'parts_share': {k: float(v / dJ) for k, v in parts.items()},
@@ -40,7 +40,7 @@ for nt, (fn, plan) in CASES.items():
     for k, v in parts.items():
         print(f'   {k:<16} {v:10,.0f}  ({v / dJ * 100:5.1f}%)')
     print(f"   처음 타는 승객 {r['n_first_base']:,.0f}명/밤, 20분 넘김 {r['n20_base']:,.0f} → {r['n20_plan']:,.0f}명 (Δ {r['d_n20']:+.0f} ± {r['d_n20_se']:.0f}), "
-          f"비율 {r['p20_base'] * 100:.2f}% → {r['p20_plan'] * 100:.2f}%, 평균 처음 대기 {r['mean_wait_base']:.2f} → {r['mean_wait_plan']:.2f}분, 못 탐 Δ {r['d_st']:+.1f}")
+          f"비율 {r['p20_base'] * 100:.2f}% → {r['p20_plan'] * 100:.2f}%, 평균 처음 대기 {r['mean_wait_base']:.2f} → {r['mean_wait_plan']:.2f}분, 승차 실패 Δ {r['d_st']:+.1f}")
 wk = {'휴일전날': 2.0, '평일': 5.0}
 res['한주가중_d_n20'] = sum(wk[n] * res[n]['d_n20'] for n in wk) / 7
 print('한 주 가중 20분 넘김 감소', round(res['한주가중_d_n20'], 1), '명/밤')

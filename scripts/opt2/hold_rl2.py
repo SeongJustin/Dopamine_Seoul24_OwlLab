@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""거점 기다리기 정책 학습(hold_rl.py 다음 단계): 따뜻한 시작, 교차 엔트로피(CEM), 상황 반응형 규칙 및 여러 수요로 학습
+"""거점 기다리기 정책 학습(hold_rl.py 다음 단계): 웜 스타트, 교차 엔트로피(CEM), 상황 반응형 규칙 및 여러 수요로 학습
 
 hold_rl.py의 정책 경사 학습은 작은 H에서 비용만 들고 큰 H에서만 이득이 나는 모양(평평한 곳 + 떨어진 골짜기)이라
 '기다리지 않기'(H≈0) 쪽으로 미끄러지기 쉽다. 그래서 여기서는
- ① 따뜻한 시작(--init fixed, 기본): 공동 탐색의 고정 H(상한으로 자름)에서 시작. zero = 0에서, 또는 json 경로(앞 결과 이어 학습)
+ ① 웜 스타트(--init fixed, 기본): 공동 탐색의 고정 H(상한으로 자름)에서 시작. zero = 0에서, 또는 json 경로(앞 결과 이어 학습)
  ② 교차 엔트로피(--algo cem, 기본): 거점 × 시간대 표 H를 정규분포로 뽑아 나은 몫(엘리트)으로 평균 및 퍼짐을 고침. 대칭 표본(ε, −ε).
-    정책 경사(--algo pg)는 hold_rl과 같은 신경망 정책 + 따뜻한 시작(먼저 H 표에 지도 학습으로 맞춤) + 대칭 표본
+    정책 경사(--algo pg)는 hold_rl과 같은 신경망 정책 + 웜 스타트(먼저 H 표에 지도 학습으로 맞춤) + 대칭 표본
  ③ 상황 반응형(--state): 최대 기다림 H에 더해, 늦은 앞 차 손님을 기다릴지를
       갈아탈 손님 × (다음 차까지 남은 시간 − 늦은 시간) ≥ λ × 차 안 승객 × 늦은 시간
     일 때만 기다림(λ도 거점 × 시간대로 학습, 로그 눈금). vec_torch.evaluate(lam=…)
  ④ 여러 수요(--demands base,nov,dlnn,…): 수요 파일(od<접미>_<밤>.npz)마다 평가기를 따로 만들어 같은 난수에서
     J 평균(--dmode mean) 또는 반복마다 돌아가며(cycle) 학습. 접미: base='', nov, dlnn, dlgb, dlcm, dlact, ttdlnn, ttdlcm, ttdlact
-확인: 기다리기 없음, 고정 H 및 학습한 정책을 같은 난수 짝으로 견줌. 학습 수요마다 확인 난수 9,000,000부터(hold_rl과 같은 번호라 견줄 수 있음)와
-      따로 둔 9,500,000부터 각 --confirm벌, 다른 수요(--rdemands)는 9,500,000부터 --rconfirm벌. 실측 궤적 되짚기(상황 반응형 조건 포함)
+확인: 기다리기 없음, 고정 H 및 학습한 정책을 공통 난수 짝으로 견줌. 학습 수요마다 확인 난수 9,000,000부터(hold_rl과 같은 번호라 견줄 수 있음)와
+      따로 둔 9,500,000부터 각 --confirm벌, 다른 수요(--rdemands)는 9,500,000부터 --rconfirm벌. 실측 궤적 재구성(상황 반응형 조건 포함)
 사용: python hold_rl2.py <wd|he> [시작 안=goal] [--algo cem|pg] [--iters 400] [--C 64] [--S 8] [--seed 1] [--hmax 5]
       [--init fixed|zero|<json>] [--sd0 1.5] [--state] [--lam0 1.0] [--lsd0 1.0] [--demands base] [--dmode mean|cycle]
       [--elite 0.2] [--alpha 0.3] [--sdmin 0.15] [--lr 0.02] [--confirm 1600] [--confirm-base 9000000] [--holdout-base 9500000]
@@ -89,7 +89,7 @@ def run_eval(env, H, lam, nz):
 
 
 def replay2(vn, tables, hmax):
-    """실측 궤적(기록기 통과 시각) 되짚기: hold_rl.replay와 같은 셈 + 상황 반응형 조건(λ가 있으면).
+    """실측 궤적(기록기 통과 시각) 재구성: hold_rl.replay와 같은 셈 + 상황 반응형 조건(λ가 있으면).
     tables: {이름: (H [거점, 7], λ [거점, 7] 또는 None)}"""
     rows = []
     for f in sorted(glob.glob(os.path.join(o.D, 'pass_*.parquet'))):
@@ -141,7 +141,7 @@ def replay2(vn, tables, hmax):
 
 
 def confirm(env, cH, cL, base, n):
-    """같은 난수 짝으로 후보들의 J(난수마다), 기다린 분 및 갈아타기 대기 평균"""
+    """공통 난수 짝으로 후보들의 J(난수마다), 기다린 분 및 갈아타기 대기 평균"""
     vn, te, _ = env
     Js, hm, xw = [], [], []
     for b in range(max(1, -(-n // 16))):

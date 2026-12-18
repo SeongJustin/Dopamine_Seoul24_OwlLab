@@ -3,7 +3,7 @@
 # - 동 경계는 콘솔과 같은 data/console.json의 dongs(행정동 코드 c, 이름 n 및 경계 g)를 씀 → 기록의 동 코드가 콘솔의 동 코드와 같음.
 # - 경도 0.0005° × 위도 0.0005°(약 44m × 55m, 환경 변수 DONG_STEP) 칸의 가운데 점이 든 동을 그 칸의 동으로 봄(경계에서 칸 반쯤 어긋날 수 있음).
 # - 줄마다 [동 번호, 칸 수, …] 런 길이로 적음(동 번호 -1 = 서울 밖).
-# 점검: 무작위 점 2만 개를 칸 값과 경계 다각형 직접 판정으로 견줘 맞은 비율을 찍음.
+# 점검: 무작위 점 2만 개를 칸 값과 경계 다각형 직접 판정으로 비교해 맞은 비율을 찍음.
 import json, math, os, sys, time
 import numpy as np
 from matplotlib.path import Path
@@ -60,7 +60,7 @@ for j in range(H):
     rows.append(run)
 empty = [k for k in range(len(dongs)) if not (grid == k).any()]
 
-# 점검: 무작위 점(서울 경계 상자 안)을 칸 값과 직접 판정으로 견줌
+# 점검: 무작위 점(서울 경계 상자 안)을 칸 값과 직접 판정으로 비교
 rng = np.random.default_rng(7)
 px, py = rng.uniform(x0, x0 + W * STEP, 20000), rng.uniform(y0, y0 + H * STEP, 20000)
 truth = np.full(len(px), -1)

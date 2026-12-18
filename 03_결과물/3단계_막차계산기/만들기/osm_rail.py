@@ -1,4 +1,4 @@
-"""OSM에서 철도 노선(route=subway, light_rail, train 및 monorail 관계)과 그 길(way) 좌표를 뽑음.
+"""OSM에서 철도 노선(route=subway, light_rail, train, monorail 관계)과 그 길(way) 좌표를 뽑음.
 사용: python osm_rail.py <geofabrik .osm.pbf> <osm 폴더>\rail.json [minlon minlat maxlon maxlat] (build_transit.py가 지하철 및 철도 선로 모양에 씀)"""
 import sys, json, osmium
 PBF, OUT = sys.argv[1], sys.argv[2]

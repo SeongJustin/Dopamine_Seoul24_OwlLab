@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """행정안전부 공통POI_보안등(재난안전데이터 공유플랫폼 오픈API DSSP-IF-00083): 전국 자료를 쪽마다 받아 서울(시도 코드 11) 행만 저장
- 왜: 서울 자치구별 보안등 표준데이터에서 동대문구 파일이 없고, 강남 및 마포는 좌표가 없고, 성동, 서대문 및 도봉은 행이 적음 → 정책 2(안심 귀갓길 정류소)의 보안등 층을 채우려고.
+ 서울 자치구별 보안등 표준데이터는 동대문구 파일이 없고, 강남, 마포는 좌표가 없고, 성동, 서대문, 도봉은 행이 적어서 정책 2(안심 귀갓길 정류소)의 보안등 층을 이 자료로 채움.
  키: 프로젝트 맨 위 'safetydata key.txt'(키 한 줄)가 있으면 그것을, 없으면 'api key.txt'에서 재난안전, safetydata, 보안등, 공통POI, 행정안전부 또는 safe map이 든 줄의 마지막 긴 토큰.
      키는 화면, 로그 및 파일에 남기지 않음(출력하는 글은 모두 키를 *** 로 가린 뒤 찍음). 시스템 Python 표준 라이브러리만 씀(설치 없음).
  사용:
    python scripts/api_safetydata_lights.py --test                 # 1쪽 10행: 전체 행 수, 응답 모양, 열 이름 및 첫 행 하나(공공 자료)만 보여 줌
    python scripts/api_safetydata_lights.py --rows 1000 [--sleep 0.3] [--max-pages N] [--start-page K]
  출력: 01_원천데이터/안전_야간/보안등_공통POI/공통POI_보안등_서울_<시작일>.csv(서울 행, 받은 열 그대로) 및 _진행.json(이어받기용: 다 받은 쪽, 전체 수, 서울 행 수)
- 끊기면 같은 명령을 다시 돌리면 _진행.json의 다음 쪽부터 이어 받음. 오류 코드(트래픽 한도 등)를 받으면 멈추고 진행을 저장함.
+ 끊기면 같은 명령을 다시 실행하면 _진행.json의 다음 쪽부터 이어 받음. 오류 코드(트래픽 한도 등)를 받으면 멈추고 진행을 저장함.
 """
 import argparse, csv, json, math, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request
@@ -160,7 +160,7 @@ def main():
     prog_p = os.path.join(OUT, '_진행.json')
     prog = json.load(open(prog_p, encoding='utf-8')) if os.path.exists(prog_p) else {}
     if prog and prog.get('rows') != a.rows:
-        say(f'이어받기 쪽 크기가 다름(전에 {prog.get("rows")}, 지금 {a.rows}): 같은 --rows로 다시 돌려 주세요'); return 2
+        say(f'이어받기 쪽 크기가 다름(전에 {prog.get("rows")}, 지금 {a.rows}): 같은 --rows로 다시 실행해 주세요'); return 2
     start_day = prog.get('start_day') or time.strftime('%Y%m%d')
     out_p = os.path.join(OUT, f'공통POI_보안등_서울_{start_day}.csv')
     page = a.start_page or (int(prog.get('done_page', 0)) + 1)

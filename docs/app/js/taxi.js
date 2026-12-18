@@ -5,7 +5,7 @@
 //       = scripts/app/build_taxi_sim.py(콘솔 택시 공유본 원본, 행정동 경계, 밤 인구 칸, 동쌍 비율, TOPIS 밤 속도)
 // 가상 하룻밤(난수 고정): 동 × 30분 칸 기댓값 = 콘솔 4주 가상 검색(2%) ÷ 밤 수 × (이용 가정 ÷ 2%) → 포아송으로 요청 수,
 //   칸 안 시각은 고르게, 타는 자리와 내리는 자리는 그 동 밤 인구 칸에서, 내리는 동은 동쌍 비율로. 요청마다 '칸이 시작되기 전에 검색했는지'(P_PRE).
-// 공유본: 칸이 시작될 때(00:00, 00:30 …) 그 칸에 떠날 검색 가운데 이미 들어온 것만 동별로 셈 → 10건 미만 가림, 합계로 되짚지 못하게 2차 가림.
+// 공유본: 칸이 시작될 때(00:00, 00:30 …) 그 칸에 떠날 검색 가운데 이미 들어온 것만 동별로 계산 → 10건 미만 가림, 합계로 되짚지 못하게 2차 가림.
 // 배차 모형(단순): 같은 요청, 같은 빈 차 N대, 같은 배차 규칙(가장 가까운 빈 차, 4km 안)으로 두 경우를 견줌
 //   A 공유본 활용: 공유본이 오면 빈 차를 보이는 동에 '건수만큼'(한 건에 한 대) 가까운 차부터 보냄(6km 안), 손님을 내린 차도 자리가 남은 동으로
 //   B 공유본 없이: 손님을 내린 곳 근처(1.5km)를 천천히 돌며 기다림
@@ -212,7 +212,7 @@
     this.ri = 0; this.pi = 0;                     // 다음 요청, 다음 공유본
     this.sum = { n: 0, cover: 0, match: 0, wait: 0, pick: 0 };
     this.bySlot = Array.from({ length: S }, () => ({ n: 0, cover: 0, match: 0, wait: 0, pick: 0 }));
-    // 사건 더미(작은 값이 위): 차 i의 다음 사건(움직임 끝 + 기다림 끝)
+    // 사건 힙(작은 값이 위): 차 i의 다음 사건(움직임 끝 + 기다림 끝)
     this.ht = []; this.hi = []; this.hv = [];
     // 빈 차 격자
     let gx0 = Infinity, gy0 = Infinity, gx1 = -Infinity, gy1 = -Infinity;
@@ -235,7 +235,7 @@
       this.setSeg(i, p[0], p[1], p[0], p[1], 0, 0, r() * P.INIT_HOLD);
     }
   };
-  // 더미
+  // 힙
   Fleet.prototype.hpush = function (t, i, v) {
     const T = this.ht, I = this.hi, V = this.hv;
     let k = T.length; T.push(t); I.push(i); V.push(v);
@@ -274,7 +274,7 @@
   };
   Fleet.prototype.posX = function (i, t) { const t0 = this.t0[i], t1 = this.t1[i]; return t >= t1 || t1 <= t0 ? this.x1[i] : this.x0[i] + (this.x1[i] - this.x0[i]) * Math.max(0, (t - t0) / (t1 - t0)); };
   Fleet.prototype.posY = function (i, t) { const t0 = this.t0[i], t1 = this.t1[i]; return t >= t1 || t1 <= t0 ? this.y1[i] : this.y0[i] + (this.y1[i] - this.y0[i]) * Math.max(0, (t - t0) / (t1 - t0)); };
-  // 새 움직임(dur분 걸려 (x1, y1)로, 닿은 뒤 hold분 기다림): 사건 하나를 더미에 넣음
+  // 새 움직임(dur분 걸려 (x1, y1)로, 닿은 뒤 hold분 기다림): 사건 하나를 힙에 넣음
   Fleet.prototype.setSeg = function (i, x0, y0, x1, y1, t0, dur, hold) {
     this.x0[i] = x0; this.y0[i] = y0; this.x1[i] = x1; this.y1[i] = y1; this.t0[i] = t0; this.t1[i] = t0 + dur; this.th[i] = t0 + dur + hold;
     this.ver[i]++;

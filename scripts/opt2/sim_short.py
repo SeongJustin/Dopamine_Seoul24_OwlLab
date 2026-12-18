@@ -3,15 +3,15 @@
 
 sim_v1과 다른 점
 - 버스마다 정류소 순서 seq(전 구간 = 한 바퀴 s0 … s0, 짧은 운행 = s0 … c, P턴, c′ … s0). 끝 판정은 step < len(seq) − 1.
-- P턴 구간 시간 = P턴분 × vf × 흔들림 + 건너뛴 종점 대기(같은 출발 전 구간 운행이 그 구간에 들어갈 계획 시각의 중앙값 × vf × 그 구간 흔들림).
+- P턴 구간 시간 = P턴분 × vf × 변동 + 건너뛴 종점 대기(같은 출발 전 구간 운행이 그 구간에 들어갈 계획 시각의 중앙값 × vf × 그 구간 변동).
 - 짧은 운행은 내릴 곳이 그 운행의 남은 정류소 안인 승객만 태움(알아보는 비율 recog). 전 구간 운행은 기본 규칙(모두 태움, elig_full='all')
   또는 민감도(남은 정류소 안만, 'reach').
 - 줄 처리: 승객 번호(pid)로 탄 사람을 적고, 못 타는(자격 없는) 사람은 건너뜀. 자격 있는 사람만 지나침 +1.
 - 난수: 기준 안 A(base_scen)의 노선별 운행 순번 난수(vf, ddep, Z, sim_v1과 같은 순서)를 (같은 종점, 출발 차 ≤ 0.01분) 짝(전 구간 운행만)에게 줌.
   짝 있는 운행은 출발 시각도 A 값을 씀(파일의 반올림 차이를 지움).
-  짝 없는 운행(새 운행)은 운행 열쇠 [seed, crc, 4, s0, round(t0×100) + 10⁶, c + 1 (전 구간 0)].
-  처음 승객 알아보기 [seed, crc, 5]. 갈아탄 승객은 승객 열쇠 [seed, 8, 처음 승객 번호, 갈아탄 횟수](xfer_rng='key') 또는 sim_v1과 같은 방식('legacy', 난수 [seed, 7] 한 줄).
-- 출발 흔들림: 짝 있는 운행 = A의 표준정규 × dep_sd_base, 새 운행 = 자기 표준정규 × dep_sd_new.
+  짝 없는 운행(새 운행)은 운행 키 [seed, crc, 4, s0, round(t0×100) + 10⁶, c + 1 (전 구간 0)].
+  처음 승객 알아보기 [seed, crc, 5]. 갈아탄 승객은 승객 키 [seed, 8, 처음 승객 번호, 갈아탄 횟수](xfer_rng='key') 또는 sim_v1과 같은 방식('legacy', 난수 [seed, 7] 한 줄).
+- 출발 변동: 짝 있는 운행 = A의 표준정규 × dep_sd_base, 새 운행 = 자기 표준정규 × dep_sd_new.
 - 정차 0, 기다리기 및 앱 없음.
 """
 import os, sys
@@ -26,7 +26,7 @@ HOURS = sim.HOURS
 hour_index = sim.hour_index
 H01 = HOURS.index(1)
 TURN = 10.0                  # 운행 사이 쉬는 시간(opt_v6.TURN과 같음)
-KEY_OFF = 1_000_000          # 운행 열쇠: round(t0 × 100)이 음수일 수 있어 더함
+KEY_OFF = 1_000_000          # 운행 키: round(t0 × 100)이 음수일 수 있어 더함
 PAY_MODES = ('pturn', 'none', 'start')
 
 
@@ -108,7 +108,7 @@ def simulate_short(net, runs, base_scen, seed=0, cap=50, crush=70, sigma_v=0.06,
         hh_ = zlib.crc32(rt.encode())
         A = sorted(base_scen.get(rt, []), key=lambda x: x[1])
         nA = len(A)
-        dsb = dep_sd_base[rt] if isinstance(dep_sd_base, dict) else dep_sd_base     # 짝 운행 출발 흔들림 크기(노선별도 받음)
+        dsb = dep_sd_base[rt] if isinstance(dep_sd_base, dict) else dep_sd_base     # 짝 운행 출발 변동 크기(노선별도 받음)
         brng = np.random.default_rng([seed, hh_, 2])
         vfA = np.exp(brng.normal(0, sigma_v * noise_k, nA)) if noise_k > 0 else np.ones(nA)
         ddA = brng.standard_normal(nA)
@@ -247,7 +247,7 @@ def simulate_short(net, runs, base_scen, seed=0, cap=50, crush=70, sigma_v=0.06,
         nboard[b] += nbd
         return nbd
 
-    sig_med = {rt: np.median(net.r[rt]['sig'], axis=0) for rt in routes}     # P턴 흔들림: 노선 및 시간대 구간 σ의 중앙값
+    sig_med = {rt: np.median(net.r[rt]['sig'], axis=0) for rt in routes}     # P턴 변동: 노선 및 시간대 구간 σ의 중앙값
     while heap:
         t, _, b, step, kind = heapq.heappop(heap)
         ru = buses[b]; rt = ru['rt']

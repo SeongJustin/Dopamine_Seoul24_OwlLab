@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""1단계 환승 진단 숫자를 결과 파일과 가공 자료로 다시 셈 (읽기만 함, 원래 파일은 고치지 않음).
+"""1단계 환승 진단 숫자를 결과 파일과 가공 자료로 재계산(입력 파일은 바꾸지 않음).
 
-1단계 환승 모형(v2)의 숫자를 세 갈래로 다시 셈:
-  A. 환승 대기 요약(33,218, 24.1, 18.2, 21.4%/21.3%, 242곳): 1단계 결과 표 `03_결과물/2_환승대기시간표_전체.csv`에서 다시 셈
+1단계 환승 모형(v2)의 숫자를 세 갈래로 재계산:
+  A. 환승 대기 요약(33,218, 24.1, 18.2, 21.4%/21.3%, 242곳): 1단계 결과 표 `03_결과물/2_환승대기시간표_전체.csv`에서 재계산
      + 표 안 논리 점검: 정류장시간표 시트의 통과 시각으로 '다음 버스'와 '대기(분)'를 다시 구해 맞춰 봄
      + 노드 정의(반경 150m, 같은 이름 400m, 지름 450m) 점검과 단순 재구현(묶음 수)
   B. τ 0.73, 19.4%: STCIS 원자료(`01_원천데이터/STCIS/STCIS_시군구_시간대_환승통행·수단통행_20261114.csv`, 12KB 한 파일)와
      `3_정류장별_야간_환승대기인원.xlsx`의 노드×시간대 시트로 보정식을 다시 풂
   C. 1,743 대 1,143(상관 0.94, 환승시간 13.4분): 모형 값은 3번 xlsx에서, 실측 값은 가공 자료
-     `02_가공데이터/실측_TOPIS/환승_N_월별_정류장쌍_22-05시.csv`(OA-21221을 scripts/extract_topis.py와 agg_trnsf.py로 줄인 것)에서 다시 셈
+     `02_가공데이터/실측_TOPIS/환승_N_월별_정류장쌍_22-05시.csv`(OA-21221을 scripts/extract_topis.py와 agg_trnsf.py로 줄인 것)에서 재계산
 사용: python scripts/check/stage1_transfer.py
 출력: 04_실행파일_메모/결과메모/결과점검/1단계환승_재현.md, .json
 """
@@ -69,7 +69,7 @@ def part_a(res):
     by.columns = ['rows', 'with_bus', 'mean', 'median', 'ge30']
     order = sorted(by.index, key=lambda h: (int(h) + 24) if int(h) < 12 else int(h))
     a['by_alight_hour'] = {h: {k: (round(float(v), 3) if isinstance(v, (float, np.floating)) else int(v)) for k, v in by.loc[h].items()} for h in order}
-    # 노선쌍요약 시트(병행 제외)로 다시 셈: 쌍마다 반올림 전 횟수
+    # 노선쌍요약 시트(병행 제외)로 재계산: 쌍마다 반올림 전 횟수
     ps = pd.read_excel(F_WAIT_X, sheet_name='노선쌍요약', dtype={'병행구간': str})
     pn = ps[ps['병행구간'].isna() | (ps['병행구간'].astype(str).str.strip().isin(['', 'nan']))]
     a['pairsheet'] = dict(pairs=int(len(pn)), conn=int(pn['연결횟수'].sum()), alight=int(pn['하차횟수'].sum()),
@@ -308,15 +308,15 @@ def part_c(res):
 
 def write_md(res):
     A, B, C, N = res['A'], res['B'], res['C'], res['NODES']
-    L = ['# 1단계 환승 진단 숫자 다시 셈', '',
-         f'스크립트 `scripts/check/stage1_transfer.py`, {time.strftime("%Y-%m-%d %H:%M")}, 읽기만 함.', '',
+    L = ['# 1단계 환승 진단 숫자 재계산', '',
+         f'스크립트 `scripts/check/stage1_transfer.py`, {time.strftime("%Y-%m-%d %H:%M")}, 입력 파일은 바꾸지 않음.', '',
          '## A. 환승 대기 요약 (출처 표 `03_결과물/2_환승대기시간표_전체.csv`)', '',
-         '| 항목 | 다시 셈 | 앞서 적은 값 |', '|---|---|---|',
-         f'| 전체 행(하차 회차 × 다른 노선 방향) | {A["rows_all"]:,} | 46,769 (README) |',
+         '| 항목 | 재계산 | 결과 표 값 |', '|---|---|---|',
+         f'| 전체 행(하차 회차 × 다른 노선 방향) | {A["rows_all"]:,} | 46,769 |',
          f'| 병행 제외 행(= 환승 기회) | {A["rows_nonparallel"]:,} | 33,218 |',
-         f'| 그 가운데 다음 버스가 있는 행 | {A["nonpar_with_next_bus"]:,} (없음 {A["nonpar_no_next_bus"]:,}) | (적혀 있지 않음) |',
+         f'| 그 가운데 다음 버스가 있는 행 | {A["nonpar_with_next_bus"]:,} (없음 {A["nonpar_no_next_bus"]:,}) | - |',
          f'| 평균 대기 | {A["mean"]:.3f}분 | 24.1분 |', f'| 중앙값 | {A["median"]:.3f}분 | 18.2분 |',
-         f'| 30분 이상(≥30) | {A["share_ge30"]:.4%} ({A["n_ge30"]:,}행) | 21.4%, 21.3%(적은 곳마다 다름) |',
+         f'| 30분 이상(≥30) | {A["share_ge30"]:.4%} ({A["n_ge30"]:,}행) | 21.4%, 21.3% |',
          f'| 30분 초과(>30) | {A["share_gt30"]:.4%} | - |',
          f'| ≥30에서 표의 30.0(반올림 경계) {A["n_eq30"]}행을 뺀 값 | {A["share_ge30_without_eq30"]:.4%} | - |',
          f'| 노선쌍요약 시트(병행 제외 {A["pairsheet"]["pairs"]:,}쌍)로: 30분 이상 ÷ 연결 | {A["pairsheet"]["share_ge30"]:.4%} ({A["pairsheet"]["ge30"]:,}/{A["pairsheet"]["conn"]:,}) | - |',
@@ -336,7 +336,7 @@ def write_md(res):
          f'시트 노드와 겹치지 않는 묶음 {len(N["simple_reimpl_unmatched"])}곳: {", ".join(N["simple_reimpl_unmatched"][:15])}; 시트 노드 여럿에 걸친 묶음 {len(N["simple_reimpl_spanning_several_sheet_nodes"])}곳: {N["simple_reimpl_spanning_several_sheet_nodes"][:8]}. '
          f'**\'(가상)\' 정류장을 빼면 {N["nonvirtual_components_ge2_routes"]}곳, 지름 450m 넘는 묶음 {N["nonvirtual_over_450m"]}을 시트처럼 나누면 {N["nonvirtual_plus_450m_splits"]}곳**(시트 242곳).', '',
          '## B. τ 0.73, 19.4% (STCIS 원자료, 3번 xlsx)', '',
-         '| 항목 | 다시 셈 | 시트 값 |', '|---|---|---|',
+         '| 항목 | 재계산 | 시트 값 |', '|---|---|---|',
          f'| 02시 환승통행_발생 / 전수단통행_발생(25개 구 합) | {B["stcis_02"]["환승통행_발생"]:,} / {B["stcis_02"]["전수단통행_발생"]:,} | 1,335 / 6,861 |',
          f'| 03시 | {B["stcis_03"]["환승통행_발생"]:,} / {B["stcis_03"]["전수단통행_발생"]:,} | 1,055 / 5,482 |',
          f'| 02~03시 환승통행 비율 | {B["share_02_03"]:.4%} | 19.4% |',
@@ -347,7 +347,7 @@ def write_md(res):
          f'| τ 20%일 때 모형 비율(v2 비율, v1 비율 0.2245) | {B["model_share_at_tau20"]:.4%}, {B["model_share_at_tau20_v1ratio"]:.4%} | 4.7% |',
          f'| 시트 추정치 = 0.73 × 기준량 (최대 차) | {B["est_minus_073xbase_maxabs"]} | - |', '',
          '## C. 02~03시 같은 노드 안 N↔N 환승: 모형 1,743 대 실측 1,143', '',
-         '| 항목 | 다시 셈 | 6번 xlsx |', '|---|---|---|',
+         '| 항목 | 재계산 | 6번 xlsx |', '|---|---|---|',
          f'| 실측(OA-21221 가공 `환승_N_월별_정류장쌍_22-05시.csv`, 밤 2026-08~10, ÷{C["nights_used"]}밤) | {C["measured_same_node_per_night"]:.2f}명/밤 | 1,143.23(노드 시트), 1,146.64(시간대 시트) |',
          f'| 시간대별 실측 | {C["measured_by_hour"]} | 579.52, 567.12(시간대 시트) |',
          f'| 모형(3번 xlsx 노드×시간대 02시+03시 N↔N 환승 추정) | {C["model_02_03_from_node_hour"]:.2f} | 1,743.22(노드 시트), 1,747.07(시간대 시트) |',

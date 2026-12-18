@@ -5,7 +5,7 @@
 weight_sens.py와 같은 정밀 평가기(sim_v1 및 joint_validate._one, 안 묶음 모드, 거점 기다리기 없음, k 0.25)로
 같은 밤, 같은 난수로 돌리되, 승객 가운데 share(0, 0.3, 0.6)는 '계획 통과 시각 2~4분 전'에 나온다고 둠
 (sim_v1 app_share: 시간표를 보고 나오는 승객. 버스가 흔들려 일찍 오면 놓칠 수 있음).
-J_user는 joint_validate._one과 같은 식(처음 대기 + 20×20분 넘김 + 60×못 탐 + 갈아타기 벌점 + 0.2×거점 기다림).
+J_user는 joint_validate._one과 같은 식(처음 대기 + 20×20분 넘김 + 60×승차 실패 + 갈아타기 벌점 + 0.2×거점 기다림).
 밤: 17000부터 n벌(탐색, 확인, 무게 격자(15000~16599)에 쓴 밤과 겹치지 않게).
 
 사용: python scripts/check/arrival_sens.py [--n 400] [--workers 8]
@@ -17,7 +17,7 @@ import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-# 최종 안은 운행일 자료(weight_sens와 같은 곳): 일꾼도 같은 값을 물려받음
+# 최종 안은 운행일 자료(weight_sens와 같은 곳): 작업자도 같은 값을 물려받음
 os.environ.setdefault('OPT2_DATA', os.path.join(ROOT, '02_가공데이터', '2단계_최적화_운행일'))
 os.environ.setdefault('OPT2_LOGS', os.path.join(ROOT, '04_실행파일_메모', '결과메모', '2단계_최적화_운행일'))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'opt2'))
@@ -58,7 +58,7 @@ def arg(name, default, cast=str):
 def main():
     ns = arg('--n', 400, int); seed0 = arg('--seed0', 17000, int); workers = arg('--workers', 8, int)
     res, md = {}, ['# 도착 가정 시험: 시간표를 보고 나오는 승객 비율에 따른 최종 시간표의 효과', '',
-                   f'- 평가기: sim_v1 및 joint_validate._one(weight_sens.py와 같음, 거점 기다리기 없음), k {K}, 밤 {ns}벌(씨앗 {seed0}~{seed0 + ns - 1}), 일꾼 {workers}',
+                   f'- 평가기: sim_v1 및 joint_validate._one(weight_sens.py와 같음, 거점 기다리기 없음), k {K}, 밤 {ns}벌(시드 {seed0}~{seed0 + ns - 1}), 작업자 {workers}',
                    '- share = 계획 통과 시각 2~4분 전에 나오는 승객 비율(나머지는 무작위). 0 = 기본 가정.', '',
                    '| 밤 | share | 현행 J | 최종 J | ΔJ(%) ± se | 20분 넘게 기다린 사람(현행 → 최종, 명/밤) | 평균 처음 대기(분) |', '|---|---|---|---|---|---|---|']
     allrows = []

@@ -2,7 +2,7 @@
 // 새 노선을 지도에 그리고, 반딧불이 연계안을 켜고 끌 수 있게 함.
 // 자료: data/console_plans.json(시연용 계산값).
 // console.js 뒤에 불러야 함(map, S, lyr, setLegend, drawRoutes, onAct, esc를 씀).
-// 탭은 console.js render()의 덧붙인 탭 갈고리(window.CONSOLE_EXT.plans = { show, hide })로 그림.
+// 탭은 console.js render()의 덧붙인 탭 훅(window.CONSOLE_EXT.plans = { show, hide })로 그림.
 'use strict';
 (function (root) {
   if (typeof map === 'undefined' || typeof L === 'undefined') return;
@@ -14,7 +14,7 @@
   const COL = ['#d64262', '#cf7008', '#069174', '#7b4fc9', '#1d9bb3', '#5b6b80', '#6b9a1f', '#c43aa8', '#9a6a2f', '#8c1d40', '#2f6b3a', '#e57fa8', '#2b2b2b'];   // 노선마다 다른 색, 밝은 지도용(현행 N버스 파랑과 겹치지 않게)
   const FFC = '#007d70';                               // 반딧불이(firefly.js와 같은 청록)
   const LKC = '#cf7008', NLC = '#a5b1c1';              // 반딧불이 연계안: 연계 노선(주황), 연계 아님(회색)
-  // 반딧불이 연계안 칸: 다른 노선 후보로 셈한 값이라 새 노선 숫자와 맞지 않아 숨김
+  // 반딧불이 연계안 칸: 다른 노선 후보로 계산한 값이라 새 노선 숫자와 맞지 않아 숨김
   const SHOW_F6 = false;
   const q = (s) => document.querySelector(s);
   let PD = null, loading = null;
@@ -50,7 +50,7 @@
   const rcol = (cid) => (CM || routeMeta() || CM)[cid] || COL[0];
   const rlab = (cid) => (LB || routeMeta() || LB)[cid] || cid;
 
-  // ---------------- 탭 갈고리(console.js render의 window.CONSOLE_EXT) ----------------
+  // ---------------- 탭 훅(console.js render의 window.CONSOLE_EXT) ----------------
   const ext = (root.CONSOLE_EXT = root.CONSOLE_EXT || {});
   ext[TAB] = { show, hide };
   // 탭 칸이 숨겨지면 이 층도 치움(render를 거치지 않고 숨겨지는 때를 위해)
@@ -80,7 +80,7 @@
       box.innerHTML = '<p class="note">불러오는 중…</p>';
       try {
         PD = await (loading || (loading = fetch('data/console_plans.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })));
-        // 환승 대기 표준편차와 환승 후 20분 초과: 같은 평가기, 같은 밤으로 따로 잰 값(만들기/calc_xfer_sd.py) → 줄마다 붙임
+        // 환승 대기 표준편차와 환승 후 20분 초과: 같은 평가기, 공통 난수로 따로 측정한 값(만들기/calc_xfer_sd.py) → 줄마다 붙임
         try { const X = await fetch('data/console_plan_xfer.json', { cache: 'no-store' }).then((r) => r.json()); addXfer(PD, X); } catch (e) { /* 없으면 두 칸은 – */ }
       } catch (e) { loading = null; box.innerHTML = `<p class="note err">자료를 불러오지 못했습니다: ${esc(e)}</p>`; return; }
       if (S.tab !== TAB) return;
@@ -124,10 +124,10 @@
     const dv = ref ? rd(v - rd(shownV(ref, base, m) * scale, d), d) : shownD(r, base, m, d, scale);   // ref = 추천안(운행을 늘린 안 줄)
     return `<td>${num(v, d)}${unit}<small class="d ${dcls(dv, eps)}">${sgn(dv, d)}${dunit}</small></td>`;
   }
-  // 운행 늘리는 안과 목표 우선은 다른 밤 묶음에서 잰 현행 대비 차이를 현행 값에 더한 것(줄 이름에 마우스를 두면 밤 묶음). 사용설명서 9절
+  // 운행 늘리는 안과 목표 우선은 다른 밤 묶음에서 측정한 현행 대비 차이를 현행 값에 더한 것(줄 이름에 마우스를 두면 밤 묶음). 사용설명서 9절
   // 안 이름: 자료(console_plans.json)의 name은 그대로 두고 화면에서만 실무 용어로 바꿈
-  // 추천안 이름 하나로(추천 시간표 + 거점 대기 = 추천안), 차량은 정수, 알고리즘 이름은 화면에 쓰지 않음
-  // 이름은 둘만: '추천 시간표'(joint), '추천안(증차 없음)'(hold, 위 숫자와 개요 카드와 같은 이름)
+  // 차량은 정수, 알고리즘 이름은 화면에 쓰지 않음
+  // 이름은 셋: '시간표만 조정'(tt), '추천 시간표'(joint), '추천안'(hold = 추천 시간표 + 거점 대기, 위 숫자와 개요 카드와 같은 이름)
   const ROW_NAME = { tt: '시간표만 조정', joint: '추천 시간표', hold: '추천안' };
   // 줄 이름에 마우스를 두면 정의(휴대폰은 산정 기준에 같은 글)
   const ROW_DEF = { base: '현행 시간표', tt: '출발 시각만 따로 찾은 것, 증차 없음', joint: '거점 대기와 함께 찾은 14개 노선 출발 시각, 증차 없음', hold: '추천 시간표 + 거점 대기, 증차 없음' };   // 산정 기준, 수단분담률 탭과 같은 정의
@@ -142,7 +142,7 @@
     if (!rf || Math.abs(rd(shownV(r, b0, 'stranded'), 1) - rd(shownV(rf, b0, 'stranded'), 1)) > thr) return s;
     return s.replace('<td>', '<td class="ns" title="추천안과 차이가 오차 범위">').replace(/<small class="d [^"]*">/, '<small class="d">≈ ');
   }
-  const cellX = (r, b0, m, ...a) => (r[m] == null || b0[m] == null ? '<td>–</td>' : cell(r, b0, m, ...a));   // 따로 잰 값이 없으면 –
+  const cellX = (r, b0, m, ...a) => (r[m] == null || b0[m] == null ? '<td>–</td>' : cell(r, b0, m, ...a));   // 따로 측정한 값이 없으면 –
   function cmpTable(c, thr) {
     let h = '';
     const hr = c.rows.find((x) => x.id === 'hold');
@@ -288,7 +288,7 @@
       T.hubSel = T.hubSel === i ? null : i;   // 다시 누르면 풂, 줄마다 따로
       q('#plhold').querySelectorAll('tbody tr[data-g]').forEach((t) => { const s = +t.dataset.i === T.hubSel; t.classList.toggle('sel', s); const bt = t.querySelector('.pm-rb'); if (bt) bt.setAttribute('aria-pressed', String(s)); });
       hubMk.forEach((m) => m.closeTooltip());
-      if (typeof legClose === 'function') legClose();   // 휴대폰 범례가 거점 풍선을 덮지 않게(노선 줄과 같게)
+      if (typeof legClose === 'function') legClose();   // 휴대폰 범례가 거점 팝업을 덮지 않게(노선 줄과 같게)
       if (T.hubSel != null && T.sel) {   // 거점을 고르면 노선 선택은 풂
         T.sel = null;
         document.querySelectorAll('#plr2 li').forEach((li) => { li.classList.remove('sel'); li.setAttribute('aria-pressed', 'false'); });

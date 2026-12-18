@@ -132,7 +132,7 @@
   #app #pmTbl td,#app #pmTbl th,#app #pmR2 td,#app #pmR2 th{padding:6px 3px;font-size:12px}
 }
 
-/* 단계 번호 배지(작은 글씨에서 ①②③ 글자가 뭉개져 배지로) */
+/* 단계 번호 배지 */
 .gn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--g1);color:#fff;font-style:normal;font-size:10.5px;font-weight:800;line-height:1;margin-right:5px;vertical-align:1px;letter-spacing:0}
 .tgrp[data-g="2"] .gn,.hcard[data-g="2"] .gn,.hf[data-g="2"] .gn,.gn[data-g="2"],#tab-run .qh-g .gn,#tab-first .qh-g .gn,#tab-plans .qh-g .gn,#tab-drt .qh-g .gn,#tab-permit .qh-g .gn{background:var(--g2)}
 .tgrp[data-g="3"] .gn,.hcard[data-g="3"] .gn,.hf[data-g="3"] .gn,.gn[data-g="3"],#tab-metrics .qh-g .gn,#tab-share .qh-g .gn,#tab-cond .qh-g .gn{background:var(--g3)}

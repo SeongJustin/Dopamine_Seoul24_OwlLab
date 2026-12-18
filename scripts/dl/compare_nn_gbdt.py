@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""신경망 예측용(nn_pred) 대 XGBoost 예측용(gbdt_pred) 및 지금 방법(cm): 밤 단위 짝 붓스트랩.
+"""신경망 예측용(nn_pred) 대 XGBoost 예측용(gbdt_pred), 지금 방법(cm): 밤 단위 대응 부트스트랩.
 
-지표 정의는 dl_data.agg_errors 및 metrics와 같음(노선-밤 합 t>20, 망-시간 합 t>50). 세 예측이 모두 있는 칸만 씀.
+지표 정의는 dl_data.agg_errors, metrics와 같음(노선-밤 합 t>20, 망-시간 합 t>50). 세 예측이 모두 있는 칸만 씀.
 밤을 다시 뽑아(4,000번) 두 예측의 지표 차이의 95% 구간을 냄. 결과: 결과메모/딥러닝/nn_vs_gbdt_밤비교.txt
-돌리기: CUDA_VISIBLE_DEVICES=-1 python scripts/dl/compare_nn_gbdt.py   (필요: numpy, pandas 및 pyarrow, GPU 안 씀)
+돌리기: CUDA_VISIBLE_DEVICES=-1 python scripts/dl/compare_nn_gbdt.py   (필요: numpy, pandas, pyarrow, GPU 안 씀)
 """
 import contextlib
 import io

@@ -2,7 +2,7 @@
 """구간 운행시간 표의 '운행일 규칙 비율 보정판' seg_time_opr.parquet 만들기
 기본 seg_time.parquet(달력 규칙)는 칸마다 '밤마다 원자료 여러 줄의 중앙값, 85% 값 및 평균'을 밤 평균한 것으로 보임
 (모든 칸에서 med_s × days가 0.5 단위, p85_s × days가 0.1 단위). 대상표(구간시간 parquet)는 밤마다 한 값(평균)뿐이라
-중앙값 및 85% 값은 되짚을 수 없음 → 같은 계산법(seg_time_rebuild.load)으로 달력 규칙(cal) 및 운행일 규칙(op)의 '밤 평균'을 만들고
+중앙값 및 85% 값은 재구성할 수 없음 → 같은 계산법(seg_time_rebuild.load)으로 달력 규칙(cal) 및 운행일 규칙(op)의 '밤 평균'을 만들고
 칸마다 비율 r = op 평균 / cal 평균을 기본 파일의 med_s, p85_s 및 mean_s에 똑같이 곱함(밤이 바뀌는 효과만 옮김), days ← op 밤 수.
 한쪽에만 있는 칸은 기본 값 그대로(r = 1).
 쓰기: <OPT2_DATA>/seg_time_opr.parquet (seg_time.parquet와 같은 열 및 같은 칸). 시뮬레이터는 env OPT2_SEGSFX=_opr로 읽음.

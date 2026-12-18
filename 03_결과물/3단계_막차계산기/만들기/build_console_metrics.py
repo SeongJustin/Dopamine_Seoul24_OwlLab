@@ -13,11 +13,11 @@
 - 참고(야간경제): 실시간 도시데이터(01_원천데이터/실시간_도시데이터)의 시범 구역 장소 00~02시대 인구(최소 및 최대의 가운데)를 밤마다 더한 값.
 현장 조건(미리 계산한 값, 정밀 평가기, 출발 흔들림 k 0.5, 시간표만, 거점 기다리기는 넣지 않음):
 - 수요 배율(1.0, 1.2, 1.4) × 결행률(0, 5, 10%) 격자 stress_worst_final_[cy12_ | cm202512_]<밤>.csv: 8~10월 수요, 한 해 평균 및 2025-12
-  수요로 직접 돌린 것(현행, 시간표만 및 최종 1안, 6000번대 같은 밤). 운행 +20~+160시간 안은 stress_worst_cc1_<밤>.csv(8~10월 수요,
+  수요로 직접 실행한 것(현행, 시간표만 및 최종 1안, 6000번대 같은 밤). 운행 +20~+160시간 안은 stress_worst_cc1_<밤>.csv(8~10월 수요,
   시간표만 add*, 공동 탐색 jointgcc1_add*). 차이는 같은 파일 및 같은 밤의 현행 대비.
-- 그 밖의 달: 카드 달별 수요 평가 scen_grid_cm1000_<YYYYMM>[b]_<he|wd>_nights.csv(2024-12는 다시 만든 판 b)와 8~10월 같은 셈
+- 그 밖의 달: 카드 달별 수요 평가 scen_grid_cm1000_<YYYYMM>[b]_<he|wd>_nights.csv(2024-12는 다시 만든 버전 b)와 8~10월 같은 셈
   scen_grid_molit4000의 차이를 8~10월 격자에 더하고, 수요 배율은 그 달 수요 총량 비(od_cm<달> ÷ od_<밤>)를 곱해 읽음.
-  이 어림이 맞는지는 직접 격자가 있는 두 수요(한 해 평균 및 2025-12)로 견준 가장 큰 차이(check)로 보임: 콘솔 evalScenario와 같은 식.
+  이 근사치가 맞는지는 직접 격자가 있는 두 수요(한 해 평균, 2025-12)로 비교한 가장 큰 차이(check)로 보임: 콘솔 evalScenario와 같은 식.
 - 운행비 및 요금 수입은 콘솔이 data/fare_offset.json(분담률 분석 탭과 같은 파일)을 바로 읽음.
 이중차분 시연 자료(data/did_demo.csv): 2026-09-05~10-30 밤 노선별 01~04시 카드 승차, 10-03 밤부터 시범 노선 값만 ×1.10(시연용).
 """
@@ -131,7 +131,7 @@ ind.append({'id': 'ride', 'name': '시범 구간 01~04시 N버스 승차', 'unit
             'data': f'국토교통부 노선별 경유 정류장별 이용량(교통카드) {CARD_FROM[:4]}-{CARD_FROM[4:6]}~{CARD_TO[:4]}-{CARD_TO[4:6]}',
             'src': []})
 
-# 4) N15 혼잡(버스 위치 기록): s1_crowd_measure.py와 같은 셈을 모든 밤 및 노선에
+# 4) N15 혼잡(모든 밤, 노선)
 crow = []
 for f in sorted(glob.glob(os.path.join(D01, '실시간_N버스로그', '*_밤', '위치_*.csv'))):
     d = pd.read_csv(f, usecols=['poll_time', 'route', 'vehId', 'congetion'], encoding='utf-8-sig')
@@ -257,7 +257,7 @@ def at(G, s, c):
 
 
 D_SCEN = os.path.join(D02, '2단계_최적화_운행일')
-DIRECT = {'base': '', 'cy12': 'cy12_', '202512': 'cm202512_'}      # 수요 × 결행 격자를 그 수요로 직접 돌린 것
+DIRECT = {'base': '', 'cy12': 'cy12_', '202512': 'cm202512_'}      # 수요 × 결행 격자를 그 수요로 직접 실행한 것
 COND = {'k': 0.5, 'S': SCALES, 'C': CANCELS, 'A': LEVELS, 'M': MET, 'direct': list(DIRECT), 'nt': {}, 'check': {}}
 for nt, ntk in NTK.items():
     e = {'grid': {}, 'month': {}}
@@ -283,7 +283,7 @@ for nt, ntk in NTK.items():
             e['month'][ym[:6]] = dict(month_means(f, names), r=r4(r), src=f'달별 수요 평가({ym[:4]}-{ym[4:6]}, {NTL[nt]})')
     py = need(os.path.join(D_OPR, f'scen_grid_cy12_4000_{nt}_nights.csv'))
     e['month']['cy12'] = dict(month_means(py, names), r=r4(od_total(os.path.join(D_SCEN, f'od_cy12_{ntk}.npz')) / base_od), src=f'달별 수요 평가(한 해 평균, {NTL[nt]})')
-    # 직접 격자가 없는 달의 어림(콘솔 evalScenario와 같은 식)이 맞는지: 직접 격자가 있는 두 수요로 견줌
+    # 근사치 확인(머리 설명 참고)
     chk = {}
     for key in ('cy12', '202512'):
         mo, ref, Gb, Gx = e['month'][key], e['month']['molit'], e['grid']['base'], e['grid'][key]
@@ -302,7 +302,7 @@ for nt, ntk in NTK.items():
         chk[key] = err
     COND['check'][nt] = chk
     COND['nt'][nt] = e
-    print(nt, '달', len(e['month']), '어림 확인', chk)
+    print(nt, '달', len(e['month']), '근사치 확인', chk)
 
 ym = sorted(k for k in COND['nt']['wd']['month'] if k.isdigit())
 COND['months'] = [['base', '8~10월(최적화 수요)'], ['cy12', '한 해 평균(2025-11~2026-10)']] + [[k, f'{k[:4]}-{k[4:]}'] for k in ym]

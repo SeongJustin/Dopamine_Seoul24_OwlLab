@@ -14,7 +14,7 @@ build_walk.py(서울)는 OSM 계단이 도보 링크와 나란히 10m 안에 있
 
   python patch_walk_stairs.py extract <osm.pbf> <out.json>      # OSM 계단과 지하 및 실내 쪽 노드 좌표 뽑기(pbf 읽기 5~30분)
   python patch_walk_stairs.py apply <osm_exit.json> [--write]   # 바뀔 조각 수를 세고, --write면 data/walk.bin.gz를 고침
-build_walk.py로 walk.bin을 다시 만들면 이 스크립트도 다시 돌린다.
+build_walk.py로 walk.bin을 다시 만들면 이 스크립트도 다시 실행한다.
 """
 import csv, gzip, json, math, os, re, sys, time
 import numpy as np

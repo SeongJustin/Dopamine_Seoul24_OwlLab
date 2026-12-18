@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""올빼미랩 콘솔(서울시 모드) 시험판 자료: data/console.json 만들기
+"""올빼미랩 콘솔(서울시 모드) 시험 버전 자료: data/console.json 만들기
 사용: python build_console.py <프로젝트 폴더> <transit.json(.gz)> <out.json>
 - 행정동 경계(서울 427개), 01~04시 공백 동쌍 상위 300 및 정류소 없는 동(02_가공데이터/심야수요_공백의 공백 분석 결과), 동별 500m 안 N노선
 - N노선 경로(경로좌표, 약 3.5m로 줄임)와 운행 재배분 입력(scripts/s1_optimize_runs.py와 같은 정의, 2026-08~10 밤, 평일 밤 및 휴일 전날 밤):
@@ -90,7 +90,7 @@ ev = cnt[(cnt['date'] >= N0) & (cnt['date'] <= N1)][['date', '노선_ID', '정�
 mo = cnt[(cnt['date'] > N0) & (cnt['date'] <= N1 + dt.timedelta(days=1))][['date', '노선_ID', '정류장_ID', '정류장_순서'] + H[0:6]].copy()
 mo['night'] = mo['date'] - dt.timedelta(days=1)
 night = pd.merge(ev.drop(columns='date'), mo.drop(columns='date'), on=['night', '노선_ID', '정류장_ID', '정류장_순서'], how='outer').fillna(0)
-# 반쪽 밤 빼기: 저녁(D) 또는 새벽(D+1) 날짜가 자료에 없는 밤(2026-10-05~18이 빠져 10-04 및 10-18 밤이 반쪽), s1_optimize_runs.py와 같게
+# 반쪽 밤 빼기: 저녁(D) 또는 새벽(D+1) 날짜가 자료에 없는 밤(2026-10-05~18이 빠져 10-04, 10-18 밤이 반쪽), s1_optimize_runs.py와 같게
 DATES = set(cnt['date'].unique())
 FULL = {d for d in night['night'].unique() if d in DATES and d + dt.timedelta(days=1) in DATES}
 HALF = sorted(set(night['night'].unique()) - FULL)
@@ -294,7 +294,7 @@ out = {'made': dt.datetime.now().strftime('%Y-%m-%d %H:%M'),
        'headline': {'share': '44~85', 'text': '01~04시 2km 이상 이동 중 한 번에 가는 N버스가 없는 비율(정류소 기준 3가지)',
                     'unmet': '8.6'},   # 미충족 수요: 정류소없음(%) 500m 기준(동안 27.5, 중심500m 59.1은 산정 기준에만)
        'dongs': dongs, 'pairs': pairs, 'nostop': nostop, 'dongN': dongN, 'routes': routes, 'gap': gap, 'gapStat': stat, 'firstSrc': FIRST_SRC,
-       # CV 0.32 = scripts/s1_cv_measure.py의 노선 CV(정류소 CV의 중앙값)를 노선끼리 다시 중앙값으로 낸 값(11/27 금요일 밤과 11/28 토요일 밤)
+       # CV 산출: scripts/s1_cv_measure.py(11/27, 11/28 밤)
        'model': {'W_WAIT': 2.0, 'CV': 0.32, 'CV_src': '버스 위치 실측 기록(금요일과 토요일 밤, 노선 중앙값)', 'CAP': 50, 'K_OVER': 60.0,
                  'B_by_nt': B_TOPIS, 'B_src': B_SRC, 'L_ok': L_OK, 'L_src': L_SRC,
                  # 모형 출처: 운행 재배분 모형(scripts/s1_optimize_runs.py)과 같은 식. 운행 횟수는 TOPIS 정류장별 운행횟수 2026-08~10 밤 유형별 하룻밤 운행의 중앙값(반쪽 밤 빼고)

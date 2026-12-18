@@ -198,7 +198,7 @@ def summarize(calls, rows, plan, extra=None, limit=GAP_MIN * 60):
 
 
 def veh_peak(path):
-    """위치 기록 한 바퀴(poll_time 10분 칸)에 잡힌 차 수의 최댓값(붐빈 밤 견주기용)"""
+    """위치 기록 한 바퀴(poll_time 10분 칸)에 잡힌 차 수의 최댓값(붐빈 밤 비교용)"""
     if not os.path.exists(path):
         return 0
     by = collections.defaultdict(set)

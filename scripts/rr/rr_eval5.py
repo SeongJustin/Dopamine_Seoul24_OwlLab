@@ -1,19 +1,19 @@
 """R2 새 노선 효과 계산(미리 정한 평가 계획대로)
 단계
-  calib: 현행 망(14노선, 실제 배차 및 실제 차량)으로 노선별 01~03시 승차(대중교통 몫 T만)를 카드 승차와 견주어
+  calib: 현행 망(14노선, 실제 배차, 실제 차량)으로 노선별 01~03시 승차(대중교통 분담 수요 T만)를 카드 승차와 견주어
           밤 종류별 수요 배율 s = 카드 합 ÷ 모형 합을 정하고, 노선별 검증 표를 남김. 차량 모형 확인표도 남김.
-  first: 후보(휴일전날, 평일 풀 합집합)마다, 차량 n마다 '현행 + 후보'의 한 주 가중 이득을 잼(예산 > 0 기준, 기증 노선 없음)
+  first: 후보(휴일전날, 평일 풀 합집합)마다, 차량 n마다 '현행 + 후보'의 한 주 가중 편익을 평가(예산 > 0 기준, 감차 이관 노선 없음)
           나눠 돌릴 때 --shard i/n (결과 out/eval5/first_<i>of<n>.csv)
-  celf : 예산(+0/+10/+20/+40대)마다 지연 탐욕법(CELF)로 고르기. 기준 둘('이득', '이득 ÷ 차량')을 다 돌려 나은 쪽.
-          단계마다 우선순위 위 TOPK개는 지금 상태에서 다시 잼(이득이 줄어드는 성질이 깨질 수 있어서).
+  celf : 예산(+0/+10/+20/+40대)마다 지연 탐욕법(CELF)로 고르기. 기준 둘('편익', '편익 ÷ 차량')을 다 돌려 나은 쪽.
+          단계마다 우선순위 위 TOPK개는 지금 상태에서 다시 평가(편익이 줄어드는 성질이 깨질 수 있어서).
 목적: 한 주 = 평일 5밤 + 휴일전날 2밤. 각 밤 J = Σ 수요 × 일반화 시간(rr_net.evaluate, 밤 인구 표본점) × 밤 종류 배율 s.
 차량 모형: 현행 노선 r은 실제 차량 n_r(실시간 N버스 기록 11/27~11/30 밤마다 본 차량 수, 합 140)과 실제 배차 h_r로
-  쉼 L_r = n_r × h_r − 한 바퀴_r 을 정하고, 차량을 바꾸면 h = (한 바퀴 + L_r) ÷ n. 새 노선은 L = 현행 노선 L_r의 중앙값(쉼 보정),
+  회차 대기 L_r = n_r × h_r − 순환 시간_r 을 정하고, 차량을 바꾸면 h = (순환 시간 + L_r) ÷ n. 새 노선은 L = 현행 노선 L_r의 중앙값(회차 대기 보정),
   배차는 H_MAX(40분) 이하가 되는 n만. '+0' = 실제 140대 안에서: 새 노선 차는 현행 노선에서 한 대씩 '빼서 가장 덜 손해 보는' 곳에서 가져옴.
 사용: python rr_eval5.py calib | first [--shard i/n] | celf [--budgets 0,10,20,40] [--maxr 30]   (세 단계 모두 [--lnew 10] 가능)
       민감도는 RR_EVAL_TAG=<이름> 을 켜서 out/eval5_<이름> 에 따로 남김
 인구판: 새 인구(RR_POP=v2 등)는 표본점(rr_net)과 후보 풀(out/pool5_<판>, RR_POOL_DIR로 바꿈)을 그 판으로 읽음. 결과 폴더에
-      pop_version.txt(인구 및 풀)를 남기고, 다른 인구 및 풀로 만든 폴더(도장 없는 폴더 = v1 및 pool5)에는 쓰지 않고 멈춤 → 새 RR_EVAL_TAG(예: op_p2)를 씀
+      pop_version.txt(인구, 풀)를 남기고, 다른 인구, 풀로 만든 폴더(도장 없는 폴더 = v1, pool5)에는 쓰지 않고 멈춤 → 새 RR_EVAL_TAG(예: op_p2)를 씀
 """
 import os, sys, json, time, heapq, math
 import numpy as np, pandas as pd
@@ -47,12 +47,12 @@ DONOR_RULE = f'pax{PAX_CAP:g}'
 MAXR = int(os.environ.get('RR_MAXR', '30'))
 RUN_RULE = f'{DONOR_RULE}-maxr{MAXR}'
 N_OPTS = [2, 3, 4, 6, 8]
-ALPHA = float(opt('--alpha', os.environ.get('RR_ALPHA', '0.1')))   # RR_ALPHA로 택시 및 차 이동의 무게(기본 0.1)를 바꿈: rr_eval5_sens(인자를 못 받음)용, 결과는 다른 RR_EVAL_TAG 폴더에
+ALPHA = float(opt('--alpha', os.environ.get('RR_ALPHA', '0.1')))   # RR_ALPHA로 택시, 차 이동의 무게(기본 0.1)를 바꿈: rr_eval5_sens(인자를 못 받음)용, 결과는 다른 RR_EVAL_TAG 폴더에
 TOPK = int(opt('--topk', 30))
-MIN_GAIN = float(os.environ.get('RR_MINGAIN', '0.001'))     # 한 걸음 이득이 V의 0.1% 아래면 멈춤
-TAG = os.environ.get('RR_EVAL_TAG', '')                     # 민감도 실행은 다른 폴더에(예: RR_EVAL_TAG=lnew10 → out/eval5_lnew10)
+MIN_GAIN = float(os.environ.get('RR_MINGAIN', '0.001'))     # 한 걸음 편익이 V의 0.1% 아래면 멈춤
+TAG = os.environ.get('RR_EVAL_TAG', '')
 OUT = os.path.join(rrcfg.RRO, 'eval5_test' if os.environ.get('RR_EVAL_TEST') else ('eval5_' + TAG if TAG else 'eval5'))
-CODE_VER = 'v5.1-ffdedup'   # calib, first 및 celf가 같은 코드판인지 확인하는 표시(ffdedup = 반딧불이 정류소 중복 없앰)
+CODE_VER = 'v5.1-ffdedup'   # calib, first, celf가 같은 코드판인지 확인하는 표시(ffdedup = 반딧불이 정류소 중복 없앰)
 os.makedirs(OUT, exist_ok=True)
 POP_STAMP = f'pop={rrcfg.POP or "v1"} pool={rrcfg.POOL_DIR}'   # 이 폴더 결과를 만든 인구판 및 후보 풀
 
@@ -143,7 +143,7 @@ class Night:
         self.n0 = np.array([N_OBS[n] for n in self.names], float)
         self.n_min = np.array([min(N_OBS[n], max(2, math.ceil(PEAK_0103[n] * N_OBS[n] / PAX_CAP - 1e-9))) for n in self.names], float)  # 기증 한도
         self.L = self.n0 * np.array([self.h_act[n] for n in self.names]) - self.cyc
-        self.L_new = float(opt('--lnew', os.environ.get('RR_LNEW', np.median(self.L))))  # 새 노선 쉼: 현행 쉼 중앙값(기본), 민감도는 --lnew 10 또는 RR_LNEW=10
+        self.L_new = float(opt('--lnew', os.environ.get('RR_LNEW', np.median(self.L))))  # 새 노선 회차 대기: 현행 회차 대기 중앙값(기본), 민감도는 --lnew 10 또는 RR_LNEW=10
         self.s = 1.0
         self._net = {}
         self.ff = ff_route(self.data) if FF_ON else []         # 반딧불이01: 고정 노선(차량 예산 밖), 01~03시 평균 배차 FF_HW분
@@ -331,7 +331,7 @@ def celf_core(NS, F, byc, budgets, maxr, verbose=True, crits=('gain', 'gain_per_
                         nc = seq[nv - 1]
                     g = Vs - V(NS, nc, add + [(byc[cid], nv)])
                     return (g if crit == 'gain' else g / nv), g, nc
-                # 위 TOPK개는 지금 상태에서 다시 잼(이득이 줄어드는 성질이 깨질 수 있어서), 그 뒤는 맨 위가 이번 단계 값일 때까지 보통 CELF
+                # TOPK 다시 평가(머리말), 그 뒤는 맨 위가 이번 단계 값일 때까지 보통 CELF
                 cache = {}
                 top = [heapq.heappop(heap) for _ in range(min(TOPK, len(heap)))]
                 for _, cid, nv, _ in top:

@@ -110,7 +110,7 @@
     { sel: '#panel .tab:not([hidden]) .qh-b summary', go: 'gap', t: '산정 기준', b: '펼치면 계산 방법과 용어 뜻이 나옵니다.' },
     { sel: '#map', go: 'gap', t: '지도', b: () => (root.matchMedia && root.matchMedia('(pointer:coarse)').matches ? '누르면 수치가 나옵니다.' : '가리키거나 누르면 수치가 나옵니다.') },
     { sel: '#tourBtn', t: '다시 보기', b: () => `상단 '${((q('#tourBtn') || {}).innerText || '화면 안내').trim()}'로 다시 봅니다.`   /* 사용설명서는 아래 링크 */,
-      a: ['사용설명서(PDF)', 'https://seongjustin.github.io/Dopamine_Seoul24_OwlLab/media/owl-lab-manual.pdf'] },   // 넓은 화면 '화면 안내', 휴대폰 '안내'. 사용설명서는 공개 사이트 media/
+      a: ['사용설명서(PDF)', '../media/owl-lab-manual.pdf'] },   // 넓은 화면 '화면 안내', 휴대폰 '안내'. 사용설명서는 공개 사이트 media/
   ];
   const TR = { i: 0, el: null, hl: null, pop: null, back: null, from: null };
   function onPop() { if (TR.pop) { TR.hs = false; end(true); } }   // 안내 중 뒤로 가기 = 안내 닫기(콘솔을 떠나지 않게)

@@ -1,4 +1,4 @@
-"""최종 순위: 공동 탐색 결과 여러 개를 휴식 규정에 맞춘 뒤 같은 밤 및 같은 난수 짝으로 한 번에 견주고, 노선 보호를 통과한 안 가운데 고름
+"""최종 순위: 공동 탐색 결과 여러 개를 휴식 규정에 맞춘 뒤 같은 밤 및 공통 난수 짝으로 한 번에 견주고, 노선 보호를 통과한 안 가운데 고름
 
 왜: 여러 시작점 탐색(ms10*), 다른 목적식 탐색(sf, cv, w3) 및 기준 안(t10 optx_law)을 같은 잣대(정밀 평가기, 고를 때 안 쓴 새 밤)로
     줄 세워 최종 안을 고름.
@@ -10,7 +10,7 @@
  3) 노선 보호: 노선마다 같은 짝 차이가 max(2 × 표준오차, 한도)를 넘으면 나빠짐(joint_validate와 같은 규칙,
     처음 대기 0.05분, 20분 넘김 0.5%p, 못 탐 1명, 꽉 차 지나침 1명). 고르는 기준은 현행 대비 노선 손님 불편(평가표에 cost 열이
     있으면 처음 대기 합 + 20분 넘김 20 + 못 탐 60의 1인당 값, 없으면 처음 대기), 시작 안 대비는 표에만 적음. 판정은 순위 위
-    --top-m개(기본 8)만, 모든 노선 같은 흔들림(eq, --n-eq밤)으로 함.
+    --top-m개(기본 8)만, 모든 노선 같은 변동(eq, --n-eq밤)으로 함.
  4) 현행 되돌림 안: 현행 대비 처음 대기가 나빠지는 노선을 현행 시간표로 되돌린 안(<안>_rb)을 만들어(차량 수가 늘면 만들지 않음)
     2차 평가(같은 밤)로 잼. 되돌린 안도 같은 규칙으로 노선 보호를 봄.
  5) 순위: 계획 항(혼잡 및 만차, joint_validate.plan_terms, 배차 고르기 무게 0: 후보 탐색과 같음)을 더한 ΔJ_full(못 구하면 ΔJ_user) 작은 순.
@@ -182,7 +182,7 @@ def prep(c, a, nt):
 
 
 def grid(a, plans, tag, n, ks, eq=False):
-    """eq=True: 모든 노선에 같은 출발 흔들림(OPT2_DEP_EQ=1, eval_v6의 eq: 보호 선택용)으로, 순위 밤과 다른 밤(seed0 + 5000)에서"""
+    """eq=True: 모든 노선에 같은 출발 변동(OPT2_DEP_EQ=1, eval_v6의 eq: 보호 선택용)으로, 순위 밤과 다른 밤(seed0 + 5000)에서"""
     cmd = [sys.executable, os.path.join(HERE, 'scen_grid_eval.py'), a.night, '--plans', ','.join(plans), '--n', str(n),
            '--seed0', str(a.seed0 + (5000 if eq else 0)), '--ds', a.ds, '--ks', ks, '--workers', str(a.workers), '--tag', tag, '--routes']
     print('[돌림] ' + ('[eq] ' if eq else '') + ' '.join(cmd[1:]), flush=True)
@@ -344,8 +344,7 @@ def main():
     def full_of(p, r):
         djp = (JP[p] - JP['base']) if (p in JP and 'base' in JP) else None
         return float(r['dJ']) + (djp or 0.0), djp
-    # 노선 보호 판정 및 되돌릴 노선 고르기는 순위 위 --top-m개만, 모든 노선 같은 흔들림(eq)으로: 공식 std는 현행과 같은
-    # 노선에 작은 흔들림을 줘 현행으로 되돌리기만 해도 거저 득을 봄(std로는 좋아 보이던 되돌림 안이 eq로는 나빠지기도 함)
+    # eq로 판정하는 까닭: 공식 std는 현행과 같은 노선에 작은 변동을 줘 되돌리기만 해도 거저 득을 봄(대상과 범위는 머리 설명)
     ranked = sorted([p for p in plans if p in pickable and p in S], key=lambda p: full_of(p, S[p])[0])
     top = ranked[:a.top_m]
     info, cmd_e = {}, ''

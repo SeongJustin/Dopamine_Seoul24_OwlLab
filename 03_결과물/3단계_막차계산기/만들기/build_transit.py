@@ -1,13 +1,13 @@
-# 대중교통 자료(transit.json): 막차계산기 다운로드판
+# 대중교통 자료(transit.json): 막차계산기 다운로드 버전
 # 사용: python build_transit.py <막차계산기 자료 폴더> <walk 폴더> <osm 폴더> <N노선 경로좌표 csv> <out.json> [서울교통공사 열차운행시각표 csv] [TOPIS 역사마스터 csv] [OA-13290 환승 소요시간 csv] [일반 버스 rbus.json] [KRIC 역별열차시각표 csv] [일반 버스 노선경로 csv]
 # - 역 출입구: walk_meta.json의 stationNodes(서울시 도보 네트워크의 지하철 출입구, 엘리베이터 및 리프트 노드, 역 이름 있음)를 먼저 쓰고,
 #   번호는 가까운(30m) OSM 출입구 번호를 빌려 씀. 서울 밖 역처럼 그 노드가 없으면 OSM subway_entrance(350m 안). 엘리베이터 및 리프트는 elev=1.
 #   한 출입구가 여러 역에 걸리면 가장 가까운 역에만 붙임. 출입구 → 승강장 시간(3분, 엘리베이터 및 리프트 4분, 출입구가 없으면 역 좌표에서 4분)은 engine.js가 더함.
-# - 같은 역 갈아타기: 서울교통공사 환승역 거리 및 소요시간(OA-13290)이 있으면 소요시간+60초(최소 2분), 없으면 5분.
-# - N버스: 차편은 <막차계산기 자료 폴더>/N버스_현행안_차편.json(만들기\prep_nbus_trips.py: 2단계 현행안 출발 × 2단계 계획 구간 시간,
-#   노선 운행 수 = 2026.10 인가현황 총운행횟수)을 그대로 씀. 정류소 막차(lastBoard)는 정류소 시각표(N버스_정류소_시각표.csv)의 로거 보정 막차(아래 N버스 부분 설명).
+# - 같은 역 환승: 서울교통공사 환승역 거리 및 소요시간(OA-13290)이 있으면 소요시간+60초(최소 2분), 없으면 5분.
+# - N버스: 차편은 <막차계산기 자료 폴더>/N버스_현행안_차편.json(만들기\prep_nbus_trips.py)을 그대로 씀.
+#   정류소 막차(lastBoard)는 정류소 시각표(N버스_정류소_시각표.csv)의 로거 보정 막차(아래 N버스 부분 설명).
 # - 지하철: 서울교통공사 열차운행시각표(1~9호선, 요일 DAY, SAT, END → 평일, 토요일, 휴일, 급행 따로)로 열차마다 운행을 만듦.
-#   역 좌표는 TOPIS 역사마스터(OA-21232, 호선 묶음으로 맞춤) → 없으면 역 연계표(지하철역_N버스_연계.csv). 같은 이름 역(700m 안)의 다른 호선은 갈아타기(5분).
+#   역 좌표는 TOPIS 역사마스터(OA-21232, 호선 묶음으로 맞춤) → 없으면 역 연계표(지하철역_N버스_연계.csv). 같은 이름 역(700m 안)의 다른 호선은 환승(5분).
 import csv, json, math, os, re, sys, collections
 import numpy as np
 from scipy.spatial import cKDTree
@@ -52,7 +52,7 @@ routes = []
 # ---------- N버스 ----------
 # 차편은 <막차계산기 자료 폴더>/N버스_현행안_차편.json(만들기\prep_nbus_trips.py)을 그대로 씀(환경 변수 NBUS_TRIPS로
 #   다른 파일). 그 파일은 2단계 현행안(로거 11/27~30 기점 출발 중앙값, 노선 운행 수 = 2026.10 인가현황 총운행횟수)을 2단계 계획 구간 시간
-#   (TOPIS 노선, 구간, 시간대 중앙값 × 로거 한 바퀴 보정)으로 정류소마다 펼친 것(평일 및 휴일전날 평균, 정류소마다 앞지르기 없음).
+#   (TOPIS 노선, 구간, 시간대 중앙값 × 로거 한 바퀴 보정)으로 정류소마다 펼친 것(평일 및 휴일전날 평균, 정류소마다 추월 없음).
 #   반대쪽 끝에서 돌아오는 방향은 로거 12밤으로 잰 회차 보정 중 시각을 앞당기는 쪽만 넣음(막차를 놓치지 않게: prep_nbus_trips.py 머리).
 #   '첫 운행 + k × 평균 배차'로 막차까지 만들면 평균 배차가 '밤 운행 시간 ÷ 운행 수'라 운행 수 + 1편이 되는 방향이 생기므로
 #   (28방향 중 11방향, 편도 299회 대 288회) 차편 파일의 운행을 그대로 씀.
@@ -60,7 +60,7 @@ routes = []
 rows = list(csv.DictReader(open(os.path.join(D14, 'N버스_정류소_시각표.csv'), encoding='utf-8-sig')))
 NBT = os.environ.get('NBUS_TRIPS') or os.path.join(D14, 'N버스_현행안_차편.json')
 if not os.path.exists(NBT):
-    sys.exit(f'[ERROR] N버스 차편 파일이 없음: {NBT}. 먼저 만들기\\prep_nbus_trips.py를 돌리세요')
+    sys.exit(f'[ERROR] N버스 차편 파일이 없음: {NBT}. 먼저 만들기\\prep_nbus_trips.py를 실행하세요')
 nbt = json.load(open(NBT, encoding='utf-8'))
 nb_stop = {}
 def nb_stop_ix(r):
@@ -104,7 +104,7 @@ for rt, rs in by.items():
         trips = [list(t) for t in J[di]['차편']]
         if not trips:
             continue
-        # 앞지르기 없음 및 차편 안 시각 늘어남(engine.js가 정류소마다 차편을 이분 탐색함)
+        # 추월 없음, 차편 안 시각 늘어남(engine.js가 정류소마다 차편을 이분 탐색함)
         assert all(t[i] <= t[i + 1] for t in trips for i in range(len(t) - 1)), (rt, di)
         assert all(trips[j][i] <= trips[j + 1][i] for j in range(len(trips) - 1) for i in range(len(seg2))), (rt, di)
         Lt = [tsec(r['막차예정']) for r in seg]
@@ -407,7 +407,7 @@ def kric_clean(ktr, xy_of, gap=2400, stat=None, log=None, name_of=str):
                     pair_t[frozenset((s0, s1))].append(a1 - d0)
             for _, _, s in ch:
                 nodes.add(s)
-        # 좌표 없는 역이 낀 쌍은 걸린 시간 × 노선의 보통 속도(좌표 있는 쌍의 중앙값)로 거리를 어림
+        # 좌표 없는 역이 낀 쌍은 걸린 시간 × 노선의 보통 속도(좌표 있는 쌍의 중앙값)로 거리를 근사
         dist = {}
         speeds = []
         for e, ts in pair_t.items():
@@ -738,13 +738,13 @@ for gi, g in enumerate(groups):
     g['ent'] = [e for e in g['ent'] if own[(e[0], e[1])][1] == gi]
 print('역 출입구 출처(역 묶음 수)', dict(ent_src), '엘리베이터나 리프트가 있는 역', sum(1 for g in groups if any(e[4] for e in g['ent'])))
 
-# 갈아타기 걷기: 정류소 및 역 사이 350m 안(직선×1.3, 분당 72m), 같은 역 다른 호선은 5분
+# 환승 걷기: 정류소 및 역 사이 350m 안(직선×1.3, 분당 72m), 같은 역 다른 호선은 5분
 xy = np.array([[s[1] or 0, s[2] or 0] for s in stops])
 t2 = cKDTree(np.c_[xy[:, 0] * kx, xy[:, 1] * ky])
 foot = {}
 for i, j in t2.query_pairs(350):
     if stops[i][1] is None or stops[j][1] is None: continue
-    if '(가상)' in stops[i][0] or '(가상)' in stops[j][0]: continue       # 가상 정류소는 갈아타기 걷기에서도 뺌
+    if '(가상)' in stops[i][0] or '(가상)' in stops[j][0]: continue       # 가상 정류소는 환승 걷기에서도 뺌
     d = hav(stops[i][1], stops[i][2], stops[j][1], stops[j][2]) * 1.3
     # 일반 버스 정류소끼리, 일반 버스와 N버스 정류소 사이는 200m(직선) 안만, 지하철역과는 350m(역 좌표가 역 가운데라)
     if (stops[i][3] == 2 or stops[j][3] == 2) and stops[i][3] != 0 and stops[j][3] != 0 and d > 200 * 1.3: continue
@@ -778,7 +778,7 @@ for g in groups:          # 같은 역 다른 호선: 서울교통공사 환승 
                     foot[(a, b)] = max(120, xfer[k] + 60); n_x['환승 자료'] += 1
                 else:
                     foot[(a, b)] = max(foot.get((a, b), 0), 300); n_x['5분(자료 없음)'] += 1
-print('같은 역 갈아타기', dict(n_x))
+print('같은 역 환승', dict(n_x))
 foot = [[i, j, sec] for (i, j), sec in sorted(foot.items())]
 # ---------- 버스 경로 모양(정류장 사이를 직선이 아니라 버스가 다니는 도로를 따라 그림) ----------
 # N버스는 <N노선 경로좌표 csv>(서울시 노선정보조회 getRoutePath), 일반 버스는 [일반 노선경로 csv](같은 API, 노선 736개)를 씀.
@@ -971,7 +971,7 @@ for r in routes:
 print('버스 경로 모양', dict(sh_st))
 
 # ---------- 지하철 및 철도 선로 모양(역 사이를 직선이 아니라 실제 선로를 따라 그림) ----------
-# <osm 폴더>/rail.json(만들기\osm_rail.py: OpenStreetMap의 철도 노선 관계(route=subway, train 및 light_rail)와 그 선로 길)을 씀.
+# <osm 폴더>/rail.json(만들기\osm_rail.py: OpenStreetMap의 철도 노선 관계(route=subway, train, light_rail)와 그 선로 길)을 씀.
 # 호선마다 그 호선 노선 관계에 든 선로만으로 그래프를 만들고, 이웃한 두 역 사이를 가장 짧은 선로 길로 이음(역 좌표에서 300m 안의 선로 점 여럿(
 # 복선이라 두 선로 중 가까운 쪽)에서, 역에서 선로 점까지는 3배로 쳐서 가장 가까운 점을 고름. 선로에는 25m마다 점을 넣어 둠). 길이가 직선의 2.5배 + 1km를 넘거나 길이 없으면 직선. 결과: out['railSeg'] = {'작은 정류장 번호,큰 번호': 폴리라인}
 # (작은 번호 역 → 큰 번호 역 방향, 반대로 갈 때는 뒤집어 씀).

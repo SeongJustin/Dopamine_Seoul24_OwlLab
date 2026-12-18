@@ -80,7 +80,7 @@ details.fmt .grid td:first-child{color:var(--ink);white-space:nowrap}
 #cMon td:first-child small{display:inline;margin-left:4px}
 /* 운영 여건: 결행이나 수요를 바꾸면 그 조건을 반영하지 않는 비용, 수입 줄과 카드를 흐리게 */
 #cTbl tr.dim td{color:var(--mute)}
-.kpi.dim .v{color:#18263e}   /* opacity .55는 대비 2.6:1이라 쓰지 않음 */
+.kpi.dim .v{color:#18263e}   /* 흐린 카드도 글자 대비 유지 */
 /* 운영 여건: 조건 줄은 꼬리표와 같은 줄에 */
 .ckind .cc{color:var(--dim);margin-left:4px}
 .sl label small{font-size:10.5px;color:var(--dim)}

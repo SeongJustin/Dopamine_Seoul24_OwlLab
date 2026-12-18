@@ -2,7 +2,7 @@
 """서울 지구대 및 파출소 주소 → 좌표
  1) 도로명주소 검색 API(키 줄 'juso'+'search')로 행정코드, 도로명코드 및 건물번호, 2) 좌표제공 API(키 줄 'coordinate')로 출입구 좌표(UTM-K 5179) → 경위도.
  키 값은 찍지 않음. 출력: 01_원천데이터/안전_야간/경찰_지구대파출소/서울_지구대파출소_좌표_20261209.csv
- 열: 원래 열 + 찾은주소, 검색결과수, 맞춘수준(정확 1건/여러 건 중 첫째/주소 정리 뒤/실패), x(경도), y(위도), entX 및 entY"""
+ 열: 원래 열 + 찾은주소, 검색결과수, 맞춘수준(정확 1건/여러 건 중 첫째/주소 정리 뒤/실패), x(경도), y(위도), entX, entY"""
 import csv, json, os, re, time, urllib.parse, urllib.request
 from pyproj import Transformer
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

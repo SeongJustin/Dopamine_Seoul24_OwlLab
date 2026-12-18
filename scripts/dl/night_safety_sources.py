@@ -2,13 +2,13 @@
 """밤 안전 및 야간 활동 자료 읽기 모듈
 
 무엇을: 안전 및 야간 자료를 읽어, 모두 같은 꼴(WGS84 경위도 점 + 가중치 + meta)로 돌려준다.
-  scripts/dl/static_nodes_v2.py(노드 고정 변수 및 정류소 밤 안전 점수)가 쓴다.
-  좌표는 모두 WGS84로 바꾼 뒤, 서울 상자(경도 126.7~127.3, 위도 37.4~37.75: build_walk_safe_cb.py와 같음) 밖의 점은
+  scripts/dl/static_nodes_v2.py(노드 고정 변수, 정류소 밤 안전 점수)가 쓴다. CCTV, 비상벨 거르기와 서울 상자는 scripts/taxi/build_walk_safe_cb.py와 같다.
+  좌표는 모두 WGS84로 바꾼 뒤, 서울 상자(경도 126.7~127.3, 위도 37.4~37.75) 밖의 점은
   버리고 그 수를 meta에 적는다. 자료마다 읽은 줄, 남긴 줄, 버린 까닭 및 구별 개수(서울 25개 구)를 meta로 같이 돌려준다.
 
 입력(01_원천데이터 아래 이 파일들만 연다. 원천 파일은 고치지 않는다)
-  안전_야간/data.go.kr-15013094_CCTV정보_서울_20261128.csv (cp949): build_walk_safe_cb.py와 같은 거르기, 카메라대수 가중
-  안전_야간/LOCALDATA_안전비상벨위치정보_서울_20261128.csv (cp949): build_walk_safe_cb.py와 같은 거르기
+  안전_야간/data.go.kr-15013094_CCTV정보_서울_20261128.csv (cp949): 카메라대수 가중
+  안전_야간/LOCALDATA_안전비상벨위치정보_서울_20261128.csv (cp949)
   안전_야간/보안등_표준데이터/보안등표준_서울_20261209.csv: 전국보안등정보표준데이터 서울(installationCo = 설치개수 가중)
   안전_야간/보안등_공통POI/공통POI_보안등_서울_20261209.csv: 좌표 EPSG:3857
   안전_야간/가로등/OA-22205_서울시 가로등 위치 정보_20261118.csv (cp949)
@@ -51,11 +51,11 @@ RAW = os.path.join(BASE, '01_원천데이터')
 SAFE = os.path.join(RAW, '안전_야간')
 GEO = os.path.join(RAW, '경계', 'admdongkor_HangJeongDong_ver20261001.geojson')
 
-BBOX = (126.7, 127.3, 37.4, 37.75)          # 서울 상자(열린 구간): scripts/taxi/build_walk_safe_cb.py safe_points와 같음
+BBOX = (126.7, 127.3, 37.4, 37.75)          # 서울 상자(열린 구간)
 TO_TM = Transformer.from_crs('EPSG:4326', 'EPSG:5186', always_xy=True)
 TO_WGS = {c: Transformer.from_crs(c, 'EPSG:4326', always_xy=True) for c in ('EPSG:3857', 'EPSG:5174', 'EPSG:2097', 'EPSG:5179')}
-CCTV_PURPOSE = {'생활방범', '어린이보호', '다목적', '차량방범'}    # build_walk_safe_cb.py와 같음
-BELL_EXCLUDE = {'화장실', '건물', '주차장'}                        # build_walk_safe_cb.py와 같음
+CCTV_PURPOSE = {'생활방범', '어린이보호', '다목적', '차량방범'}
+BELL_EXCLUDE = {'화장실', '건물', '주차장'}
 DENSE_KM2 = 100.0      # 보안등 자료가 '촘촘한' 구: 서울 경계 안 점이 ㎢당 100개 이상(자연 경계: 아래 light_dense 설명)
 TAAS_MERGE_M = 30.0    # TAAS 다발지: 조회 연도가 달라도 중심이 30m 안이면 한 곳으로 묶음
 ROUTE_GAP_M = 300.0    # 안심귀갓길 뼈대: 같은 길의 시설물 점을 최소 신장 트리로 잇되 300m 넘는 연결은 끊음
@@ -169,7 +169,7 @@ def dense_gu(layer, thr=DENSE_KM2):
     return {g for g, v in layer['meta']['gu_per_km2'].items() if v >= thr}
 
 
-# CCTV 및 비상벨(build_walk_safe_cb.py와 같은 거르기)
+# CCTV, 비상벨
 def load_cctv():
     p = os.path.join(SAFE, 'data.go.kr-15013094_CCTV정보_서울_20261128.csv')
     d = pd.read_csv(p, encoding='cp949', encoding_errors='replace', dtype=str, low_memory=False)

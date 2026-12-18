@@ -19,7 +19,6 @@
 한 달씩 처리하며 이미 만든 달은 건너뛴다(중간에 꺼도 다시 실행하면 이어서 함).
 사용: python s1_od_night_extract.py [--workers 6] [--months 202411,202412]
 수단 코드(move_trans): 1 항공, 2 기차, 3 고속버스, 4~6 버스와 지하철, 7 도보, 8 차량, 9 기타
-  ※ 4, 5, 6을 광역버스, 일반버스 및 지하철로 나누지 않고 '대중교통'으로 묶는다.
 """
 import argparse, csv, datetime as dt, gzip, io, os, sys, time, zipfile
 from array import array

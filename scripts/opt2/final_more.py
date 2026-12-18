@@ -3,7 +3,7 @@
  1) month  달별 수요(<DATA>/od_m<YYYYMM>_<밤>.npz 전부) 400밤: scen_grid_eval --plans <고른 안>,<기준 안>,optx (OPT2_ODSFX)
  2) wsens  무게 민감도: weight_sens --plans tt,optx,<기준 안>,<고른 안> --n 1600
  3) equity 형평(구, 동): x7_equity --plans base,optx,<기준 안>,<고른 안> --n 200
- 4) bussd  평가기 변형(버스 흔들림 OPT2_BUS_SD=0.028, 평가기 검증(e4_validate)에서 실측 바퀴 흔들림이 평가기의 약 2배): scen_grid_eval 400밤 k 0.25
+ 4) bussd  평가기 변형(버스 변동 OPT2_BUS_SD=0.028, 평가기 검증(e4_validate)에서 실측 바퀴 변동이 평가기의 약 2배): scen_grid_eval 400밤 k 0.25
  5) hrob   기다리기 견고성(첫 고른 안, final_hold에서 R1이 나은 표): 3,200밤, k 0.5, 수요 1.2 및 0.8: hold_holdout(새 밤 --hold-seed0~)
  6) xmass  기다리기의 갈아탈 손님 가정: hold_confirm_v1 --xmass uniform 및 alight(첫 고른 안, 나은 표의 R1 정책) 1,600밤
 기준 안 = --ref(기본 jointgsopwe0t10_optx_law). 고른 안이 기준 안과 같으면 그대로 한 번만.

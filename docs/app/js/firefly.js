@@ -1,6 +1,6 @@
 // 올빼미랩 콘솔: 반딧불이01(서울시 심야 반딧불이버스, 11/27 운행 시작) 층
-// 자료: data/firefly.json. 지도에 노선, 정류소, 거점을 그리고, 오른쪽 위 작은 창에
-// 실제 운행 시각, 거점별 N버스 갈아타기 대기, 출발 시각 맞추기 제안, 추천 시간표 결과를 보여 줌. 개요 탭에서만(console.js ffSync).
+// 자료: data/firefly.json. 지도에 노선, 정류소, 거점을 그림(개요 탭에서만, console.js ffSync). 실제 운행 시각, 거점별 N버스 갈아타기 대기,
+// 출발 시각 맞추기 제안, 추천 시간표 결과를 담는 상자(#ffbox)는 만들기만 하고 화면에는 붙이지 않음.
 // console.js의 map(Leaflet 지도)을 그대로 쓰므로 console.js 뒤에 불러야 함.
 'use strict';
 (function () {
@@ -75,7 +75,7 @@
         + ['기준', '안A', '안B'].filter((p) => dp[p]).map((p) => `<tr><td>${p === '기준' ? '현행' : p === '안A' ? '첫차, 막차 유지' : '첫차, 막차 ±10분'}</td><td style="text-align:right">${num(dp[p].mean)}</td></tr>`
         + (p === '기준' && A ? '' : `<tr><td colspan="2" style="color:#18263e;padding-bottom:4px">${e2(dp[p].deps.join(', '))}</td></tr>`)).join('') + '</table>' : '<div>산정 결과 없음</div>';   // 표로 보여 주고, 위 표(단순 평균)와 이름을 나눔
       // 밤 고르기는 두 칸 단추(콘솔의 '평일 밤', '휴일 전날 밤'과 같음): 누를 때 이름이 바뀌는 단추는 상태인지 동작인지 헷갈림. 펼친 뒤에만 보임
-      // 두 표의 '현행' 값이 다른 까닭: 위 표는 환승 승객 단순 평균(firefly_xfer), 아래 출발 시각 조정은 N노선 승객 수 가중, 막차 뒤 40분으로 셈(firefly_dep)
+      // 두 표의 '현행' 값이 다른 까닭: 위 표는 환승 승객 단순 평균(firefly_xfer), 아래 출발 시각 조정은 N노선 승객 수 가중, 막차 뒤 40분으로 계산(firefly_dep)
       const ntSeg = `<div class="ffnt" role="group" aria-label="운행일">${[['wd', '평일 밤'], ['he', '휴일 전날 밤']].map(([k, t]) => `<button type="button" data-nt="${k}" aria-pressed="${nt === k}">${t}</button>`).join('')}</div>`;
       box.innerHTML = `<div class="ffhd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
           <span><b style="color:${COL}">반딧불이01</b><br><small style="color:#18263e;font-size:12px">심야 순환버스</small></span>

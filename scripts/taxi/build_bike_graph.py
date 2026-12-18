@@ -17,7 +17,7 @@
   연결로(CONNECT=1) 링크와 12m 안에서 나란히(방향 코사인 0.9 이상) 겹치는 점이 절반 이상인 길은 뺌(10m 간격 점). 자전거길(1)은 한강 자전거길이
   도시고속도로 옆을 지나므로 이 검사를 하지 않음. 남은 겹침 길이를 _README에 적음.
 신호: highway=traffic_signals 또는 crossing=traffic_signals 노드. 탐(1, 2) 간선은 지나는 신호 노드마다 30초(앱에서 셈).
-그래프: 길이 만나는 노드, 길 끝, 신호 노드만 남기고 사이 노드는 줄여 길이로 합침. 서로 오갈 수 있는 가장 큰 덩어리만 남김.
+그래프: 길이 만나는 노드, 길 끝, 신호 노드만 남기고 사이 노드는 줄여 길이로 합침. 서로 오갈 수 있는 가장 큰 강연결 요소만 남김.
 출력: 02_가공데이터/택시_따릉이/bike_graph/
   nodes.parquet  idx, osm_id, lon, lat, sig(신호 노드 0/1)
   edges.parquet  u, v, len_m, kind(1~5), oneway(1이면 u → v만), nsig(사이 신호 노드 수)
@@ -257,7 +257,7 @@ def main():
                 nsig += 1
     eu, ev = np.array(eu, np.int32), np.array(ev, np.int32)
     print(f'줄인 그래프: 노드 {len(nlon):,}, 간선 {len(eu):,}, {time.time() - t0:.0f}초', flush=True)
-    # 가장 큰 강연결 덩어리(일방통행 탐 간선은 한 방향, 나머지는 양방향)
+    # 가장 큰 강연결 요소(일방통행 탐 간선은 한 방향, 나머지는 양방향)
     import scipy.sparse as sp
     from scipy.sparse.csgraph import connected_components
     eo = np.array(eo, np.int8)
@@ -284,7 +284,7 @@ def main():
     names = {1: '자전거길', 2: '차도', 3: '끌고 걷기', 4: '횡단보도', 5: '큰길 차도'}
     lines = [f'만든 때 {time.strftime("%Y-%m-%d %H:%M")}, scripts/taxi/build_bike_graph.py',
              f'OSM 길 {len(h.ways):,}, 신호 노드 {len(h.sig):,} → 줄인 노드 {len(nlon):,}, 간선 {len(eu):,}',
-             f'가장 큰 강연결 덩어리: 노드 {len(nodes):,}({okn.mean():.1%}), 간선 {len(edges):,}({oke.mean():.1%}), 덩어리 수 {ncomp:,}',
+             f'가장 큰 강연결 요소: 노드 {len(nodes):,}({okn.mean():.1%}), 간선 {len(edges):,}({oke.mean():.1%}), 연결 요소 수 {ncomp:,}',
              '종류별 길이(km): ' + ', '.join(f'{names[k]} {v:,.0f}' for k, v in km.items()),
              f'일방통행 간선 {int((edges.oneway == 1).sum()):,}, 신호 노드(남은 것) {int(nodes.sig.sum()):,}, 사이 신호 {int(edges.nsig.sum()):,}',
              ovl,

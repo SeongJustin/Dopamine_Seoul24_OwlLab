@@ -5,7 +5,7 @@
     정류소 및 시별 차 안 인원과 카드를 2026-08~10 밤(수요를 맞춘 때)에서 견준다.
 카드 쪽: 02_가공데이터/카드검증/card_load_v2_cells.parquet(card_check.py agg2: 2년 730일, 달, 노선, 우리 순번, 밤 유형 및 시)
 평가기 쪽: sim.simulate를 고치지 않고 부름(eval_v6와 같은 설정: Net(speed=True), 노선별 난수, 정차 0, 승객 창 = 현행,
-    출발 흔들림 dep_jitter_v4(현행은 남은 몫), lead 30분, k = 0.25). 차 안 인원은 cap 자리에 Rec(아래)를 넣어 받음:
+    출발 변동 dep_jitter_v4(현행은 남은 몫), lead 30분, k = 0.25). 차 안 인원은 cap 자리에 Rec(아래)를 넣어 받음:
     simulate는 정류소를 떠날 때마다 max(int(load) - cap, 0)을 세므로 int - Rec가 Rec.__rsub__(load)를 부름. 50을 빼 돌려주므로
     평가 결과(crowd_pax_min 등)는 cap=50과 같고(시험: rec_check), record_pass=True의 통과 표와 한 줄씩 짝이 맞음(길이 확인).
     떠날 때 인원 = 그 정류소에서 내리고 탄 뒤, 닿을 때 인원 = 같은 차 앞 정류소에서 떠날 때 인원(첫 정류소 0).
@@ -485,7 +485,7 @@ def supply_fleet(names, nt='휴일전날'):
 
 
 def supply_view():
-    """휴일전날: 현행, 최종 안, 운행 늘린 안(jointgcc1_add*) × 수요(기준, 카드 2024-12 및 2025-12): sim_supply_* (같은 난수 짝)
+    """휴일전날: 현행, 최종 안, 운행 늘린 안(jointgcc1_add*) × 수요(기준, 카드 2024-12 및 2025-12): sim_supply_* (공통 난수 짝)
     → <OPT2_LOGS>/card_load_v2_supply_he.csv 및 card_load_v2_supply_pick.csv, md 7절 줄 및 0절 한 줄"""
     nt = '휴일전날'
     K = {}
@@ -510,7 +510,7 @@ def supply_view():
             if (p_, sfx) not in K:
                 continue
             k_ = K[(p_, sfx)]
-            assert k_['seed'].tolist() == seeds, (p_, sfx)              # 같은 난수 짝
+            assert k_['seed'].tolist() == seeds, (p_, sfx)              # 공통 난수 짝
             rec = {'안': p_, '시나리오': nm, '수요': dn, 'odsfx': sfx, '난수': len(k_), '운행 수': int(fr['runs']), '더한 운행': int(fr['runs'] - f0['runs']),
                    '차량 시간': float(fr['veh_h']), '더한 차량 시간': round(float(fr['veh_h'] - f0['veh_h']), 1),
                    '최소 차량(제 기점)': int(fr['own']), '더한 차량(제 기점)': int(fr['own'] - f0['own']),

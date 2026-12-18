@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """짧은 회차 운행(반대쪽 끝까지 가지 않고 c에서 P턴해 돌아오는 운행)
-실행: 아래 '실행' 줄의 사용법(계획 B, C′, C, D → 정밀 평가 200밤 같은 난수 짝).
+실행: 아래 '실행' 줄의 사용법(계획 B, C′, C, D → 정밀 평가 200밤 공통 난수 짝).
 - 종점 대기 구간 목록, c 후보(c′ 300 m 이하), 종점별 동시 차량(route_peak_short)
-- 값 식 G(목적지별 앞 및 뒤 차), 후보 (종점, 시각) = policy_trim.reinvest와 같은 규칙, 욕심 넣기(C, D 같은 함수)
+- 값 식 G(목적지별 앞 및 뒤 차), 후보 (종점, 시각) = policy_trim.reinvest와 같은 규칙, 탐욕적 삽입(C, D 같은 함수)
 """
 import os, sys, math
 _HERE = os.path.dirname(os.path.abspath(__file__))     # scripts/opt2(sim 및 policy_trim 등을 같은 폴더에서 읽음)
@@ -154,7 +154,7 @@ def cand_slots(runs, blocked, rt):
 
 def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap=1.0, pturn=4.0, dwell=None, pay='pturn',
                   cost_turn=TURN, tol=0.0, order=None, elig_full='all'):
-    """욕심 넣기(C, D 같은 함수). plan: {노선: [run]}. cost = charged + cost_turn, 값 = G ÷ (cost/60).
+    """탐욕적 삽입(C, D 같은 함수). plan: {노선: [run]}. cost = charged + cost_turn, 값 = G ÷ (cost/60).
     예산 및 상한에 걸린 후보는 그 후보만 빼고 계속. cap_ok(rt, 넣은 뒤 runs) → bool.
     돌려줌: plan, added, used(분)"""
     plan = {rt: sorted(v, key=lambda x: x['t0']) for rt, v in plan.items()}
@@ -205,7 +205,7 @@ def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap
     return plan, added, used
 
 
-# 실행: 계획(B, C′, C, D) → 정밀 평가(같은 난수 짝)
+# 실행: 계획(B, C′, C, D) → 정밀 평가(공통 난수 짝)
 # 사용(프로젝트 맨 위, numpy, pandas, pyarrow 및 numba가 있는 Python):
 #   OPT2_DATA=<운행일 폴더> OPT2_LOGS=<결과 폴더> python scripts/opt2/policy_short.py wd [--q 0.05,0.10,0.20] [--nights 200] [--workers 2]
 #        [--pturn 4] [--pay pturn|none|start] [--recog 1.0] [--len-cap 1.0] [--cap terminal|route] [--budget used|freed] [--keep-ends]
@@ -213,7 +213,7 @@ def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap
 #        [--base <안 이름>] [--trips-base <운행별 승차 표>]
 #   계획은 기본 OD로만(OPT2_ODSFX가 있으면 --eval-only만). 계획 파일: <OPT2_DATA>/scen_v6_<tag>_<안>_<밤>.json(전 구간) + short_<tag>_<안>_<밤>.json
 #   --base(기본 base = 현행): A = scen_v6_<안>_<밤>(예: 최종 안). 빼기(B), 다시 넣기(C, D), 종점별 차량 상한 및 난수 짝을 이 안에서 시작.
-#     승객 도착 창(win_scen)과 갈아타기 확률(prepare_xfer)은 늘 현행 시간표(수요 모형: 최종 안 평가와 같음). 짝 운행 출발 흔들림은
+#     승객 도착 창(win_scen)과 갈아타기 확률(prepare_xfer)은 늘 현행 시간표(수요 모형: 최종 안 평가와 같음). 짝 운행 출발 변동은
 #     노선별 eval_v6.dep_map(std: 현행과 같은 노선만 남은 몫, 나머지 1.1분), 새 운행은 1.1분. 거점 기다리기는 넣지 않음(simulate_short에 없음).
 #     운행별 승차 표가 없으면 policy_trim ①과 같은 평가(sim_v1, 기다리기 없음, k 0.25 및 난수 5000번대 40밤)로 재서
 #     <OPT2_DATA>/policy_short_trips_<안>_<밤>.csv에 씀(--trips-base를 주면 그 경로)
@@ -261,7 +261,7 @@ def trips_path(base_name, nt):
 
 
 def measure_trips(nt, base_name, path, workers):
-    """A(현행이 아닌 안)의 운행별 탄 사람 표: policy_trim ①과 같은 평가(policy_trim.run_pool: sim_v1, 기다리기 없음, 출발 흔들림 dep_map,
+    """A(현행이 아닌 안)의 운행별 탄 사람 표: policy_trim ①과 같은 평가(policy_trim.run_pool: sim_v1, 기다리기 없음, 출발 변동 dep_map,
     승객 도착 창 및 갈아타기는 현행)와 같은 줄 계산. 밤 순서를 정해 모아 같은 입력이면 같은 표. 반쯤 쓴 파일을 남기지 않게 tmp → 이름 바꿈"""
     res = pt.run_pool(nt, MEASURE_K, [base_name], [(base_name, sd, True) for sd in range(MEASURE_SEED0, MEASURE_SEED0 + MEASURE_NIGHTS)], workers)
     res.sort(key=lambda r: r['seed'])
@@ -349,7 +349,7 @@ def _init(nt, k, tag, names, od, recog, elig_full, pj, mask_of, base_name='base'
     X = sim_v1.prepare_xfer(net, f"{o.D}/xfer_{nt}.csv", base, noise_k=k, dep_sd=sig_b, route_rng=True, dwell=(0.0, 0.0, 0.0),
                             win_scen=base, walk_max=15.0)                      # policy_trim._init과 같은 설정
     A = base if base_name == 'base' else eval_v6.load(f'scen_v6_{base_name}_{nt}')     # 안 'base'(A) 및 난수 짝의 기준
-    dsb = sig_b if base_name == 'base' else eval_v6.dep_map(A, base, sig, sig_b)       # 짝 운행 출발 흔들림(현행 = 남은 몫, 다른 안 = 노선별 std)
+    dsb = sig_b if base_name == 'base' else eval_v6.dep_map(A, base, sig, sig_b)       # 짝 운행 출발 변동(현행 = 남은 몫, 다른 안 = 노선별 std)
     plans = {nm: (ss.runs_from_scen(net, A) if nm == 'base' else load_plan(net, tag, nm, nt)) for nm in names}
     masks = {qq: served_mask(net, plans[dn]) for qq, dn in mask_of.items()}
     GW.update(net=net, base=A, today=base, dsb=dsb, X=X, sig=sig, sig_b=sig_b, k=k, plans=plans, recog=recog, elig_full=elig_full, pj=pj,

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """미분 가능한 묶음 평가기: vec_joint.VecNet.evaluate를 PyTorch로 옮김(자동미분)
-vec_joint(NumPy/CuPy)와 같은 셈을 torch 연산으로 다시 썼다. 정렬, 색인 및 최대/최소는 그 자리 순서를 고정한 채 미분되므로
+정렬, 색인 및 최대/최소는 그 자리 순서를 고정한 채 미분되므로
 (구간마다 매끄러운 함수의 경로 미분), 운행 출발 시각과 거점 기다리기 H에 대한 기울기를 한 번의 역전파로 정확히 잰다.
   vec_grad: 움직이는 운행 D개마다 ±0.5분 옮긴 후보 2D개를 평가하는 중앙 차분 → 이 모듈은 평가 1번 + 역전파 1번
 시간대 칸 바꿈(구간 시간 표의 시간대) 같은 계단 부분은 미분이 0이다(그 부분은 같은 평가로 받아들이기를 확인).
@@ -16,7 +16,7 @@ import vec_joint as vj
 class TorchEval:
     def __init__(self, vn, device='cuda', dtype=torch.float32, tau=0.0):
         self.vn, self.dev, self.dt = vn, device, dtype
-        self.tau = float(tau)          # >0이면 갈아타기 '다음 차'를 부드럽게(도착 시각 흔들림 τ분 가정): 기울기용 대리 목적식
+        self.tau = float(tau)          # >0이면 갈아타기 '다음 차'를 부드럽게(도착 시각 변동 τ분 가정): 기울기용 대리 목적식
         f = lambda a: torch.as_tensor(np.asarray(vj.to_np(a), dtype=np.float64), device=device, dtype=dtype)
         i = lambda a: torch.as_tensor(np.asarray(vj.to_np(a)).astype(np.int64), device=device)
         self.R = []

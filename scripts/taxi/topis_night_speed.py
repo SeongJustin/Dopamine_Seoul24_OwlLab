@@ -8,7 +8,7 @@ TOPIS 차량통행속도 월별 엑셀(서비스링크 × 날 × 24시간, 01_�
 출력: 02_가공데이터/택시_따릉이/topis_speed/
   speed_YYYYMM.parquet  열: date(int32 YYYYMMDD), link(int64), h00…h23(float32 km/h, 없으면 NaN)
   links_YYYYMM.parquet  링크별 고정 속성(도로명, 방향, 거리, 차선수, 기능유형 등, 그 달 처음 나온 값)
-  _DONE.txt             파일별 줄 수, 링크 수, 밤 시간 결측 몫, 겹친 (날, 링크) 수
+  _DONE.txt             파일별 줄 수, 링크 수, 밤 시간 결측 비율, 겹친 (날, 링크) 수
 이미 만든 달은 건너뜀(--force면 다시). CPU 한 프로세스만 씀.
 사용: python topis_night_speed.py [--months 202609,202610] [--force]
 """
@@ -78,7 +78,7 @@ def one(f, force):
     _write(S, os.path.join(OUT, f'links_{ym}.parquet'))
     miss = float(df[[f'h{h:02d}' for h in NIGHT]].isna().to_numpy().mean())
     line = (f'{ym}: 줄 {len(df):,}, 링크 {df.link.nunique():,}, 날 {df.date.nunique()}, 겹친 (날, 링크) {dup}, '
-            f'밤(21~05시) 결측 몫 {miss:.4f}, 0시 속도 중앙값 {np.nanmedian(df.h00):.1f}km/h, {time.time() - t0:.0f}초')
+            f'밤(21~05시) 결측 비율 {miss:.4f}, 0시 속도 중앙값 {np.nanmedian(df.h00):.1f}km/h, {time.time() - t0:.0f}초')
     log(line)
     return line
 

@@ -2,7 +2,7 @@
 
 원자료는 이 저장소에 없습니다(용량과 이용 조건 때문). 웹 앱(`docs/app/data`)에는 가공한 자료만 있습니다.
 
-- 모은 원자료: 104개 출처, 약 238GB(2026-11-25 \~ 2026-12-18에 받음). 기간은 자료가 다루는 때입니다.
+- 모은 원자료: 102개 항목, 약 238GB(2026-11-25 \~ 2026-12-18에 받음). 기간은 자료가 다루는 때입니다.
 - 생활이동 및 생활인구 자료를 쓴 결과의 출처: **서울특별시·KT, 서울시 통신데이터**(원자료는 다시 배포하지 않음).
 - 직접 기록한 자료(버스 위치, 도시데이터 등)의 수집 코드는 `scripts/`에 있습니다.
 
@@ -64,7 +64,6 @@
 | OA-13252 | [서울시 공공자전거 따릉이 대여소 정보](https://data.seoul.go.kr/dataList/OA-13252/F/1/datasetView.do) | 2026-06 기준 |
 | OA-15560 | [서울시 상권분석서비스 (영역-상권)](https://data.seoul.go.kr/dataList/OA-15560/F/1/datasetView.do) | - |
 | OA-15060 | [서울시 교통소통 서비스링크 보간점 정보 (TOPIS 속도 링크 형상)](https://data.seoul.go.kr/dataList/OA-15060/F/1/datasetView.do) | 2025-03-06 |
-| 서울시 교통분야 누리집 | [시내버스 표준운송원가 정산지침](https://news.seoul.go.kr/traffic/archives/30896) | - |
 | OA-21233 | [서울시 노선 정류장마스터 정보 (TOPIS)](https://data.seoul.go.kr/dataList/OA-21233/F/1/datasetView.do) | - |
 | GBIS | [경기도 버스정보(GBIS) 버스노선 및 정류소 조회: 서울 경계 거점 주변](https://www.data.go.kr/data/15080662/openapi.do) (공공데이터포털 15080662, [15080666](https://www.data.go.kr/data/15080666/openapi.do)) | 2026-11-30 \~ 2026-12-15 |
 | 공공데이터포털 15000332, 15000193 | [서울시 버스위치(getBusPosByRouteSt) 및 노선정보조회(노선, 정류소) API: 반딧불이01 밤 위치 기록 (firefly_logger)](https://www.data.go.kr/data/15000332/openapi.do) | 2026-12-01 \~ 2026-12-08 |
