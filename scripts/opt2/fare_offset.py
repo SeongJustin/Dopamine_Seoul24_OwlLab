@@ -453,7 +453,7 @@ def main():
            'plan_base': bh_base, 'km_base': km_base, 'pass_base': pass_base, 'fleet_mismatch': miss,
            'base_veh_rule': {nt: total(nt, 'base', 1) for nt in NIGHTS}, 'rest_rule': REST_RULE}
 
-    rev_avg = {lv: B * F[lv] for lv in LV}                          # 지금 N버스 전체(평균 요금 수입은 정기권 및 환승 정산분이 있어 이보다 큼)
+    rev_avg = {lv: B * F[lv] for lv in LV}                          # 현재 N버스 전체(평균 요금 수입은 정기권 및 환승 정산분이 있어 이보다 큼)
     _, rec_avg = ratio(rev_avg, {lv: nveh * U['veh_night'][lv] for lv in LV})
     avg = {'rev': rev_avg, 'rec': rec_avg, 'rec_h': rev_avg['mid'] / (bh_base * C['mid']), 'rec_std': rev_avg['mid'] / (nveh * U['std_day']),
            'seoul_2018': SEOUL_REV_2018 / SEOUL_COST_2018}
@@ -638,7 +638,7 @@ def write_md(o):
           + f'(시간 단가 셈 {pct(ccs[0]["recovery_h"]["mid"])} ~ {pct(ccs[-1]["recovery_h"]["mid"])}). 운행을 늘리면 늘어난 운행비의 절반 넘게를 시 재정이 메웁니다.')
     w(f'- 차를 더 쓰지 않는 레버는 그대로입니다. **시간표와 거점 기다리기**는 늘어난 요금 수입 하룻밤 {man(j0["rev"]["mid"])}만 원'
       f'(1년 {j0["year_eok"]["rev"]["mid"]:.1f}억 원), **막차계산기**는 하룻밤 {man(ap["rev"]["mid"])}만 원이 그대로 남습니다.')
-    w(f'- 맞춰 보기: 시간 단가로 지금 N버스 전체를 세면 요금 수입이 운행비의 {pct(A["rec_h"])}가 되어, 서울 시내버스 전체 회수율 '
+    w(f'- 맞춰 보기: 시간 단가로 현재 N버스 전체를 세면 요금 수입이 운행비의 {pct(A["rec_h"])}가 되어, 서울 시내버스 전체 회수율 '
       f'{pct(A["seoul_2018"])}(2018년)와 맞지 않습니다. 정산 단가로는 {pct(A["rec"]["mid"])}({pct(A["rec"]["bad"])}~{pct(A["rec"]["good"])})입니다.')
     w('')
     w(f'![요금 수입과 운행비]({os.path.basename(OUT_PNG)})')
@@ -772,7 +772,7 @@ def write_md(o):
     w(f'- 연료비 km당: 표11 하루 연료비 {U["fuel_day"]:,.0f}원 ÷ 표준 하루 거리 {U["km_day"]:.0f}km(하루 타이어비 {U["tire_day"]:,.0f}원 ÷ km당 '
       f'{TIRE_KM}원). 표준연비와 CNG 단가는 지침에 숫자가 없어 이렇게 냈습니다.')
     w(f'- 시급 {U["wage"]:,}원(표16), 4대보험 {U["ins"] * 100:.2f}%(표11 법정복리 ÷ 급여), 퇴직 1/12.')
-    w(f'- 지침을 그대로 적용해 N버스 1대 하룻밤을 대당 1일 표준원가({U["std_day"]:,.0f}원)로 정산한다면 운행비는 이보다 큽니다. 이때 지금 N버스 회수율은 '
+    w(f'- 지침을 그대로 적용해 N버스 1대 하룻밤을 대당 1일 표준원가({U["std_day"]:,.0f}원)로 정산한다면 운행비는 이보다 큽니다. 이때 현재 N버스 회수율은 '
       f'{pct(A["rec_std"])}입니다. N버스 운전직의 정산 단가는 공개 지침에 따로 없어 확인하지 못했습니다.')
     w('')
     w('### 늘어난 차량, 운행 대수, 거리')

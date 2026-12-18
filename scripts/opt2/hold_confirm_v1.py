@@ -165,7 +165,7 @@ def main():
     M.to_csv(os.path.join(L_dir, base_nm + '_mean.csv'), encoding='utf-8-sig')
     O.to_csv(os.path.join(L_dir, base_nm + '_diff.csv'), index=False, encoding='utf-8-sig')
     md = [f'# 정밀 평가기(sim_v1)로 기다리기 정책 확인: {nt}, {os.path.basename(pp)}', '',
-          f'- 시작 안 {start}, 거점 {len(H)}, 상한 {hmax:g}분, theta {theta}, k {k}, 난수 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), '
+          f'- 시작 안 {start}, 거점 {len(H)}, 상한 {hmax:g}분, theta {theta}, k {k}, 난수 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 공통 난수 대응), '
           f'{time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초', '',
           '## 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for nm in names:

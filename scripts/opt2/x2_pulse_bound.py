@@ -91,7 +91,7 @@ def det_cost(ev, st, shift=None, buffer=0.0):
 
 def run_bounds(st, basep, delta, tol_last=10.0):
     """운행별 옮김 범위(공동 탐색과 같은 규칙): 노선 및 기점마다 첫차는 그대로, 막차는 현행 막차 ~ 현행 + tol_last분 안, N30 및 운행 하나뿐인 기점은 움직이지 않음.
-    첫차 및 막차도 ±Δ로 움직이게 두면 막차가 앞당겨져 승차 실패한 승객이 크게 늘기 때문(정밀 평가기에서 밤 15명이 178명으로)."""
+    첫차 및 막차도 ±Δ로 움직이게 두면 막차가 앞당겨져 승차 실패한 승객이 크게 늘기 때문(정밀 평가기에서 승차 실패가 10배 넘게 늘어남)."""
     bnd = {}
     for rt, (rr, at) in st.items():
         bb = basep.get(rt, [])
@@ -323,7 +323,7 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--band', type=float, default=0.3, help='even: 앞뒤 출발 간격을 시작 안의 1±band배 안으로')
     ap.add_argument('--tol-last', type=float, default=10.0, help='막차를 현행보다 늦출 수 있는 한도(분, 공동 탐색 막차 허용과 같게)')
-    ap.add_argument('--buffer', type=float, default=0.0, help='갈아타기 여유(분): 이보다 빠듯한 연결은 못 탄다고 봄(흔들림 대비)')
+    ap.add_argument('--buffer', type=float, default=0.0, help='갈아타기 여유(분): 이보다 빠듯한 연결은 승차 실패로 봄(변동 대비)')
     ap.add_argument('--save', default='', help='옮긴 시간표를 scen_v6_<이름>_<밤>.json으로 저장(정밀 평가기로 다시 재기용)')
     a = ap.parse_args()
     nt = NT[a.night]
@@ -371,7 +371,7 @@ def main():
         ev2, _, _ = build_events(X, st2, a.cover)
         c2, w2 = det_cost(ev2, st2, buffer=a.buffer)
         lines.append(f'| 비교: {cp}(같은 셈, 그 안의 운행으로 사건을 다시 만듦) | {c2:.1f} | {100 * (c2 - c0) / c0:+.1f}% | {w2:.2f} |')
-    lines += ['', '읽는 법: 결정적(흔들림 없음) 셈이라 절대값은 평가기와 다름: 같은 셈 안에서 비율만 봄. even = 앞뒤 간격 현행의 0.7~1.3배(처음 대기를 크게 해치지 않음), '
+    lines += ['', '읽는 법: 결정적(변동 없음) 셈이라 절대값은 평가기와 다름: 같은 셈 안에서 비율만 봄. even = 앞뒤 간격 현행의 0.7~1.3배(처음 대기를 크게 해치지 않음), '
               'free = 간격 제한 없음(갈아타기만 본 순수 상한). 처음 대기와 혼잡은 목적에 없음.', '']
     p = os.path.join(L, f'x2_pulse_bound_{nt}.md')
     with open(p, 'a', encoding='utf-8') as fh:

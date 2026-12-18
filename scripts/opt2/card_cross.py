@@ -118,7 +118,7 @@ def main():
     md = [f'# 카드 수요로 다시 찾은 안 교차 평가: {nt}, {a.tag}' + (f', {a.part}' if a.part else '') + ', '
           + time.strftime('%Y-%m-%d %H:%M') + (', [작게 시험]' if a.small else ''), '',
           f'- 다시 찾은 안(final_pick_{a.tag}.json 위 {a.top}개): {", ".join(picks)}',
-          f'- 지금 최종 안(기준 = 첫째): {", ".join(refs)}',
+          f'- 현재 최종 안(기준 = 첫째): {", ".join(refs)}',
           f'- 수요: {", ".join(dems)}, 밤 {a.seed0}~ {n}벌(안끼리 공통 난수 대응), k {", ".join(ks)}, J_user(정밀 평가기 sim_v1, 거점 기다리기 없음)',
           '- dJ_현행 = 그 안 − 현행(base), dJ_기준 = 그 안 − 최종 안(기준) 첫째. 음수가 좋음. ± 표준오차(공통 난수 대응).', '',
           '| 수요 | k | 안 | ΔJ_user − 현행 | ΔJ_user − 최종 안(기준) |', '|---|---|---|---|---|']

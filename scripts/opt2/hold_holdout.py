@@ -101,7 +101,7 @@ def main():
     M.to_csv(os.path.join(L_dir, base_nm + '_mean.csv'), encoding='utf-8-sig')
     O.to_csv(os.path.join(L_dir, base_nm + '_diff.csv'), index=False, encoding='utf-8-sig')
     md = [f'# 기다리기 정책 마지막 확인(새 밤, 정밀 평가기 sim_v1): {nt}, 시작 안 {start}{hc.scen_note()}', '',
-          f'- 표 {tabn}, theta {th_tab}, λ 없음, 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 고를 때 쓴 7000~7799 및 8000~8799와 겹치지 않음, 안끼리 같은 짝), '
+          f'- 표 {tabn}, theta {th_tab}, λ 없음, 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 고를 때 쓴 7000~7799 및 8000~8799와 겹치지 않음, 안끼리 공통 난수 대응), '
           f'k {k}, 수요 × {ds:g}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           '- sel0 = 칸별 훑기(hold_hub_scan)에서 ΔJ < 0인 칸, R1과 R2 = 칸 다듬기(hold_cell_refine) 결과. 이 밤은 어느 안을 고를 때도 쓰지 않았으므로 치우침 없는 값.', '',
           '## 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]

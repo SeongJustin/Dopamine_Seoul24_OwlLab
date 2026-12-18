@@ -159,7 +159,7 @@ def main():
     insum = lambda nm: (f'{diff(nm, S_seeds).mean():+.1f}' if (nm, S_seeds[0]) in cache else '-')
     md = [f'# 거점별 기다리기 기여도 훑기(정밀 평가기 sim_v1): {nt}, 시작 안 {start}{hc.scen_note()}', '',
           f'- 표 {tabn}, theta {th_tab}, λ 없음, 칸 {len(cells)}개(거점 × 23~1시, 2~5시), 탐색 밤 {s_s}~{s_s + ns_s - 1}({ns_s}벌), '
-          f'확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), z {z}, k {k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
+          f'확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 공통 난수 대응), z {z}, k {k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           f'- 고른 칸: sel(ΔJ < −{z:g} se) {len(sel[1])}개, sel0(ΔJ < 0) {len(sel0[1])}개. 탐색 밤 ΔJ: 표 그대로 {insum(allc)}, sel {insum(sel) if sel[1] else "-"}, '
           f'sel0 {insum(sel0) if sel0[1] else "-"}, 칸 하나씩의 합 {Sc["dJ"].sum():+.1f}',
           '- 탐색 밤에서 고른 칸은 낙관적이므로 확인 밤 값으로 판단. 확인 밤은 hold_confirm_v1과 같아 없음과 고정 H 값이 같아야 함.',

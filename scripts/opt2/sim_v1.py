@@ -1,6 +1,6 @@
 """2단계 최적화 평가기 v1: 노선 사이 갈아타기 + 연결 기다리기(앞 차가 뒤 차 기다림) + 거점 펄스
 
-sim.py와 같은 버스 및 승객 모형(구간 시간 로그정규 × noise_k, 편한 정원 50 및 꽉 찬 정원 70, FIFO)에 다음을 더함.
+sim.py와 같은 버스 및 승객 모형(구간 시간 로그정규 × noise_k, 편한 정원 50 및 만차 정원 70, FIFO)에 다음을 더함.
  1) 모든 노선을 한 사건 줄(heap)에서 함께 돌림.
  2) 갈아타기: 노선 ra 정류소 ia에서 내린 승객이 시간대별 확률로 노선 rb 정류소 ib로 걸어가(걷는 시간) 줄에 섬.
     확률 = (환승 흐름, xfer_<밤유형>.csv: xfer_rebuild.py) ÷ (현행 시간표에서 그 정류소 및 시간대에 내리는 사람 수, 미리 돌려 셈).
@@ -206,7 +206,7 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
     xmass = hold.get('xmass', 'alight') if hold else 'alight'
     #   xmass='app': 앱(막차계산기)으로 갈아탈 뜻을 알린 손님은 실제 수, 안 알린 손님은 'alight'와 같은 기댓값으로 셈.
     #   app_q = 알리는 손님 비율(1 = 모두). 실제 갈아탐은 내릴 때 승객별 균등난수(pu_x 및 pu_t)로 정해지므로 같은 난수로 미리 셈(route_rng 필요).
-    #   앱 사용 여부는 pu_t의 아랫자리((pu_t × 7919) mod 1 < app_q)로 정해 새 난수를 뽑지 않음 → 다른 안과 난수 짝이 그대로.
+    #   앱 사용 여부는 pu_t의 아랫자리((pu_t × 7919) mod 1 < app_q)로 정해 새 난수를 뽑지 않음 → 다른 안과 공통 난수 대응이 그대로.
     app_q = float(hold.get('app_q', 1.0)) if hold else 1.0
     if xmass == 'app' and mode == 'state' and not route_rng:
         raise ValueError("xmass='app'은 route_rng=True에서만 씀")

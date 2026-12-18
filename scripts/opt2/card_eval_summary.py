@@ -52,7 +52,7 @@ def read_csv(p):
 
 
 def paired(nights, a, b, k):
-    """같은 밤 짝 차이 a − b(J_user) → (평균, se, 밤 수)"""
+    """같은 밤 대응 차이 a − b(J_user) → (평균, se, 밤 수)"""
     d = nights[(nights['k'] == k) & (nights['ds'] == 1.0)]
     p = d.pivot_table(index='seed', columns='name', values='J_user', aggfunc='first')
     if a not in p.columns or b not in p.columns:
@@ -177,7 +177,7 @@ def write_md(dr, P, H, W):
          '- 수요: 국토부 교통카드(경유 정류장 이용량)로 만든 달별 밤 수요 `od_cm<YYYYMM>`(card_month.py): 달마다 1,000밤(141000~, 안끼리 같은 밤), '
          '한 해 평균 `od_cy12`(2025-11~2026-10) 4,000밤, 8~10월 카드 맞춤 `od_molit` 4,000밤. 2024-12는 경유 자료를 다 받은 뒤 다시 만든 판(b)도 있음.',
          '- ΔJ % = 안 − 현행(낮을수록 좋음). 순위 = 현행, tt, optx, 최종 1안, 2안 가운데 최종 1안의 자리. '
-         '짝 차이 = 같은 밤 짝의 J_user 차이 평균 ± se. ★ = |차이| > 2 se.',
+         '대응 차이 = 같은 밤 대응의 J_user 차이 평균 ± se. ★ = |차이| > 2 se.',
          '- 최종 1안, 2안: 휴일 전날 s16, s15, 평일 s16, s5(평일은 휴식 규칙, 운행 바꾸기를 거친 `_law_rb_final_wd`).', '']
     for nt in ('휴일전날', '평일'):
         for k in (0.25, 0.5):
@@ -187,7 +187,7 @@ def write_md(dr, P, H, W):
             p['_o'] = p['key'].map(lambda x: (1, x) if x[0].isdigit() else (2 if x == 'cy12_4000' else 3, x))
             p = p.sort_values('_o')
             L += [f'## 시간표 안 × 카드 수요: {nt}, k {k}', '',
-                  '| 수요 | 현행 J | tt ΔJ % | optx ΔJ % | 최종 1안 ΔJ % | 최종 2안 ΔJ % | 1안 순위 | 1안 − optx(짝) | 1안 − 2안(짝) | 1안 처음 대기 Δ분 | 1안 승차 실패 Δ |',
+                  '| 수요 | 현행 J | tt ΔJ % | optx ΔJ % | 최종 1안 ΔJ % | 최종 2안 ΔJ % | 1안 순위 | 1안 − optx(대응) | 1안 − 2안(대응) | 1안 처음 대기 Δ분 | 1안 승차 실패 Δ |',
                   '|---|---|---|---|---|---|---|---|---|---|---|']
             for _, r in p.iterrows():
                 L.append(f'| {label(r["key"])} | {r["J_base"]:,.0f} | {r.get("pct_tt", np.nan):.2f} | {r.get("pct_optx", np.nan):.2f} | '

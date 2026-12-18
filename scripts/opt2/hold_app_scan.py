@@ -150,7 +150,7 @@ def main():
     M.to_csv(os.path.join(L_dir, base_nm + '_mean.csv'), encoding='utf-8-sig')
     O.to_csv(os.path.join(L_dir, base_nm + '_diff.csv'), index=False, encoding='utf-8-sig')
     md = [f'# 앱 환승 알림 기반 기다리기(정밀 평가기 sim_v1): {nt}, 시작 안 {start}', '',
-          f'- 표 {tabn}, theta(기댓값 규칙) {th_tab}, sel0 {len(sel0)}칸(칸별 훑기 {scan_tag}), 상한 {hmax:g}분, 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), '
+          f'- 표 {tabn}, theta(기댓값 규칙) {th_tab}, sel0 {len(sel0)}칸(칸별 훑기 {scan_tag}), 상한 {hmax:g}분, 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 공통 난수 대응), '
           f'k {k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           '- 앱 q% = 갈아탈 손님 가운데 앱으로 알리는 비율(알린 손님은 실제 수, 나머지는 기댓값). 앱 규칙의 theta는 사람 수(기본 1명 이상).',
           f'- 대조(확인 밤 J_user, 칸별 훑기와 같은 밤, 같은 정책이면 같아야 함): {" | ".join(chk) if chk else "칸별 훑기 _mean.csv 없음"}',

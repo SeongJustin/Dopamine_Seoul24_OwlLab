@@ -104,7 +104,7 @@ def main():
                     arr.setdefault((sj, day), []).append((t, r['line'], r['dir']))
     card, files = card_alight(a.months)
     md = [f'# 지하철 막차 → N버스 사건 ({time.strftime("%Y-%m-%d %H:%M")})', '',
-          f'걷기 ≤ {a.walk_m:g} m(분속 {a.speed:g} m + 출구 {a.exit_min:g}분), 하차 자료 {", ".join(files)}, 갈아타는 몫 {a.share:g}, 상한 N버스 승차의 {a.cap:g}배', '']
+          f'걷기 ≤ {a.walk_m:g} m(분속 {a.speed:g} m + 출구 {a.exit_min:g}분), 하차 자료 {", ".join(files)}, 갈아타는 비율 {a.share:g}, 상한 N버스 승차의 {a.cap:g}배', '']
     for nk, nt, days in (('wd', '평일', [('평일', 1.0)]), ('he', '휴일전날', [('평일', 0.5), ('토요일', 0.5)])):
         net = sim.Net(nt, speed=True)
         # N버스 정류소 및 시간대 승차(밤 평균): 상한용
@@ -161,7 +161,7 @@ def main():
             F['alight_pt'] = F['alight_pt'] * fac              # x2_robust는 alight_pt × share를 씀 → 상한을 같이 넣음(share가 기본값일 때 같은 흐름)
         F.to_csv(os.path.join(D, f'x3_feed_{nt}.csv'), index=False, encoding='utf-8-sig')
         md += [f'## {nt}', '', f'사건 {len(F)}, 역 {F["label"].nunique() if len(F) else 0}, N버스 (노선, 정류소) {F[["rb", "ib"]].drop_duplicates().shape[0] if len(F) else 0}, '
-               f'흐름 합 {F["flow"].sum():.0f}명/밤(share {a.share:g}, 상한으로 뺀 몫 {capped:.0f}명), 하차 자료를 못 찾은 역 {len(miss_card)}개: {sorted(miss_card)[:12]}', '']
+               f'흐름 합 {F["flow"].sum():.0f}명/밤(share {a.share:g}, 상한으로 뺀 인원 {capped:.0f}명), 하차 자료를 못 찾은 역 {len(miss_card)}개: {sorted(miss_card)[:12]}', '']
         if len(F):
             top = F.groupby('label')['flow'].sum().sort_values(ascending=False).head(15)
             md += ['| 역, 노선, 방향 | 흐름(명/밤) |', '|---|---|'] + [f'| {k} | {v:.1f} |' for k, v in top.items()] + ['']

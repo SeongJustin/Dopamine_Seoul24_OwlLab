@@ -461,7 +461,7 @@ def main():
         w(f'=== 짧은 회차 실험, {nt}, {time.strftime("%Y-%m-%d %H:%M")}, 꼬리표 {a.tag}')
         if a.base != 'base':
             w(f'A(안 이름 base) = scen_v6_{a.base}_{nt}: 빼기, 다시 넣기, 종점별 차량 상한, 난수 짝의 시작 안. 승객 도착 창, 갈아타기 확률은 현행 시간표, '
-              f'짝 운행 출발 변동은 노선별(eval_v6.dep_map std), 거점 기다리기 없음')
+              f'대응 운행 출발 변동은 노선별(eval_v6.dep_map std), 거점 기다리기 없음')
             w(f'A의 운행별 탄 사람 표: {tp}, {mmsg}')
         w(f'설정: P턴 {a.pturn}분, 종점 대기 {a.pay}, 알아보는 비율 {a.recog}, 길이 위 한도 {a.len_cap:.0%}, 차량 상한 {a.cap}, D 예산 {a.budget}'
           f'{", 종점별 첫 출발 및 막 출발 지킴" if a.keep_ends else ""}, 전 구간 태우기 {a.elig_full}')

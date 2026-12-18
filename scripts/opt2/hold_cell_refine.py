@@ -223,7 +223,7 @@ def main():
                                      for _, r in acc.iterrows()) or '없음')
     md = [f'# 거점 칸별 기다리기 다듬기(정밀 평가기 sim_v1): {nt}, 시작 안 {start}{hc.scen_note()}', '',
           f'- 표 {tabn}, theta {th_tab}, λ 없음, 바탕 sel0 {len(B)}칸(칸별 훑기 {scan_tag}), 바꿈 {len(moves)}개(배율 {scales}, 더하기 {len(add_c)}칸 × {adds}, '
-          f'theta × {tms}), 탐색 밤 {s_s}~{s_s + ns_s - 1}({ns_s}벌, 칸별 훑기와 다른 밤), 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), k {k}, '
+          f'theta × {tms}), 탐색 밤 {s_s}~{s_s + ns_s - 1}({ns_s}벌, 칸별 훑기와 다른 밤), 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 공통 난수 대응), k {k}, '
           f'{time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           f'- 받은 바꿈 R1(z 1) {len(acc1)}개: {acc_txt(acc1)}',
           f'- 받은 바꿈 R2(z 2) {len(acc2)}개: {acc_txt(acc2)}',

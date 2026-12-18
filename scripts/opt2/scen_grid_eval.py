@@ -105,7 +105,7 @@ def main():
     df[['ds', 'k', 'name', 'seed'] + cols].sort_values(['ds', 'k', 'name', 'seed']).to_csv(os.path.join(L, f'scen_grid_{otag}_nights.csv'), index=False, encoding='utf-8-sig')
     summ = []
     md = [f'# 시나리오 격자, 나쁜 밤 평가(정밀 평가기 sim_v1): {nt}, ' + (f'안 묶음 {", ".join(plans)}(거점 기다리기 없음)' if plans else f'시작 안 {start}, {tag}'), '',
-          f'- 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), 격자 수요 × {", ".join(f"{d:g}" for d in dss)}, k {", ".join(f"{k:g}" for k in ks)}, '
+          f'- 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 공통 난수 대응), 격자 수요 × {", ".join(f"{d:g}" for d in dss)}, k {", ".join(f"{k:g}" for k in ks)}, '
           f'{time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           '- J_user = 처음 대기 + 20분 넘김 벌점 + 승차 실패 벌점 + 갈아타기 대기(10분부터 늘어나는 벌점) + 차 안 지연(joint_validate와 같음, 계획 항은 뺌). '
           'CVaR10 = 그 안의 J_user가 가장 나빴던 10% 밤의 평균. "현행 나쁜 10%" = 현행 J_user가 가장 나빴던 10% 밤에서의 공통 난수 대응 차이.', '',

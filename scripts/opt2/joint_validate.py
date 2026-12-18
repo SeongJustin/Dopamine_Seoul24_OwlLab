@@ -150,7 +150,7 @@ if __name__ == '__main__':
     sfx = ('' if TAG == 'joint' else f'_{TAG}') + os.environ.get('OPT2_JV_SFX', '')   # OPT2_JV_SFX(예 _n800): 같은 안을 밤 수를 바꿔 다시 잴 때 앞 결과를 덮어쓰지 않게
     M.to_csv(os.path.join(L, f'joint_validate{sfx}_{start}_{nt}.csv'), encoding='utf-8-sig')
     O.to_csv(os.path.join(L, f'joint_validate_diff{sfx}_{start}_{nt}.csv'), index=False, encoding='utf-8-sig')
-    # 노선별 공통 난수 대응 차이(결과 − 시작 안): 처음 대기 평균, 20분 초과, 승차 실패 및 꽉 찬 차 통과, 나빠짐 표시(차이 > 2 × 표준오차이고 0.05분 / 0.5%p / 1명 넘음)
+    # 노선별 공통 난수 대응 차이(결과 − 시작 안): 처음 대기 평균, 20분 초과, 승차 실패 및 만차 통과, 나빠짐 표시(차이 > 2 × 표준오차이고 0.05분 / 0.5%p / 1명 넘음)
     rows_r = []
     for k in KS:
         for nm in ('joint', 'joint_hold'):

@@ -46,7 +46,7 @@ def main():
     names = ('base',) + tuple(sge._key(p_) for p_ in plans)
     show = {'base': '현행'} | {sge._key(p_): p_ for p_ in plans}
     t0 = time.time()
-    sge._init(nt, 'tt', k, 'jointgsop', 1.0, tuple(plans))      # 일꾼 띄우기 전에 한 번(입력 파일이 없으면 여기서 멈춤)
+    sge._init(nt, 'tt', k, 'jointgsop', 1.0, tuple(plans))      # 작업 프로세스 띄우기 전에 한 번(입력 파일이 없으면 여기서 멈춤)
     rows = []
     with Pool(workers, initializer=sge._init, initargs=(nt, 'tt', k, 'jointgsop', 1.0, tuple(plans))) as pool:
         for i, r in enumerate(pool.imap_unordered(sge._one, [(nm, sd) for nm in names for sd in range(seed0, seed0 + ns)], chunksize=1)):
@@ -76,10 +76,10 @@ def main():
     G.to_csv(os.path.join(L, f'weight_sens_{otag}_grid.csv'), index=False, encoding='utf-8-sig')
     d0 = G[(G['W20'] == DEF[0]) & (G['W_ST'] == DEF[1]) & (G['갈아타기'] == XNAME[DEF[2]]) & (G['W_ONB'] == DEF[3])].iloc[0]
     md = [f'# 목적식 무게 민감도(정밀 평가기 sim_v1): {nt}', '',
-          f'- 밤 {ns}벌(씨앗 {seed0}~{seed0 + ns - 1}), 운행 흔들림 k {k}, 수요 1배, 안: ' + ', '.join(plans) + f', 일꾼 {workers}, {time.time() - t0:.0f}초',
+          f'- 밤 {ns}벌(시드 {seed0}~{seed0 + ns - 1}), 운행 변동 k {k}, 수요 1배, 안: ' + ', '.join(plans) + f', 작업 프로세스 {workers}, {time.time() - t0:.0f}초',
           f'- 무게 격자 {len(G)}가지: W20 {list(W20S)} × W_ST {list(WSTS)} × 갈아타기 벌점 {[XNAME[x] for x in XPENS]} × W_ONB {list(WONBS)}. 기본은 W20 1, W_ST 60, τ 10, W_ONB 0.2.',
           f'- 기본 무게로 다시 센 J와 J_user의 차이 {gap:.1e}(같음 확인).', '',
-          '| 안 | 기본 무게 현행 대비 | 격자 최소 | 격자 최대 | 득이 2 × se보다 큰 격자 수 | 가장 나쁜 무게 |', '|---|---|---|---|---|---|']
+          '| 안 | 기본 무게 현행 대비 | 격자 최소 | 격자 최대 | 개선이 2 × se보다 큰 격자 수 | 가장 나쁜 무게 |', '|---|---|---|---|---|---|']
     for nm in names[1:]:
         c = f'{show[nm]}_%'; cs = f'{show[nm]}_se%'
         w = G.loc[G[c].idxmax()]

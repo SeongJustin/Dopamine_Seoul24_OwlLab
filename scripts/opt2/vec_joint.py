@@ -2,15 +2,15 @@
 NumPy(CPU)와 CuPy(GPU)에서 같은 코드로 돎: 배열 모듈 xp만 바꿈.
 
 목표: 바깥에서 기다리는 시간을 줄임.
-  J = Σ 처음 대기(정류소 바깥) + 20분 넘은 승객 × 20분 + 승차 실패한 승객 × 60분        (지금 시간표 목적식과 같은 흐름 적분)
+  J = Σ 처음 대기(정류소 바깥) + 20분 넘은 승객 × 20분 + 승차 실패한 승객 × 60분        (현행 시간표 목적식과 같은 흐름 적분)
     + Σ 갈아탈 때 바깥 대기 c_x(w): 10분까지 그대로, 넘으면 10 + τx × (e^{(w−10)/τx} − 1), τx = 10분, 40분에서 자름(다음 차 없음 = 40분)
     + Σ 거점 기다리기로 차 안에서 늦어진 시간 c_b(d) = 0.2 × [d (5분까지) | 5 + τb × (e^{(d−5)/τb} − 1)], τb = 5분
     + 혼잡(계획 기준, 시간표 목적식과 같은 셈): 정원 50명 넘은 승객 × 구간 분 × 1 + 70명 넘은 승객 × 구간 분 × 10
     + 배차간격 고르기(계획 기준): 정류소마다 이웃한 두 간격 차이 d에 대해 도착 밀도 × d²/4 × W_EVEN(=1)
-      (처음 대기 적분 안에 이미 같은 크기의 '고르지 않음 성분'이 들어 있으므로 W_EVEN = 1이면 고르게 하려는 힘이 2배)
+      (처음 대기 적분 안에 이미 같은 크기의 '불균등 성분'이 들어 있으므로 W_EVEN = 1이면 고르게 하려는 힘이 2배)
     + 운행 시간대 묶기 벌점(정류소별 첫 통과 = 현행, 막차 = 현행 ~ +5분, 계획 기준)
     + 노선 보호 벌점(노선별 처음 대기 평균이 현행보다 0.05분 넘게 나빠지면)
-받아들이기: 고른 난수에서 가장 좋은 후보를, 따로 뽑은 확인용 난수에서 공통 난수 짝 차이로 다시 재어
+받아들이기: 고른 난수에서 가장 좋은 후보를, 따로 뽑은 확인용 난수에서 공통 난수 대응 차이로 다시 재어
   평균 개선이 표준오차 × Z_VAL(=2)보다 클 때만 받음: 난수에 맞춰진 개선을 받지 않게.
 결정 변수: 노선별 운행 출발 시각(운행 수 및 출발 끝 그대로, N30은 차량 수 때문에 고정), 거점(갈아타 오는 흐름이 많은 노선 및 정류소 30곳)별
   최대 기다림 H(0~10분). 받는 차는 거점을 떠나려 할 때 H분 안에 갈아탈 사람(θ = 0.3명 이상)이 닿으면 그때 + 0.3분까지 기다리고,
@@ -406,9 +406,9 @@ class VecNet:
         if base_ref is not None:
             for k in range(len(self.R)):
                 guard = guard + W_GUARD * xp.maximum(per_w[k] - base_ref[k] - GUARD_TOL, 0.0)
-        Js = J + xcost + hold_cost                                                           # [C, S] 난수마다(공통 난수 짝 비교용)
+        Js = J + xcost + hold_cost                                                           # [C, S] 난수마다(공통 난수 대응 비교용)
         eta = getattr(self, 'cvar_eta', None)
-        if CVAR_A > 0 and eta is not None:                                                   # 나쁜 밤 목적식: 밤마다 바꿔 넣으므로 공통 난수 짝 비교 및 받아들이기가 그대로 맞음
+        if CVAR_A > 0 and eta is not None:                                                   # 나쁜 밤 목적식: 밤마다 바꿔 넣으므로 공통 난수 대응 비교 및 받아들이기가 그대로 맞음
             Js = (1.0 - CVAR_L) * Js + CVAR_L * (eta + xp.maximum(Js - eta, 0.0) / CVAR_A)
         Jdet = pen + guard + WCAP * crowd + WCRUSH * crush + W_EVEN * even                   # [C] 난수와 무관(계획 기준)
         Jt = Js.mean(axis=1) + Jdet
@@ -443,7 +443,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
         return [to_np(x)[0] for x in out['per_w']]
 
     def paired(out, i, j):
-        """공통 난수 짝 차이(i − j): 평균, 표준오차"""
+        """공통 난수 대응 차이(i − j): 평균, 표준오차"""
         d = to_np(out['Js'])[i].astype(np.float64) - to_np(out['Js'])[j].astype(np.float64)
         d = d + float(to_np(out['Jdet'])[i]) - float(to_np(out['Jdet'])[j])
         se = float(d.std(ddof=1) / np.sqrt(len(d))) if len(d) > 1 else 0.0
@@ -472,7 +472,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
     head = (f"=== {time.strftime('%Y-%m-%d %H:%M:%S')} {vn.nt} 시작 안 {vn.start} | 후보 C {C}, 난수 S {S}(+확인 {S}), {hours}시간, "
             f"{'GPU' if xp is not np else 'CPU'} {np.dtype(DT).name} | 노선 {len(vn.R)}, 거점 {len(vn.hubs)} | "
             f"W_EVEN {W_EVEN}, 막차 허용 +{TOL_LAST:g}분, 혼잡 {WCAP}/{WCRUSH}(정원 {CAP}/{CRUSH}), Z_VAL {Z_VAL}, 보호 기준 {GUARD_REF}" + (f", 반딧불이 연결 {FF_LINKS}(흐름 {vn.ff_total:.0f}명, 무게 {FF_W})" if vn.ext else '') + " | "
-            f"출발 흔들림 {vn.dep_sd[0]:.2f}/{vn.dep_sd[1]:.2f}분 | 그대로 두는 노선 {[R['rt'] for R in vn.R if not R['movable']]}")
+            f"출발 변동 {vn.dep_sd[0]:.2f}/{vn.dep_sd[1]:.2f}분 | 그대로 두는 노선 {[R['rt'] for R in vn.R if not R['movable']]}")
     print(head, flush=True)
     if log:
         open(log, 'a', encoding='utf-8').write(head + '\n')
@@ -498,7 +498,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
             vo = batch([t0] + [cands_t0[b] for b in top], [H] + [cands_H[b] for b in top], vnoise, vbref)
             best, best_m = None, 0.0
             for q, b in enumerate(top):
-                m, se = paired(vo, q + 1, 0)                                         # 확인용 난수에서 공통 난수 짝 차이
+                m, se = paired(vo, q + 1, 0)                                         # 확인용 난수에서 공통 난수 대응 차이
                 if m < -max(Z_VAL * se, thr) and m < best_m:
                     best, best_m = b, m
             if best is not None:
@@ -507,7 +507,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
                 Jc = float(Js[best])
             else:
                 n_rej += 1
-        if it % 50 == 0:                                                     # 난수를 바꿔 지금 안을 다시 잼(난수에 맞춰지는 것을 막음)
+        if it % 50 == 0:                                                     # 난수를 바꿔 현재 안을 다시 잼(난수에 맞춰지는 것을 막음)
             seed_n += 1; noise, bref, vnoise, vbref = new_noise(seed_n)
             cur = batch([t0], [H], noise, bref); Jc = float(to_np(cur['J'])[0])
             report('re')
@@ -516,7 +516,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
     report('end')
     if save:
         save(t0, H)
-    # 마지막 확인: 새 난수 큰 묶음으로 시작 안 및 결과를 공통 난수 짝으로 견줌(보호 벌점은 뺌)
+    # 마지막 확인: 새 난수 큰 묶음으로 시작 안 및 결과를 공통 난수 대응으로 비교(보호 벌점은 뺌)
     nb = max(S * 4, 64)
     big = vn.make_noise(nb, 999)
     st0 = [R['t0'].copy() for R in vn.R]
@@ -527,7 +527,7 @@ def search(vn, hours, C, S, seed=1, log=None, save=None, init=None):
     def L3(key, nd=1, mul=1.0):
         return [round(float(x) * mul, nd) for x in to_np(fin[key])]
     msg = (f"final(난수 {nb}벌, 보호 벌점 뺌) J 시작 {J3[0]:.1f} / 결과 시간표 {J3[1]:.1f} / 결과 시간표 + 기다리기 {J3[2]:.1f} | "
-           f"시작 대비 차이(같은 난수 짝, ±표준오차) 시간표 {m1:+.1f}±{s1:.1f} / + 기다리기 {m2:+.1f}±{s2:.1f} | "
+           f"시작 대비 차이(공통 난수 대응, ±표준오차) 시간표 {m1:+.1f}±{s1:.1f} / + 기다리기 {m2:+.1f}±{s2:.1f} | "
            f"갈아탈 때 대기 {L3('x_wait', 2)} 10분 초과 {L3('x_gt10', 1, 100.0)}% | 처음 대기 J {L3('J_stop')} | "
            f"혼잡 {L3('crowd')} 만차 {L3('crush')} 고르기 {L3('even')} 최대 승객 {L3('maxload')}")
     print(msg, flush=True)

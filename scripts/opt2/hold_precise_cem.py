@@ -9,7 +9,7 @@
 탐색: 공통 난수 밤(--seed-search부터 --n-search벌)에서 '안 − 없음' J_user 평균 차이를 줄이는 CEM(후보 --C개, 상위 --elite 비율, --iters회,
       평균 및 폭을 --alpha로 섞음). 같은 밤을 계속 쓰므로(표본 평균 근사) 고른 안은 새 밤에서 다시 잰다.
 확인: 없음, 고정 H(hold_confirm_v1의 fixed와 같음), (꼴 t면 표 그대로 및 λ 없음 = hold_confirm_v1의 learned_H), 가장 좋았던 후보 및 마지막 평균을
-      새 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 같은 짝으로 비교. J_user 및 지표 계산은 hold_confirm_v1._one 그대로(정책만 바꿔 끼움).
+      새 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 공통 난수 대응으로 비교. J_user 및 지표 계산은 hold_confirm_v1._one 그대로(정책만 바꿔 끼움).
 사용: python scripts/opt2/hold_precise_cem.py <wd|he> [--start goal] [--table 정책 json] [--iters 12] [--C 16] [--elite 0.25] [--alpha 0.7] [--n-search 100]
       [--seed-search 8000] [--n 800] [--seed0 7000] [--hmax 5] [--mmax 3] [--k 0.25] [--workers 0] [--seed 1] [--tag 이름]
 출력: <OPT2_LOGS>/hold_precise_cem_<이름>.md, _iters.csv, _mean.csv, _diff.csv 및 holds_precise_cem_<이름>.json(hold_confirm_v1로 다시 잴 수 있는 꼴)
@@ -142,7 +142,7 @@ def main():
         run(pool, ['none'], S_seeds, '없음(탐색 밤)')
         for it in range(iters):
             X = np.clip(mu + sd * rng.standard_normal((C, 4)), lo, hi)
-            X[0] = np.clip(mu, lo, hi)                        # 지금 평균도 후보로 잼
+            X[0] = np.clip(mu, lo, hi)                        # 현재 평균도 후보로 잼
             names = [dec(x) for x in X]
             run(pool, list(dict.fromkeys(names)), S_seeds, f'{it + 1}/{iters}회')
             f = []
@@ -211,7 +211,7 @@ def main():
     json.dump(pol, open(os.path.join(L_dir, f'holds_precise_cem_{tag}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     md = [f'# 정밀 평가기(sim_v1)로 기다리기 정책 직접 찾기(CEM): {nt}, 시작 안 {start}', '',
           f'- 정책 꼴: {what}, theta, lam, 상한 {hmax:g}분, 후보 {C} × {iters}회(상위 {ne}개), '
-          f'탐색 밤 {s_s}~{s_s + ns_s - 1}({ns_s}벌), 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), k {k}, '
+          f'탐색 밤 {s_s}~{s_s + ns_s - 1}({ns_s}벌), 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 공통 난수 대응), k {k}, '
           f'{time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
           f'- 탐색 밤 ΔJ(− 없음): 가장 좋았던 후보 {label(best[1])} → {s_best.mean():+.1f}, 마지막 평균 {label(mean_nm)} → {s_mean.mean():+.1f}'
           + (f', 표 그대로 → {diff(ref, S_seeds).mean():+.1f}' if ref else ''),

@@ -1,5 +1,5 @@
 """변동 속 거점 맞추기(표본 평균) + 지하철 막차 연계(x3_feeders): 운행 출발 옮김을 시뮬레이터 변동 표본 K개의 평균 갈아타기 벌점으로 고름
-왜: x2_pulse_bound(결정적 셈)는 갈아타기 벌점을 −17% 줄였지만 정밀 평가기(변동)에서는 득이 거의 사라짐 → 변동을 넣고 고름.
+왜: x2_pulse_bound(결정적 셈)는 환승 벌점을 −17% 줄이지만 정밀 평가기(변동 포함)에서는 효과가 거의 없음 → 변동을 넣고 고름.
 방법:
   1) 시작 안을 sim.simulate(record_pass, 정차 0 및 제어 없음 → 버스 움직임은 승객과 무관)로 K밤 돌려 운행 k 및 정류소 i의 통과 시각 편차 dev_m(k,i) = 실제 − 계획을 얻음.
   2) 운행을 δ_k 옮기면 통과 시각 ≈ 계획 + δ_k + dev_m(k,i)로 봄(시간대가 바뀌어 구간 시간이 달라지는 부분은 무시).
@@ -109,7 +109,7 @@ def build_arrays(ev, st, vid, devs, delta):
         for j, (kb, d0) in enumerate(cc):
             CR[e, j] = vid[(rb, kb)]; CD[e, j] = d0
             DD[e, j] = [dv[rb][kb, ib] if rb in dv else 0.0 for dv in devs]
-    DD = np.where(np.isnan(DD), np.inf, DD)                          # 그 정류소를 지나지 않은 표본 = 못 탐
+    DD = np.where(np.isnan(DD), np.inf, DD)                          # 그 정류소를 지나지 않은 표본 = 승차 실패
     return dict(CR=CR, CD=CD, DD=DD, KA=KA, A0=A0, DA=DA, F=F)
 
 
@@ -295,8 +295,8 @@ def main():
     def part(c, w, m):
         fsum = arr['F'][m].sum()
         return c[m].sum(), (w[m].sum() / fsum if fsum > 0 else np.nan)
-    lines = [f'## {time.strftime("%Y-%m-%d %H:%M")} {nt}, 시작 {a.plan}, 표본 {a.samples}밤(k {a.k}, 출발 흔들림 {sig:.2f}분), Δ ±{a.delta:g}분, 간격 1±{a.band:g}배, 여유 {a.buffer:g}분, 처음 대기 무게 {a.first_weight:g}'
-             + (f', 지하철 연계(몫 {a.feed_share:g}, 무게 {a.feed_weight:g})' if a.feeds else ''), '',
+    lines = [f'## {time.strftime("%Y-%m-%d %H:%M")} {nt}, 시작 {a.plan}, 표본 {a.samples}밤(k {a.k}, 출발 변동 {sig:.2f}분), Δ ±{a.delta:g}분, 간격 1±{a.band:g}배, 여유 {a.buffer:g}분, 처음 대기 무게 {a.first_weight:g}'
+             + (f', 지하철 연계(비율 {a.feed_share:g}, 무게 {a.feed_weight:g})' if a.feeds else ''), '',
              f'사건: 갈아타기 {nx}, 지하철 {nf}, 풀이 좌표 하강 {info["sweeps"]}번, 흔들기 {info["kicks"]}번, {info["secs"]}초', '',
              '| 묶음 | 표본 안: 시작 → 고른 옮김 | 표본 밖: 시작 → 고른 옮김 | 평균 대기(표본 밖, 분) |', '|---|---|---|---|']
     for nm, m in (('N버스 갈아타기', isx), ('지하철 → N버스', ~isx), ('합', np.ones(E, bool))):

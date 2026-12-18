@@ -106,9 +106,9 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
              control=None, demand_scale=1.0, routes=None, record_pass=False, noise_k=1.0, route_rng=False, dep_sd=0.0,
              app_live=None, app_eta_sd=1.5, win_scen=None, dep_sd_by_route=None, lead=30.0):
     """scen: {route: [(start_idx, dep_min), ...]}. control: {'every': k, 'alpha': 0.8, 'hold_max': 3, 'H': 계획 간격}.
-    cap = 편한 정원(혼잡 지표 기준), crush = 꽉 찬 정원(이보다 많으면 승차 실패).
+    cap = 편한 정원(혼잡 지표 기준), crush = 만차 정원(이보다 많으면 승차 실패).
     win_scen: 승객 도착 창(정류소 첫 및 마지막 계획 통과)을 이 안(보통 현행)의 것으로 고정: 시간표를 바꿔도
-      승객은 지금 시각대로 나옴. 마지막 통과를 당긴 안에서는 그 뒤에 온 승객이 승차 실패한 승객이 됨. 기본(None)은 창이 그 안의 시간표를 따라감.
+      승객은 현재 시각대로 나옴. 마지막 통과를 당긴 안에서는 그 뒤에 온 승객이 승차 실패한 승객이 됨. 기본(None)은 창이 그 안의 시간표를 따라감.
     app_live(기본 끔): 앱 승객이 '계획' 대신 '실제' 도착(실시간 도착 정보)을 보고 나오게 함.
       같은 seed 및 같은 시간표로 앱 없이 먼저 돌린 통과 표(record_pass=True의 세 번째 값)를 넣음. 정차 0이고 제어가 없으면
       버스 움직임이 승객과 무관해 두 번 돌려도 버스는 똑같음. 도착 예측 오차는 정규(app_eta_sd분).

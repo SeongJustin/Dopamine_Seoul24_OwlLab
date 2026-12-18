@@ -8,7 +8,7 @@
    eq = 현행을 포함해 모든 안 및 모든 노선에 같은 변동(비대칭 없앤 대조: 보호 선택에 씀).
  - 구간 변동 k = 0.25와 0.5(결과를 범위로). 첫차 전 도착 폭 lead를 바꿔 민감도를 볼 수 있음.
  - 현행보다 나빠지는 노선: 노선별 공통 난수 대응 차이가 max(한도, 2 × 표준오차)를 넘으면(평균 대기 0.1분, 20분 초과 0.5%p, 승차 실패한 승객 1명,
-   꽉 찬 차 지나침 2명). 기본 난수 40벌.
+   만차 통과 2명). 기본 난수 40벌.
 결과: <OPT2_LOGS>/eval_v6_<밤>_k<k>.csv(안별 평균), eval_v6_diff_<밤>_k<k>.csv, eval_v6_routes_<밤>_k<k>.csv 및 eval_v6_worse_<밤>.json
   (σ, lead, 첫 난수, eq를 기본과 다르게 주면 이름 끝에 _dep, _lead, _s 및 _eq, env OPT2_ODSFX가 있으면 그 꼬리표도 붙음)
 사용: python scripts/opt2/eval_v6.py <평일|휴일전날|he|wd> [난수 벌 수=40] [σ(분, '-' = 다시 잰 값)] [k 목록=0.25,0.5] [lead=30] [첫 난수=1000] [std|eq]
@@ -127,7 +127,7 @@ if __name__ == '__main__':
                 if m.loc[rt, 'stranded'] > max(1.0, 2 * se.loc[rt, 'stranded']):
                     why.append('승차실패')
                 if m.loc[rt, 'passed_by_full'] > max(2.0, 2 * se.loc[rt, 'passed_by_full']):
-                    why.append('지나침')
+                    why.append('만차통과')
                 if why:
                     worse.append((nm, rt, round(m.loc[rt, 'mean_wait'], 2), round(se.loc[rt, 'mean_wait'], 2), round(m.loc[rt, 'p_wait_gt20'] * 100, 1),
                                   round(m.loc[rt, 'stranded'], 1), round(m.loc[rt, 'passed_by_full'], 1), round(se.loc[rt, 'passed_by_full'], 1), ', '.join(why)))

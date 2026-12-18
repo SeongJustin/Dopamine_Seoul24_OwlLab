@@ -4,7 +4,7 @@
 vec_grad.py와 같은 탐색 및 받아들이기 규칙을 쓰되 ① 기울기를 자동미분으로 잼:
   vec_grad: 움직이는 운행 D개를 ±0.5분씩 옮긴 2D개 후보를 평가하는 중앙 차분(어림, 폭 0.5분)
   여기   : PyTorch 평가기(vec_torch.TorchEval)로 J를 한 번 계산하고 역전파 → 모든 운행의 정확한 경로 기울기
-② 선 탐색과 ③ 받아들이기(따로 뽑은 확인용 난수에서 공통 난수 짝 차이가 표준오차 × 2보다 크게 좋아야 받음)는 vec_joint 평가기(CuPy)
+② 선 탐색과 ③ 받아들이기(따로 뽑은 확인용 난수에서 공통 난수 대응 차이가 표준오차 × 2보다 크게 좋아야 받음)는 vec_joint 평가기(CuPy)
    그대로라서, 기울기 계산이 달라져도 받아들인 안이 정말 좋은지는 vec_grad와 같은 잣대로 판단한다.
 수요 및 운행시간: OPT2_ODSFX(예: _dlnn 신경망 수요), 평가기 설정은 vec_joint와 같음.
 사용: python vec_autograd.py <평일|휴일전날|he|wd> [시작 안=tt] [시간(시)=1] [난수 S=32]
@@ -111,7 +111,7 @@ def search_ad(vn, te, hours, S, seed=7, log=None, save=None):
     st0 = [R['t0'].copy() for R in vn.R]
     fin = vg.batch_eval(vn, [st0, t0], [np.zeros_like(H), H], big, None)
     m1, s1 = vg.paired(fin, 1, 0)
-    write(f"final(난수 {nb}벌, 보호 벌점 뺌) J 시작 {fin['J'][0]:.1f} / 결과 {fin['J'][1]:.1f} | 시작 대비(같은 난수 짝) {m1:+.1f}±{s1:.1f}")
+    write(f"final(난수 {nb}벌, 보호 벌점 뺌) J 시작 {fin['J'][0]:.1f} / 결과 {fin['J'][1]:.1f} | 시작 대비(공통 난수 대응) {m1:+.1f}±{s1:.1f}")
     return t0, H
 
 

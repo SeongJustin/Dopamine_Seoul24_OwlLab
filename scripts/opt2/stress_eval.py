@@ -4,9 +4,9 @@
 사용: python stress_eval.py <he|wd|휴일전날|평일> [--plans base,tt,goal,add40] [--nights 200] [--workers 5] [--k 0.25]
                             [--scales 0.8,1.0,1.2] [--cancel 0,0.03] [--tag stress]
  - 조건 = 수요 배율(sim_v1 demand_scale: 정류소 및 시간대 승차율에 곱함) × 결행 확률(운행마다 따로 빠짐)
- - 결행: 밤(난수), 노선 및 계획 출발 시각으로 정한 난수로 뺌 → 두 안에 같은 운행(같은 노선 및 출발)이 있으면 같이 빠짐(짝 비교 유지).
+ - 결행: 밤(난수), 노선 및 계획 출발 시각으로 정한 난수로 뺌 → 두 안에 같은 운행(같은 노선 및 출발)이 있으면 같이 빠짐(공통 난수 대응 비교 유지).
    출발 변동 크기는 결행 전 안으로 정함(eval_v6.dep_map). 승객 도착 창은 현행 시간표 그대로(정밀 평가와 같음)
- - 평가: 정밀 평가기(sim_v1, joint_validate와 같은 설정 및 기다리기 없음), 같은 난수 6000번대 --nights 밤, 조건마다 안 − 현행 짝 차이
+ - 평가: 정밀 평가기(sim_v1, joint_validate와 같은 설정 및 기다리기 없음), 공통 난수 6000번대 --nights 밤, 조건마다 안 − 현행 대응 차이
  출력(OPT2_LOGS): stress_<tag>_<밤>.txt 및 .csv(조건 × 안: 수준과 현행 대비 차이 ± 표준오차)
 """
 import os, sys
@@ -97,7 +97,7 @@ def main():
             d = df[(df.scale == s) & (df.p == p)].set_index(['name', 'seed'])[COLS]
             b = d.loc['base']
             lines.append(f'-- 수요 ×{s:g}, 결행 {p:.0%}: 현행 처음 대기 {b["mean_wait"].mean():.3f}분, 20분 넘음 {b["p_wait_gt20"].mean():.2%}, '
-                         f'못 탄 {b["stranded"].mean():.1f}명, 만차 지나침 {b["passed_by_full"].mean():.1f}명, 운행 {b["runs"].mean():.1f}회')
+                         f'승차 실패 {b["stranded"].mean():.1f}명, 만차 통과 {b["passed_by_full"].mean():.1f}명, 운행 {b["runs"].mean():.1f}회')
             for nm in names:
                 x = d.loc[nm]
                 row = {'scale': s, 'cancel': p, 'scen': nm, **{c: round(float(x[c].mean()), 4) for c in COLS}}
@@ -106,7 +106,7 @@ def main():
                     row.update({f'd_{c}': round(float(dd[c].mean()), 4) for c in COLS})
                     row.update({f'se_{c}': round(float(dd[c].std() / np.sqrt(len(dd))), 4) for c in ('mean_wait', 'J_user', 'stranded')})
                     lines.append(f'   {nm}: 처음 대기 {row["d_mean_wait"]:+.3f} ± {row["se_mean_wait"]:.3f}분, 20분 넘음 {row["d_p_wait_gt20"] * 100:+.2f}%p, '
-                                 f'못 탄 {row["d_stranded"]:+.1f} ± {row["se_stranded"]:.1f}, 만차 지나침 {row["d_passed_by_full"]:+.1f}, '
+                                 f'승차 실패 {row["d_stranded"]:+.1f} ± {row["se_stranded"]:.1f}, 만차 통과 {row["d_passed_by_full"]:+.1f}, '
                                  f'J {row["d_J_user"]:+,.0f} ± {row["se_J_user"]:,.0f}')
                 out.append(row)
     pd.DataFrame(out).to_csv(stem + '.csv', index=False, encoding='utf-8-sig')

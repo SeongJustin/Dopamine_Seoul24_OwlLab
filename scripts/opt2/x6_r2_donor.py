@@ -1,6 +1,6 @@
 """새 노선(R2) '+0'안: 차를 내준 노선의 시간표 손해를 정밀 평가기로
 
-R2 '+0'안(eval5_op 'main' = 기준 gain_per_veh, C0109(4) + C0245(4) + C0290(4) + C0055(3), 새 노선 15대)은 지금 140대 안에서
+R2 '+0'안(eval5_op 'main' = 기준 gain_per_veh, C0109(4) + C0245(4) + C0290(4) + C0055(3), 새 노선 15대)은 현행 140대 안에서
 새 노선 차를 기존 노선에서 가져옴(celf_par.csv 마지막 단계의 route_veh). R2 평가기(rr_net)는 기다림을 '배차 간격의 절반'으로만 셈 →
 여기서는 차를 내준 노선의 시간표를 같은 방법(opt_v6.curve: 담금질 + 손질, 탐색 --iters)으로 n대에 맞춰 다시 만들고, 나머지 노선은
 기준 안 그대로 둔 안을 저장 → 정밀 평가기(scen_grid_eval)로 기존 N버스 승객의 손해(J_user)를 잼.
@@ -84,14 +84,14 @@ def main():
              f'- 차를 내준 노선(현행 → R2 뒤): ' + ', '.join(f'{rt} {n_obs[rt]} → {donors[rt]}' for rt in sorted(donors)) +
              f', 합 {sum(n_obs[r] - donors[r] for r in donors)}대, 안 운행 수 {tot["c"]} → {tot["d"]}',
              f'- 시간표 다시 만들기: opt_v6.curve(담금질 {a.iters}번 × 시작 2개 + 손질), 현행 운행에서 출발해 한 대씩 빼며(remove_best) 내려감', '',
-             '| 노선 | n0 → n | 계획 J | 평균 대기(분) | 20분 넘김(%) | 못 탄(명) | 운행 시간 | 실행 가능 |', '|---|---|---|---|---|---|---|---|']
+             '| 노선 | n0 → n | 계획 J | 평균 대기(분) | 20분 넘김(%) | 승차 실패(명) | 운행 시간 | 실행 가능 |', '|---|---|---|---|---|---|---|---|']
     for rt in sorted(res):
         n0, out = res[rt]; n = donors[rt]
         lines.append(f'| {rt} | {n0} → {n} | {out[n0]["J"]:.0f} → {out[n]["J"]:.0f} | {out[n0]["mean_wait"]:.2f} → {out[n]["mean_wait"]:.2f} | '
                      f'{100 * out[n0]["p_over20"]:.1f} → {100 * out[n]["p_over20"]:.1f} | {out[n0]["stranded"]:.1f} → {out[n]["stranded"]:.1f} | '
                      f'{out[n0]["hours"]:.1f} → {out[n]["hours"]:.1f} | {out[n0]["feasible"]}/{out[n]["feasible"]} |')
     lines += ['', f'저장: `scen_v6_{a.tag}c_{nt}.json`(대조), `scen_v6_{a.tag}d_{nt}.json`(차를 내준 뒤). 정밀 확인은 scen_grid_eval(--plans {a.tag}c,{a.tag}d,...).',
-              '계획 J는 노선 하나의 계획 셈(fastcost5, 흔들림 없음): 정밀 평가기 값과 다름. 탐색용 결과.', '', '']
+              '계획 J는 노선 하나의 계획 셈(fastcost5, 변동 없음): 정밀 평가기 값과 다름. 탐색용 결과.', '', '']
     os.makedirs(LOGS, exist_ok=True)
     with open(os.path.join(LOGS, f'x6_r2_donor_{nt}.md'), 'a', encoding='utf-8') as f:
         f.write('\n'.join(lines))

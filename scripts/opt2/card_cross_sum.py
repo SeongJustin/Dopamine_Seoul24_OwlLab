@@ -31,7 +31,7 @@ for f in sorted(glob.glob(os.path.join(L, 'card_cross_final_*_[A-E].md'))):
     txt = open(f, encoding='utf-8').read().splitlines()
     ref = None
     for ln in txt:
-        if ln.startswith('- 지금 최종 안'):
+        if ln.startswith('- 현재 최종 안'):
             ref = re.findall(r'jointg\w+', ln)[0]
         mm = re.match(r'^\| (\S+) \| ([\d.]+) \| (jointg\w+) \| (.+?) \| (.+?) \|$', ln)
         if mm:
@@ -44,7 +44,7 @@ R = pd.DataFrame(rows)
 assert len(R), 'no rows'
 R.to_csv(os.path.join(L, 'card_cross_종합.csv'), index=False, encoding='utf-8-sig')
 
-# 다시 찾은 안(그 찾은 수요의 꼬리표가 붙은 안): 기준 안 및 다른 지금 안은 따로
+# 다시 찾은 안(그 찾은 수요의 꼬리표가 붙은 안): 기준 안 및 다른 현재 안은 따로
 md = ['# 카드 수요로 다시 찾은 시간표: 교차 평가 모음', '',
       f'- 조각 {R["파일"].nunique()}개(card_cross.py) → `card_cross_종합.csv`. 받는 수요 = 카드 24달(cm2024xx~cm2026xx), 한 해 평균(cy12), '
       '카드 하차로 맞춘 OD(molit), 8~10월(base). 공통 난수 대응(1,000~2,000벌, k 0.25), 정밀 평가기 J_user, 거점 기다리기 없음.',
@@ -62,9 +62,9 @@ for (src, nt), g in R.groupby(['찾은 수요', '밤'], sort=False):
         worse = int((h['dJ_기준'] - 2 * h['se_기준'] > 0).sum())
         share = (h['dJ_기준'] / h['받는 수요'].map(ref_gain).abs() * 100).mean()
         rec = {'찾은 수요': src, '밤': nt, '안': plan, '받는 수요 수': len(h), '나음': better, '나쁨': worse,
-               '차이 평균': h['dJ_기준'].mean(), '몫 평균': share, '최소': h['dJ_기준'].min(), '최대': h['dJ_기준'].max()}
+               '차이 평균': h['dJ_기준'].mean(), '비율 평균': share, '최소': h['dJ_기준'].min(), '최대': h['dJ_기준'].max()}
         md.append(f"| {src}, {'평일' if nt == 'wd' else '휴일전날'} | {plan} | {len(h)} | {better} | {worse} | {rec['차이 평균']:+,.0f} | {share:+.2f} | "
                   f"{rec['최소']:+,.0f} ~ {rec['최대']:+,.0f} |")
-md += ['', '- 안 이름의 jointg<수요>… = 그 카드 수요로 찾은 안, jointgms10p15s… (수요 꼬리표 없음) = 8~10월 수요로 찾은 안(지금 최종 안과 같은 묶음).', '']
+md += ['', '- 안 이름의 jointg<수요>… = 그 카드 수요로 찾은 안, jointgms10p15s… (수요 꼬리표 없음) = 8~10월 수요로 찾은 안(현재 최종 안과 같은 묶음).', '']
 open(os.path.join(L, 'card_cross_종합.md'), 'w', encoding='utf-8').write('\n'.join(md))
 print('\n'.join(md))

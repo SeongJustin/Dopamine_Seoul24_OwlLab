@@ -1,8 +1,8 @@
 """경사하강(Adam) + 선 탐색으로 시간표 다듬기: vec_joint 평가기를 그대로 씀
-지금 공동 탐색(vec_joint.search)은 한 번에 운행 한두 개를 0.5~5분씩 무작위로 옮겨 보고 좋아지면 받는 국소 탐색이다.
+현재 공동 탐색(vec_joint.search)은 한 번에 운행 한두 개를 0.5~5분씩 무작위로 옮겨 보고 좋아지면 받는 국소 탐색이다.
 여기서는 움직일 수 있는 운행 모두의 기울기를 한꺼번에 잰다(같은 난수로 운행마다 ±0.5분 옮긴 후보를 묶어 평가 = 중앙 차분).
 그 기울기로 Adam 방향을 만들고, 그 방향과 기울기 방향을 따라 걸음 크기 9가지를 같은 묶음으로 재서 가장 좋은 것을 고른다.
-받아들이기는 vec_joint와 같다: 따로 뽑은 확인용 난수에서 공통 난수 짝 차이가 표준오차 × Z_VAL보다 크게 좋아야 받음.
+받아들이기는 vec_joint와 같다: 따로 뽑은 확인용 난수에서 공통 난수 대응 차이가 표준오차 × Z_VAL보다 크게 좋아야 받음.
   - 움직이는 변수: 정류소 어디서든 첫차나 막차가 아닌 운행의 출발 시각(첫차 및 막차 운행은 시간대 조건 때문에 고정)
   - 거점 기다리기 H는 시작 값 그대로(기울기 단계 뒤에 vec_joint 국소 탐색으로 이어 다듬을 수 있음)
   - 목적식 및 제약(벌점)은 vec_joint.evaluate와 똑같음
@@ -30,7 +30,7 @@ STALL = 30                                            # 이만큼 걸음 동안 
 B1, B2, EPS = 0.9, 0.999, 1e-8
 REFRESH = 10                                          # 이 횟수마다 기록(난수는 매 걸음 새로 뽑음)
 TOPK = 8                                              # 확인용 난수로 다시 잴 선 탐색 후보 수
-GSEED = int(os.environ.get('OPT2_GSEED', '7'))         # 탐색 난수 씨앗(기본 7, 이어 가는 국소 탐색은 씨앗 + 4 = 11). 같은 안을 다른 난수로 다시 찾아 재현성을 볼 때
+GSEED = int(os.environ.get('OPT2_GSEED', '7'))         # 탐색 난수 시드(기본 7, 이어 가는 국소 탐색은 시드 + 4 = 11). 같은 안을 다른 난수로 다시 찾아 재현성을 볼 때
 TAG = os.environ.get('OPT2_TAG', '')                  # 결과 이름 꼬리표(예: s = 노선 보호를 시작안 기준으로: OPT2_GUARD_REF=start와 함께)
 
 
@@ -171,7 +171,7 @@ def search_grad(vn, hours, S, seed=7, log=None, save=None, t0=None, H=None):
     st0 = [R['t0'].copy() for R in vn.R]
     fin = batch_eval(vn, [st0, t0], [np.zeros_like(H), H], big, None)
     m1, s1 = paired(fin, 1, 0)
-    write(f"final(난수 {nb}벌, 보호 벌점 뺌) J 시작 {fin['J'][0]:.1f} / 결과 {fin['J'][1]:.1f} | 시작 대비(같은 난수 짝) {m1:+.1f}±{s1:.1f}")
+    write(f"final(난수 {nb}벌, 보호 벌점 뺌) J 시작 {fin['J'][0]:.1f} / 결과 {fin['J'][1]:.1f} | 시작 대비(공통 난수 대응) {m1:+.1f}±{s1:.1f}")
     return t0, H
 
 
@@ -299,13 +299,13 @@ if __name__ == '__main__':
         init_t0 = [R['t0'].copy() for R in vn.R]
         for (k, j) in free_vars(vn):
             init_t0[k][j] = round(float(init_t0[k][j] + prng.normal(0.0, PERT)), 2)
-        msg = f"여러 시작점: 움직이는 운행을 σ {PERT}분으로 흔든 데서 시작(씨앗 {os.environ.get('OPT2_PSEED', '1')})"
+        msg = f"여러 시작점: 움직이는 운행을 σ {PERT}분으로 흔든 데서 시작(시드 {os.environ.get('OPT2_PSEED', '1')})"
         print(msg, flush=True)
         open(log, 'a', encoding='utf-8').write(msg + '\n')
     p1_left = hours * (1 - ls_share) - prev_h
     if phase == 1 and (not rs or p1_left > 0.02):
         t0, H = search_grad(vn, p1_left, S, seed=GSEED + 100 * runs, log=log, save=save_, t0=init_t0, H=H_init)
-    else:                                              # 이어 돌기: 경사하강 할당분을 이미 다 씀
+    else:                                              # 이어 돌기: 경사하강에 배정한 시간을 이미 다 씀
         t0, H = init_t0, H_init
     phase = 2
     if RESUME:
@@ -326,13 +326,13 @@ if __name__ == '__main__':
                         vj.xp.get_default_memory_pool().free_all_blocks()
                     continue
                 raise
-    if vj.CVAR_A > 0:                                  # 나쁜 밤 요약: 변환 없이 평균과 나쁜 α 밤 평균을 시작 안과 견줌(256밤, 따로 뽑은 씨앗)
+    if vj.CVAR_A > 0:                                  # 나쁜 밤 요약: 변환 없이 평균과 나쁜 α 밤 평균을 시작 안과 비교(256밤, 따로 뽑은 시드)
         js, jd = night_costs([st0, t0], [np.zeros_like(H), H], 777)
         a, b = js[0] + jd[0], js[1] + jd[1]
         cv = lambda x: float(np.sort(x)[-max(1, int(round(len(x) * vj.CVAR_A))):].mean())
         d = b - a
         msg = (f"나쁜 밤 요약(256밤, 변환 없이) 평균 J 시작 {a.mean():.1f} → 결과 {b.mean():.1f} ({(b.mean() / a.mean() - 1) * 100:+.2f}%, "
-               f"짝 차이 {d.mean():+.1f}±{d.std(ddof=1) / np.sqrt(len(d)):.1f}) | 나쁜 {vj.CVAR_A:.0%} 밤 평균 시작 {cv(a):.1f} → 결과 {cv(b):.1f} "
+               f"대응 차이 {d.mean():+.1f}±{d.std(ddof=1) / np.sqrt(len(d)):.1f}) | 나쁜 {vj.CVAR_A:.0%} 밤 평균 시작 {cv(a):.1f} → 결과 {cv(b):.1f} "
                f"({(cv(b) / cv(a) - 1) * 100:+.2f}%) | α {vj.CVAR_A} λ {vj.CVAR_L} η {vn.cvar_eta:.1f}")
         print(msg, flush=True)
         open(log, 'a', encoding='utf-8').write(msg + '\n')
