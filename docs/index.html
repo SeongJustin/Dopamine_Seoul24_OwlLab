@@ -39,13 +39,12 @@ h1 em{font-style:normal;color:var(--acc)}
 .app h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .app p{margin:0;color:var(--mute)}
 .app .go{margin-top:auto;align-self:flex-start;padding:12px 20px;border-radius:12px;background:var(--acc);color:#fff;font-weight:800}
-.cycle{padding:28px 0 56px}
-.cycle h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;margin:0 0 6px;font-weight:850}
-.cycle .sub{color:var(--mute);margin:0 0 22px;font-size:16px}
+.cycle{padding:8px 0 40px}
+.cycle h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;margin:0 0 20px;font-weight:850}
 .loop{display:grid;grid-template-columns:1fr 64px 1fr;grid-template-rows:auto 64px auto;grid-template-areas:"n1 a12 n2" "a41 . a23" "n4 a34 n3";gap:0;align-items:center}
 .step{background:#f7f9fc;border:1px solid var(--edge);border-radius:var(--r);padding:18px 20px}
 .step b{display:block;font-size:13px;color:var(--acc);font-weight:800;letter-spacing:.02em;margin-bottom:4px}
-.step strong{display:block;font-size:18px;letter-spacing:-.01em;margin-bottom:4px}
+.step strong{display:block;font-size:18px;letter-spacing:-.01em}
 .step span{color:var(--mute);font-size:14.5px}
 .n1{grid-area:n1}.n2{grid-area:n2}.n3{grid-area:n3}.n4{grid-area:n4}
 .arw{display:flex;align-items:center;justify-content:center;color:var(--acc)}
@@ -81,6 +80,21 @@ footer a{color:var(--mute)}
       <p class="lead">서울 시민의 막차 뒤 귀가 경로를 산출하고, 그 수요를 교통망 최적화로 환류하는 서비스입니다.</p>
     </div>
   </section>
+  <section class="cycle" aria-labelledby="cycle-h">
+    <div class="wrap">
+      <h2 id="cycle-h">올빼미랩이 만드는 선순환</h2>
+      <div class="loop">
+        <div class="step n1"><b>1. 시민</b><strong>막차계산기로 귀갓길 검색</strong></div>
+        <div class="arw a12"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step n2"><b>2. 익명 수요</b><strong>검색이 심야 수요 자료로</strong></div>
+        <div class="arw a23"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step n3"><b>3. 서울시, 운송사업자</b><strong>올빼미랩 콘솔로 대중교통 개편안 결정</strong></div>
+        <div class="arw a34"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step n4"><b>4. 개편 시행</b><strong>바뀐 운행이 막차계산기에 반영</strong></div>
+        <div class="arw a41"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><em>다시 1로</em></div>
+      </div>
+    </div>
+  </section>
 
   <section>
     <div class="wrap">
@@ -97,22 +111,6 @@ footer a{color:var(--mute)}
           <p>심야 이동 수요로 N버스로 한 번에 갈 수 없는 이동이 많은 지역과 공급 공백을 지도에 보여 주고, 시간표 조정, 거점 대기, 노선 추가 같은 개선안을 시뮬레이션해 승객 대기 시간과 운행비로 비교합니다.</p>
           <span class="go">올빼미랩 콘솔 열기</span>
         </a>
-      </div>
-    </div>
-  </section>
-  <section class="cycle" aria-labelledby="cycle-h">
-    <div class="wrap">
-      <h2 id="cycle-h">올빼미랩이 만드는 선순환</h2>
-      <p class="sub">시민의 검색이 노선 개편으로, 개편이 다시 더 나은 귀갓길로 이어집니다.</p>
-      <div class="loop">
-        <div class="step n1"><b>1. 시민</b><strong>막차계산기로 귀갓길 검색</strong><span>막차 전 추천 출발 시각, 막차 뒤 조합 경로</span></div>
-        <div class="arw a12"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="step n2"><b>2. 익명 수요</b><strong>검색이 심야 수요 자료로</strong><span>보내기에 동의한 검색만, 출발 및 도착 행정동, 30분 단위 시각, 밤 유형, 고른 수단만 모음</span></div>
-        <div class="arw a23"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="step n3"><b>3. 서울시, 운송사업자</b><strong>올빼미랩 콘솔로 개편안 결정</strong><span>공백 진단, 시간표와 노선 개선안 비교</span></div>
-        <div class="arw a34"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="step n4"><b>4. 개편 시행</b><strong>바뀐 운행이 막차계산기에 반영</strong><span>새 시간표와 노선으로 더 편한 귀가, 더 긴 서울의 밤</span></div>
-        <div class="arw a41"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 17h22m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><em>다시 1로</em></div>
       </div>
     </div>
   </section>
