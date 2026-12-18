@@ -209,7 +209,7 @@ class Data:
         self.RD = t(F.RD).to(DEV) if hasattr(F, 'RD') else None       # 도로: [ND,V,7,4]
         self.EV = t(F.EV).to(DEV) if hasattr(F, 'EV') else None       # 근처 행사: [ND,V,E]
         self.stop = t(P.node_stop, torch.long).to(DEV)
-        # DL_NIGHT_W=<배수>면 특별한 밤(눈, 큰비, 연말, 명절 앞 및 큰 행사)의 손실에 배수를 곱함(학습만, 평가는 그대로)
+        # DL_NIGHT_W=<배수>면 특별한 밤(눈, 큰비, 연말, 명절 앞, 큰 행사)의 손실에 배수를 곱함(학습만, 평가는 그대로)
         nw = np.ones(P.ND, np.float32)
         if os.environ.get('DL_NIGHT_W'):
             from forecast_common import night_weights

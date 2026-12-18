@@ -415,7 +415,7 @@ def main():
         n3 = save('노선정보.csv', info)
         n4 = save('노선경유정류소.csv', seq)
         log(f'저장: 주변정류소 {n1}, 정류소경유노선 {n2}, 노선정보 {n3}, 노선경유정류소 {n4}줄 → {out}')
-        # 요약: 노선별 막차(평일, 토 및 일)
+        # 요약: 노선별 막차(평일, 토, 일)
         for r in sorted(info, key=lambda r: str(r.get('routeName'))):
             log(f"   {r.get('routeName')}({r.get('routeTypeName')}, {r.get('regionName')}): 평일 기점 막차 {r.get('upLastTime')}, 종점 막차 {r.get('downLastTime')}"
                 f", 토 {r.get('satUpLastTime')}/{r.get('satDownLastTime')}, 일 {r.get('sunUpLastTime')}/{r.get('sunDownLastTime')}"

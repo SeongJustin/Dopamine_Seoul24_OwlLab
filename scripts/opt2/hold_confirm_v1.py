@@ -49,7 +49,7 @@ def arg(name, default, cast=str):
 
 
 def policy_tables(pj, nt, start):
-    """정책 json → {(노선, 정류소): [7]} H 및 λ, 고정 H 표(같은 거점, 상한으로 자름)"""
+    """정책 json → {(노선, 정류소): [7]} H, λ, 고정 H 표(같은 거점, 상한으로 자름)"""
     hmax = float(pj.get('hmax', 5.0))
     hubs = [(str(rt), int(ib)) for rt, ib in pj['hubs']]
     H = {h: [float(x) for x in pj['H_by_hour'][j]] for j, h in enumerate(hubs)}

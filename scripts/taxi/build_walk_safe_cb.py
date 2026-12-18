@@ -97,7 +97,7 @@ def main():
     bad = int((safe & ~v6safe).sum())
     lens = A['elen']
     rep = {'made': time.strftime('%Y-%m-%d %H:%M'), 'script': 'scripts/taxi/build_walk_safe_cb.py', 'E': int(E),
-           'bits': {'1': '안전(CCTV·비상벨 40m 안이 조각의 절반 이상)', '2': '서울 밖(안전시설 자료 없음)'},
+           'bits': {'1': '안전(CCTV 및 비상벨 40m 안이 조각의 절반 이상)', '2': '서울 밖(안전시설 자료 없음)'},
            'safeSource': notes, 'seoulPolygons': npoly,
            'safe_edges': int(safe.sum()), 'v6_safe_edges': int(v6safe.sum()), 'safe_not_in_v6': bad,
            'outside_edges': int((~inseoul).sum()),

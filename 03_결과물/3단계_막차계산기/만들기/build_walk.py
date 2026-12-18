@@ -252,7 +252,7 @@ def from_oa21208(folder, roads_path, steps_path, out, safe_csvs=()):
         if fl['SBWY_NTW'] == '1': f |= 2 | 32
         if fl['PARK'] == '1': f |= 8
         if fl['BLDG'] == '1': f |= 128
-        # 링크 위 점 3개(1/4, 1/2 및 3/4)로 가까운 OSM 길 찾기
+        # 링크 위 점 3개(1/4, 1/2, 3/4)로 가까운 OSM 길 찾기
         xs = np.array([c[0] for c in cs]) * kx; ys = np.array([c[1] for c in cs]) * ky
         seg = np.hypot(np.diff(xs), np.diff(ys)); cum = np.concatenate([[0], np.cumsum(seg)]); tot = cum[-1] if cum[-1] > 0 else 1
         lb = math.degrees(math.atan2(ys[-1] - ys[0], xs[-1] - xs[0])) % 180

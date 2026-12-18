@@ -2,7 +2,7 @@
 """막차계산기 '기록한 밤 위치 재생'(live.html) 자료 만들기(서버와 API 키 없이 정적 호스팅에서 도는 시연 자료)
 
 사용(프로젝트 맨 위에서, numpy 필요):
-  python scripts/app/build_live_replay.py scan                         기록한 밤마다 기록기별 시작, 끝 및 빈 구간 표(밤 고르기 근거)
+  python scripts/app/build_live_replay.py scan                         기록한 밤마다 기록기별 시작, 끝, 빈 구간 표(밤 고르기 근거)
   python scripts/app/build_live_replay.py build [--night YYYYMMDD]     자료 만들기(밤을 안 주면 scan이 고른 밤)
 
 들어가는 것(가공 결과만 넣고 원자료, 차량 ID, 차량 번호는 넣지 않음. 차는 '노선 + 순번'):

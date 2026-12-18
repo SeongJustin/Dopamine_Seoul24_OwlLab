@@ -186,7 +186,7 @@ def boost(NS, n_cur, add, B):
 
 
 def mix_greedy(NS, F, byc, B, topk=30):
-    """새 노선(후보, n대)의 한 대당 이득과 현행 노선 +1대 이득을 견주어 큰 쪽을 B대까지(욕심쟁이, 새 노선은 CELF처럼 위 topk 다시 잼)"""
+    """새 노선(후보, n대)의 한 대당 이득과 현행 노선 +1대 이득을 견주어 큰 쪽을 B대까지(탐욕법, 새 노선은 CELF처럼 위 topk 다시 잼)"""
     n_cur = {nt: NS[nt].n0.copy() for nt in NIGHTS}
     add, used, rows = [], 0, []
     Vs = ev.V(NS, n_cur, add)

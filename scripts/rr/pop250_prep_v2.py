@@ -2,7 +2,7 @@
 
 하는 일
   v1(pop250_prep.py: 11월 6일만)과 같은 셈을 기간 안 모든 밤으로 넓힘. 결과 열 및 형식은 v1과 같음
-  (cell, adm8, pop_he, pop_wd, x, y, lon, lat: x 및 y = UTM-K(EPSG:5179) 격자 가운데, lon 및 lat = WGS84).
+  (cell, adm8, pop_he, pop_wd, x, y, lon, lat: x, y = UTM-K(EPSG:5179) 격자 가운데, lon, lat = WGS84).
   - 밤 n = 날짜 n의 23시 ~ n+1의 05시. 그 밤 값 = 날짜 n+1 파일의 01 및 02시 인구 평균(v1과 같음).
   - 격자 및 행정동 짝마다 그 밤 종류 밤들의 평균. 어떤 밤 자료에 없는 짝은 그 밤 0명으로 셈(v1과 같음). '*'(3명 이하 가림)는 2명.
   - 밤 종류: 다음 날(n+1)이 토, 일 또는 공휴일(특일 표 isHoliday == 'Y')이면 휴일 전날(pop_he), 아니면 평일(pop_wd).
@@ -20,7 +20,7 @@
 출력(02_가공데이터/2단계_노선재설계/data/, 이미 있으면 멈춤: --overwrite일 때만 덮음)
   pop250_night_<판>.parquet         : 격자별 밤 인구(가공 집계). 파일 메타데이터에 출처 및 밤 수를 적음
   pop250_night_<판>_밤목록.csv       : 밤, 종류, 자료 날짜 및 그 밤 서울 합(만 명). 격자 값은 없음
-  원자료(zip 및 csv)는 어디에도 복사하지 않음(메모리에서만 읽음).
+  원자료(zip, csv)는 어디에도 복사하지 않음(메모리에서만 읽음).
 출처: 서울특별시·KT, 서울시 통신데이터(서울 생활인구 250m 격자, 열린데이터광장 OA-22784)
 사용: python scripts/rr/pop250_prep_v2.py [--variant v2,v2_y12,v2_dec25 | all | v1chk | v1chk_m] [--workers 4] [--overwrite]
 """
@@ -90,7 +90,7 @@ def locate(day, daily_first=False):
 
 
 def read_day(job):
-    """하루 파일의 01 및 02시만 → (격자, 행정동)별 두 시각 평균. v1과 같은 해석(열 위치 1, 2, 3 및 4, '*' → 2)"""
+    """하루 파일의 01, 02시만 → (격자, 행정동)별 두 시각 평균. v1과 같은 해석(열 위치 1, 2, 3, 4, '*' → 2)"""
     day, zpath, member = job
     with zipfile.ZipFile(zpath) as z:
         raw = z.read(member)

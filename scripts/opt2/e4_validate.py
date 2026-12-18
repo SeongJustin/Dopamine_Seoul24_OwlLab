@@ -138,7 +138,7 @@ def _init(nt, k, dep_b, ctrl=''):
     net = sim.Net(nt, speed=True)
     base = {rt: [(int(s), float(t)) for s, t in v] for rt, v in json.load(open(os.path.join(D, f'scen_v6_base_{nt}.json'), encoding='utf-8')).items()}
     control = None
-    if ctrl:                                   # 운전원 간격 맞춤 흉내: every 정류소마다 앞차와 alpha × 계획 간격보다 가까우면 hold_max분까지 늦춤
+    if ctrl:                                   # 운전원 간격 맞춤 모사: every 정류소마다 앞차와 alpha × 계획 간격보다 가까우면 hold_max분까지 늦춤
         e, al, hm = [float(x) for x in ctrl.split(',')]
         control = dict(every=int(e), alpha=al, hold_max=hm, H_by_route=plan_headway(net, base))
     _G.update(net=net, base=base, k=k, dep_b=dep_b, nt=nt, control=control)
@@ -189,7 +189,7 @@ def main():
     ap.add_argument('--ks', default='0.25,0.5')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--seed0', type=int, default=31000)
-    ap.add_argument('--ctrl', default='', help='every,alpha,hold_max: 운전원 간격 맞춤 흉내(비우면 없음)')
+    ap.add_argument('--ctrl', default='', help='every,alpha,hold_max: 운전원 간격 맞춤 모사(비우면 없음)')
     a = ap.parse_args()
     import opt_v6, eval_v6
     t0 = time.time()

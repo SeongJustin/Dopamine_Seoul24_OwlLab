@@ -467,7 +467,7 @@ for rid, (nm, b, rs) in sel.items():
                 if tt[idx[-1]] < 20 * 60:
                     continue                  # 20시 전에 이 방향을 다 지나는 차편은 밤 계산에 필요 없음
                 # 같은 차는 뒤 정류소에서 TOPIS 마지막 칸 끝(1분 앞)을 넘으면 앞 정류소들에서도 그만큼 늦게 잡힌 것 → 차편째 앞당김.
-                # 기준은 밤 운행이 보통인 정류소만(드물게 서는 정류소 하나가 차편 전체를 몇 시간 당기지 않게: 571 및 441 등)
+                # 기준은 밤 운행이 보통인 정류소만(드물게 서는 정류소 하나가 차편 전체를 몇 시간 당기지 않게: 571, 441 등)
                 ex = max([tt[i] * 60 - (lb_hi[i] - 60) for i in idx if lb_hi[i] is not None and lb_hi[i] != NOSVC and normal[i]] or [0.0])
                 # 칸 안 막차 위치를 조금(10분까지) 넘는 차편은 그만큼 당김: 2분 넘었다고 그 정류소 막차가 한 시간 앞 차가 되지 않게(4433 휴일 등)
                 exw = max([tt[i] * 60 - lb_win[i] for i in idx if lb_win[i] is not None and lb_win[i] != NOSVC and normal[i]] or [0.0])

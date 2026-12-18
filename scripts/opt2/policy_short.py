@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """짧은 회차 운행(반대쪽 끝까지 가지 않고 c에서 P턴해 돌아오는 운행)
-실행: 아래 '실행' 줄의 사용법(계획 B, C′, C 및 D → 정밀 평가 200밤 같은 난수 짝).
+실행: 아래 '실행' 줄의 사용법(계획 B, C′, C, D → 정밀 평가 200밤 같은 난수 짝).
 - 종점 대기 구간 목록, c 후보(c′ 300 m 이하), 종점별 동시 차량(route_peak_short)
-- 값 식 G(목적지별 앞 및 뒤 차), 후보 (종점, 시각) = policy_trim.reinvest와 같은 규칙, 욕심 넣기(C 및 D 같은 함수)
+- 값 식 G(목적지별 앞 및 뒤 차), 후보 (종점, 시각) = policy_trim.reinvest와 같은 규칙, 욕심 넣기(C, D 같은 함수)
 """
 import os, sys, math
 _HERE = os.path.dirname(os.path.abspath(__file__))     # scripts/opt2(sim 및 policy_trim 등을 같은 폴더에서 읽음)
@@ -154,7 +154,7 @@ def cand_slots(runs, blocked, rt):
 
 def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap=1.0, pturn=4.0, dwell=None, pay='pturn',
                   cost_turn=TURN, tol=0.0, order=None, elig_full='all'):
-    """욕심 넣기(C 및 D 같은 함수). plan: {노선: [run]}. cost = charged + cost_turn, 값 = G ÷ (cost/60).
+    """욕심 넣기(C, D 같은 함수). plan: {노선: [run]}. cost = charged + cost_turn, 값 = G ÷ (cost/60).
     예산 및 상한에 걸린 후보는 그 후보만 빼고 계속. cap_ok(rt, 넣은 뒤 runs) → bool.
     돌려줌: plan, added, used(분)"""
     plan = {rt: sorted(v, key=lambda x: x['t0']) for rt, v in plan.items()}
@@ -205,7 +205,7 @@ def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap
     return plan, added, used
 
 
-# 실행: 계획(B, C′, C 및 D) → 정밀 평가(같은 난수 짝)
+# 실행: 계획(B, C′, C, D) → 정밀 평가(같은 난수 짝)
 # 사용(프로젝트 맨 위, numpy, pandas, pyarrow 및 numba가 있는 Python):
 #   OPT2_DATA=<운행일 폴더> OPT2_LOGS=<결과 폴더> python scripts/opt2/policy_short.py wd [--q 0.05,0.10,0.20] [--nights 200] [--workers 2]
 #        [--pturn 4] [--pay pturn|none|start] [--recog 1.0] [--len-cap 1.0] [--cap terminal|route] [--budget used|freed] [--keep-ends]

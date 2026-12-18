@@ -7,8 +7,8 @@
   4) 국토교통부 최빈환승정류장, 서울 월별 (2023-01 ~ 지난달)      → 01_원천데이터/환승_최빈정류장_국토부/
   5) 서울시 정류소정보, N버스 노선×정류소별 첫차 및 막차 예정시각     → 01_원천데이터/노선정류소/
      (2,264건이라 하루 950건까지만 받고, 다음 날 다시 실행하면 이어서 받습니다)
-  6) 국토교통부 교통카드 3종(재차인원, 혼잡도, 경유정류장이용량), 서울 N노선, 2026-08~10 금, 토 및 수 밤
-     → 01_원천데이터/국토부_교통카드/  (운영계정: 기능별 하루 100,000회 → 기능마다 모든 날짜를 받고 다음 기능으로(MOLIT_PAR=1이면 세 기능을 동시에), 금 및 토 밤 먼저.
+  6) 국토교통부 교통카드 3종(재차인원, 혼잡도, 경유정류장이용량), 서울 N노선, 2026-08~10 금, 토, 수 밤
+     → 01_원천데이터/국토부_교통카드/  (운영계정: 기능별 하루 100,000회 → 기능마다 모든 날짜를 받고 다음 기능으로(MOLIT_PAR=1이면 세 기능을 동시에), 금, 토 밤 먼저.
         혼잡도는 API가 같은 행을 두 번 이상 주므로 한 번만 저장하고, 이미 받은 파일의 같은 행도 API 호출 없이 정리
         바꾸기 전 파일은 _이전판 폴더에 남김)
 
@@ -522,7 +522,7 @@ def molit_dates():
         if d.weekday() in wd:
             out.append(d)
         d -= timedelta(days=1)
-    out.sort(key=lambda x: (x.weekday() not in (4, 5), -x.toordinal()))   # 금 및 토 먼저(최근부터), 그다음 나머지 요일(최근부터)
+    out.sort(key=lambda x: (x.weekday() not in (4, 5), -x.toordinal()))   # 금, 토 먼저(최근부터), 그다음 나머지 요일(최근부터)
     return [x.strftime('%Y%m%d') for x in out]
 
 
@@ -802,7 +802,7 @@ def molit():
     pairs = sorted(found)
     # (2) 이미 받은 파일의 같은 행 정리(API 호출 없음)
     molit_dedupe_old(st)
-    # (3) 날짜별 수집 (운영계정): 기능마다 모든 날짜를 차례로(MOLIT_PAR=1이면 세 기능을 동시에, 금 및 토 밤 먼저)
+    # (3) 날짜별 수집 (운영계정): 기능마다 모든 날짜를 차례로(MOLIT_PAR=1이면 세 기능을 동시에, 금, 토 밤 먼저)
     os.makedirs(MOLIT_DIR, exist_ok=True)
     cnt = {name: {'new': 0, 'rows': 0, 'dup': 0, 'short': [], 'empty': []} for name, _ in MOLIT_APIS}
     done = {name: set(st.get(f'molit_done_{name}', [])) for name, _ in MOLIT_APIS}

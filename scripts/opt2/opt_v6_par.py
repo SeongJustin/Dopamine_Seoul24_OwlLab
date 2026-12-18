@@ -39,7 +39,7 @@ def _work(args):
 
 
 if __name__ == '__main__':
-    ntype = {'he': '휴일전날', 'wd': '평일'}.get(sys.argv[1], sys.argv[1])     # he 및 wd 줄임말도 받음(한글 없이 부를 때)
+    ntype = {'he': '휴일전날', 'wd': '평일'}.get(sys.argv[1], sys.argv[1])     # he, wd 줄임말도 받음(한글 없이 부를 때)
     iters = int(sys.argv[2]) if len(sys.argv) > 2 else 40000
     workers = int(sys.argv[3]) if len(sys.argv) > 3 and int(sys.argv[3]) > 0 else max(1, (os.cpu_count() or 2) - 1)   # 0이면 CPU − 1
     reps = int(sys.argv[4]) if len(sys.argv) > 4 else 4

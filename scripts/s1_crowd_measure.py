@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """N15 혼잡 비율 밤별: 밤마다 혼잡(5) 비율과, 5.5시간 이상 기록한 밤의 범위 및 중앙값
-버스 위치 기록(위치_*.csv)의 congetion 3, 4 및 5 가운데 5(혼잡)의 비율을 밤마다 셈. 사용: python s1_crowd_measure.py 01_원천데이터/실시간_N버스로그"""
+버스 위치 기록(위치_*.csv)의 congetion 3, 4, 5 가운데 5(혼잡)의 비율을 밤마다 셈. 사용: python s1_crowd_measure.py 01_원천데이터/실시간_N버스로그"""
 import glob, os, sys
 import pandas as pd
 B = sys.argv[1]

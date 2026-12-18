@@ -6,7 +6,7 @@
 #   지금 판에서 N버스 방향 28개의 'trips', 'hw'와 src.nbus만 build_transit.py와 같은 규칙으로 바꿈(정류소, 걷기, 지하철, 철도,
 #   일반 버스, 노선 모양 및 정류소 막차(lastBoard)는 그대로).
 # - 차편 파일 방향의 '회차정류소_앞'(prep_nbus_trips.py NBUS_TURN_BOARD)이 지금 판과 다르면 그 방향의 stops, lastBoard, firstApi 및 lastFix 맨 앞에
-#   회차 정류소(방향 0 마지막 정류소: 같은 정류소 번호)를 넣거나 빼고, 노선 모양(sh 및 si)을 build_transit.py의 맞춤 함수(sh_*)로 다시 냄.
+#   회차 정류소(방향 0 마지막 정류소: 같은 정류소 번호)를 넣거나 빼고, 노선 모양(sh, si)을 build_transit.py의 맞춤 함수(sh_*)로 다시 냄.
 #   회차 정류소의 lastBoard = 방향 1 첫 정류소 막차 − 마지막 차편의 회차 정류소 → 첫 정류소 시간, firstApi 및 lastFix = false(build_transit.py와 같음).
 # - 확인: (1) 지금 판 N버스 방향의 정류소(ARS 및 이름)와 막차(lastBoard)가 정류소 시각표(N버스_정류소_시각표.csv)와 같고, 차편 파일의 정류소 ID 순서도 같음
 #   (2) 차편마다 시각이 늘어나고 정류소마다 앞지르기 없음 (3) 바꾼 뒤 N버스 trips, hw, src.nbus(회차 정류소를 넣은 방향은 stops, lastBoard,

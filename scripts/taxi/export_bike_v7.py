@@ -174,7 +174,7 @@ def main():
               ('sbo', np.array(sbo, '<i4')), ('sbs', np.array(sbs, '<i4')), ('sbt', np.array(sbt, '<u2')), ('bav', bav.reshape(-1))]
     meta = {'made': time.strftime('%Y-%m-%d %H:%M'), 'script': 'scripts/taxi/export_bike_v7.py', 'B': B, 'S': len(T['stops']),
             'names': st.stationName.astype(str).tolist(), 'ids': st.stationId.astype(str).tolist(), 'slots': NSLOT, 'slot0': '22:30', 'slotMin': 20,
-            'ntypes': ['he', 'wd'], 'avail': 'P(자전거 2대 이상) B0 층 모형(bike_avail_b0.py) — 밤 기록 ' + ', '.join(sorted({os.path.basename(os.path.dirname(x)) for x in glob.glob(os.path.join(CITY, "*_밤*", "따릉이_*.csv"))})),
+            'ntypes': ['he', 'wd'], 'avail': 'P(자전거 2대 이상) B0 층 모형(bike_avail_b0.py): 밤 기록 ' + ', '.join(sorted({os.path.basename(os.path.dirname(x)) for x in glob.glob(os.path.join(CITY, "*_밤*", "따릉이_*.csv"))})),
             'nights': night_counts(), 'speeds': {'자전거길': 15, '차도': 13, '큰길 차도': 11, '끌고 걷기 m/s': 1.2}, 'capSec': T_CAP, 'capM': L_CAP, 'stopWalkMax': STOP_WALK, 'arrays': []}
     os.makedirs(OUTD, exist_ok=True)
     off, parts = 0, []

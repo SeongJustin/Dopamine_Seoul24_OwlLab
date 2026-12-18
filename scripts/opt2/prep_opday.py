@@ -175,7 +175,7 @@ def build_od(R, H, ntype, out_dir, tag):
 
 
 def compare(H, meta, ref_sh, ref_od_tag, out_dir, tag):
-    """--rule cal 및 op0 확인: 기준 파일과 칸마다 견줌"""
+    """--rule cal, op0 확인: 기준 파일과 칸마다 견줌"""
     old = pd.read_parquet(ref_sh)
     k = ['route', 'seq', 'stop', 'ntype', 'hour']
     m = old.merge(H, on=k, how='outer', suffixes=('_old', '_new'), indicator=True)

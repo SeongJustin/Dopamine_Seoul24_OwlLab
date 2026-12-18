@@ -12,7 +12,7 @@
   도로선 data/edge_geo.pkl(없는 구간은 정류소 직선).
   노선별 승차는 R2 평가기(rr_eval5_sens.detail_eval, 기본 설정)로 다시 셈: 합이 metrics.csv newroute_board와 같을 때만 씀.
   v1과 견줌: out/eval5_op(같은 파일들), 후보 out/pool5.
-- 반딧불이 연계(F6): 결과메모/2단계_노선재설계/F6_반딧불이연계_*.md 표 + out/rl_op_xg320p64k128_ff12_seed*/rl_결과.json(노선),
+- 반딧불이 연계: 결과메모/2단계_노선재설계/ 아래 반딧불이 연계 결과 표(ff_link.py가 만든 md) + out/rl_op_xg320p64k128_ff12_seed*/rl_결과.json(노선),
   반딧불이 정류소는 data/firefly.json. 연계 = 새 노선 정류소가 반딧불이 정류소 300m 안(scripts/rr/ff_link.py와 같은 뜻).
 시연용 계산값.
 """
@@ -299,7 +299,7 @@ for B in ('10', '20', '40'):
                 'same': [' ↔ '.join(x) for x in sorted(s1 & s2)], 'gone': [' ↔ '.join(x) for x in sorted(s1 - s2)],
                 'gone_in_v2pool': [x in pool2 for x in sorted(s1 - s2)], 'new': [' ↔ '.join(x) for x in sorted(s2 - s1)]}
 
-# ---------------- 반딧불이 연계(F6) ----------------
+# ---------------- 반딧불이 연계 ----------------
 FF = json.load(open(src('firefly', os.path.join(APPD, 'firefly.json')), encoding='utf-8'))
 ffs = np.array([[s['y'], s['x']] for s in FF['stops']])
 
@@ -331,7 +331,7 @@ for p in f6md:
         if m:
             ffinfo = {'stops': int(m.group(1)), 'cycle': int(m.group(2)), 'veh24': int(m.group(3)), 'veh12': int(m.group(4))}
 if not f6 or not ffinfo:
-    sys.exit('[멈춤] F6 결과 표를 읽지 못함')
+    sys.exit('[멈춤] 반딧불이 연계 결과 표를 읽지 못함')
 seeds = sorted(glob.glob(os.path.join(RRO, 'rl_op_xg320p64k128_ff12_seed*', 'rl_결과.json')))
 sets = set()
 for p in seeds:
@@ -355,8 +355,8 @@ for c, n in sorted(sets.pop(), key=lambda x: -x[1]):
     f6r.append(info)
 nl = sum(r['linked'] for r in f6r)
 if f6.get('ff12', {}).get('20') and f6['ff12']['20']['linked'] != nl * f6['ff12']['20']['seeds']:
-    print(f"[경고] 연계 노선 수가 F6 표와 다름: 지도 {nl} × 씨앗 {f6['ff12']['20']['seeds']} ≠ {f6['ff12']['20']['linked']}")
-print('F6 ff12 +20', ', '.join(f"{r['cid']}({r['n']}){'*' if r['linked'] else ''}" for r in f6r), '| 갈아타는 곳', sum(len(r['xfer']) for r in f6r))
+    print(f"[경고] 연계 노선 수가 반딧불이 연계 표와 다름: 지도 {nl} × 씨앗 {f6['ff12']['20']['seeds']} ≠ {f6['ff12']['20']['linked']}")
+print('반딧불이 연계 ff12 +20', ', '.join(f"{r['cid']}({r['n']}){'*' if r['linked'] else ''}" for r in f6r), '| 갈아타는 곳', sum(len(r['xfer']) for r in f6r))
 
 out = {'made': time.strftime('%Y-%m-%d %H:%M'), 'label': '시연용 계산값',
        'compare': compare, 'cost': cost_info,

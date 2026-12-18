@@ -276,7 +276,7 @@ def evaluate(net, headways, detail=False):
 
 
 def route_flows(net, ev, weight=None):
-    """점 쌍마다 고른 길로 노선별 승차(한 밤 01~03시 합): 직결은 R, 갈아타기는 R 및 R2"""
+    """점 쌍마다 고른 길로 노선별 승차(한 밤 01~03시 합): 직결은 R, 갈아타기는 R, R2"""
     data = net.data
     w = data.od_w if weight is None else weight
     BS1, BS2, R, R2 = ev['BS1'], ev['BS2'], ev['R'], ev['R2']

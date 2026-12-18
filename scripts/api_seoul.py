@@ -138,7 +138,7 @@ def signals():
         log('        서울 잔여시간이 없으면 이 API는 교차로 위치만 쓰고, 소요시간은 TOPIS 속도로 계산')
 
 
-# ---- 2) 및 3) 서울 열린데이터광장
+# ---- 2), 3) 서울 열린데이터광장
 def seoul_call(svc, s, e, extra=''):
     url = SEOUL.format(key=SKEY, svc=svc, s=s, e=e, extra=urllib.parse.quote(extra) if extra else '')
     code, body = ac.get(url)

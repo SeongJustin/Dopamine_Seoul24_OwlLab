@@ -1,6 +1,6 @@
 """공동 최적화(시간표 + 거점 기다리기) 결과를 CPU 정밀 평가기(sim_v1: 정원, 갈아타기 및 기다리기 포함)로 확인
 견주는 안: ① 현행(기다리기 없음) ② 시작 안(기다리기 없음) ③ 공동 최적화 시간표(기다리기 없음) ④ 공동 최적화 시간표 + 거점별 기다리기
-난수: 6000번대(탐색 및 최종 평가와 따로), 출발 흔들림 std(현행은 남은 몫), k = 0.25 및 0.5.
+난수: 6000번대(탐색 및 최종 평가와 따로), 출발 흔들림 std(현행은 남은 몫), k = 0.25, 0.5.
 지표: 처음 대기(바깥) 평균 및 20분 초과, 갈아탈 때 바깥 대기 평균, 10분 초과 및 20분 초과, 못 탄 승객(갈아타다 못 탄 승객 포함),
       기다린 버스 분 및 그동안 차 안 승객 분, 사용자 목적식 값(처음 대기 + 20분 초과×20 + 못 탄×60 + Σ c_x(갈아탈 때 대기) + 0.2 × 차 안 지연).
       계획 기준 항(탐색 목적식과 같은 셈): 혼잡(정원 50명 넘은 승객×분), 만차(70명) 및 배차간격 고르기 → J_full = J_user + 혼잡 + 10×만차 + W_EVEN×고르기.
@@ -83,7 +83,7 @@ def _one(args):
     kk.update({'c_first': float(first.sum()), 'c_n20': int((first > 20).sum()), 'c_st': n_st - n_xst, 'c_xst': n_xst,
                'c_xlin': float(np.minimum(xw, X_CAP).sum() + n_xst * X_CAP), 'c_holdpax': float(kk['hold_pax_min']),
                **{f'c_x{int(t * 10)}': float(cx_t(xw, t).sum() + n_xst * float(cx_t(np.array([X_CAP]), t)[0])) for t in (7.5, 10.0, 15.0)}})
-    # 정류소 안전 무게를 준 처음 대기 성분(β 0.5 및 1.0): J_user_safe(β) = J_user − c_first − 20 × c_n20 + c_first_sβ + 20 × c_n20_sβ
+    # 정류소 안전 무게를 준 처음 대기 성분(β 0.5, 1.0): J_user_safe(β) = J_user − c_first − 20 × c_n20 + c_first_sβ + 20 × c_n20_sβ
     if G.get('safe_w') is not None:
         fp = P.loc[ok & ~P['xfer'], ['route', 'stop', 'wait']]
         kk['c_nfirst'] = int(len(fp))                                           # 무게 나누기용: 나눈 성분 = c_first_sβ × c_nfirst / c_wsum_sβ

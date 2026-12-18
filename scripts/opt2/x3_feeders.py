@@ -9,7 +9,7 @@ N버스로 갈아타는 몫은 자료가 없어 x2_robust.py --feed-share(기본
 쓰기: python scripts/opt2/x3_feeders.py [--walk-m 400] [--months 3] [--share 0.05] [--cap 0.5]
 출력: <OPT2_DATA>/x3_feed_<밤>.csv (ra='SUB', label, a0(분, 0 = 24:00), rb, ib, walk(분), alight_pt(열차 한 대 하차 몫, 나눈 뒤), flow(share 및 상한 적용, 명/밤))
       <OPT2_LOGS>/x3_feeders_요약.md
-참고용: 갈아타는 몫이 가정이라 결과는 민감도(share 0.02, 0.05 및 0.1)로만 말함.
+참고용: 갈아타는 몫이 가정이라 결과는 민감도(share 0.02, 0.05, 0.1)로만 말함.
 """
 import os, sys, gzip, json, glob, time, argparse, calendar
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

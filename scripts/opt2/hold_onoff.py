@@ -8,7 +8,7 @@ _init과 _one을 그대로 씁니다(같은 정원, 갈아타기, 출발 흔들�
 사용: python hold_onoff.py <tag:start:밤> [<tag:start:밤> ...] [--seeds 200] [--workers 2] [--k 0.25]
   예: python hold_onoff.py jointgs:tt:he jointgs:tt:wd jointgff:tt:he jointgff:tt:wd jointgs:goal:he jointgs:goal:wd
   밤: he = 휴일전날, wd = 평일. 자료 폴더는 OPT2_DATA, 결과 폴더는 OPT2_LOGS(opt2cfg).
-결과: <LOGS>/hold_onoff_summary.csv(안과 지표별 켬 및 끔 평균, 짝 차이 평균 및 표준오차),
+결과: <LOGS>/hold_onoff_summary.csv(안과 지표별 켬, 끔 평균, 짝 차이 평균 및 표준오차),
       <LOGS>/hold_onoff_routes_<tag>_<start>_<밤>.csv(노선별 처음 대기 짝 차이 및 나빠짐 표시)
 """
 import os, sys, time, argparse

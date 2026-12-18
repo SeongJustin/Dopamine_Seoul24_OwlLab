@@ -112,7 +112,7 @@ def main():
               ('sct', np.array(sct, np.uint8)), ('scs', np.array(scs, '<u2'))]
     meta = {'made': time.strftime('%Y-%m-%d %H:%M'), 'script': 'scripts/taxi/export_car_v7.py', 'N': int(len(nodes)), 'E': int(len(E)),
             'hours': HOURS, 'ntypes': ['he', 'wd'], 'speedScale': 0.5, 'arrays': [],
-            'speedSource': 'TOPIS 차량통행속도 B0(직전 8주 같은 밤 유형 중앙값, 2026-09-05~10-30 밤) + 관측 없는 링크는 도로 등급 · 차로 수 중앙값',
+            'speedSource': 'TOPIS 차량통행속도 B0(직전 8주 같은 밤 유형 중앙값, 2026-09-05~10-30 밤) + 관측 없는 링크는 도로 등급 및 차로 수 중앙값',
             'stopWalkMax': WALK_MAX, 'stopK': KMAX}
     os.makedirs(OUTD, exist_ok=True)
     off, parts = 0, []

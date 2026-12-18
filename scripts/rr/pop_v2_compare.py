@@ -65,8 +65,8 @@ def compare(va, vb, names):
             big = dissim(A['dong'], B['dong'], col)[1]
     if big is not None:
         up = big.sort_values(ascending=False).head(5); dn = big.sort_values().head(5)
-        L += ['', '- 몫이 가장 는 동(두 밤 평균, %p): ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in up.items()),
-              '- 몫이 가장 준 동: ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in dn.items())]
+        L += ['', '- 몫이 가장 늘어난 동(두 밤 평균, %p): ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in up.items()),
+              '- 몫이 가장 줄어든 동: ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in dn.items())]
     if A['pts'] is not None and B['pts'] is not None:
         M = A['pts'].merge(B['pts'], on=['dong', 'k'], suffixes=('_a', '_b'))
         M = M[M.k < 6]

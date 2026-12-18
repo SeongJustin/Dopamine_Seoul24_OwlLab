@@ -63,7 +63,7 @@ def run(net, scen, seeds, k, dep, win, dep_by_route=None, lead=30.0):
 
 
 if __name__ == '__main__':
-    ntype = {'he': '휴일전날', 'wd': '평일'}.get(sys.argv[1], sys.argv[1])     # he 및 wd 줄임말도 받음(한글 없이 부를 때)
+    ntype = {'he': '휴일전날', 'wd': '평일'}.get(sys.argv[1], sys.argv[1])     # he, wd 줄임말도 받음(한글 없이 부를 때)
     ns = int(sys.argv[2]) if len(sys.argv) > 2 else 40
     sig_in = float(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != '-' else None
     ks = [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 and sys.argv[4] != '-' else [0.25, 0.5]

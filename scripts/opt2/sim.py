@@ -1,6 +1,6 @@
 """2단계 최적화: 심야버스 평가기(시뮬레이터)
 
-한 밤을 분 단위로 흉내 냄. 노선끼리 갈아타기는 없음(갈아타기 및 연결 기다리기는 sim_v1.py).
+한 밤을 분 단위로 모사함. 노선끼리 갈아타기는 없음(갈아타기 및 연결 기다리기는 sim_v1.py).
 - 버스: 한 바퀴(출발 정류소 → 루프를 돌아 출발 정류소로 돌아옴). 구간 시간 = 노선, 구간 및 시간대 중앙값 × 차량 계수 × 구간 흔들림
   (로그정규, 85% 값으로 폭을 맞춤). TOPIS 구간 시간에 보통 정차가 이미 들어 있어(로거 한 바퀴 시간과 중앙값 비 1.02),
   정차는 승차 1명당 0.03분만 더함. 정원 넘으면 못 태움.
@@ -106,7 +106,7 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
              control=None, demand_scale=1.0, routes=None, record_pass=False, noise_k=1.0, route_rng=False, dep_sd=0.0,
              app_live=None, app_eta_sd=1.5, win_scen=None, dep_sd_by_route=None, lead=30.0):
     """scen: {route: [(start_idx, dep_min), ...]}. control: {'every': k, 'alpha': 0.8, 'hold_max': 3, 'H': 계획 간격}.
-    cap = 편한 정원(혼잡 지표 기준), crush = 꽉 찬 정원(이보다 많으면 못 탐).
+    cap = 편한 정원(혼잡 지표 기준), crush = 꽉 찬 정원(이보다 많으면 승차 실패).
     win_scen: 승객 도착 창(정류소 첫 및 마지막 계획 통과)을 이 안(보통 현행)의 것으로 고정: 시간표를 바꿔도
       승객은 지금 시각대로 나옴. 마지막 통과를 당긴 안에서는 그 뒤에 온 승객이 못 탄 승객이 됨. 기본(None)은 창이 그 안의 시간표를 따라감.
     app_live(기본 끔): 앱 승객이 '계획' 대신 '실제' 도착(실시간 도착 정보)을 보고 나오게 함.
@@ -239,7 +239,7 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
             dw = (dwell[0] + dwell[1] * nbd + dwell[2] * na) if (nbd + na) > 0 else 0.0
             tdep = t + dw
             if control and step < N and step > 0 and step % control['every'] == 0 and i in last_dep:
-                H = control.get('H_by_route', {}).get(rt, control.get('H', 20.0))   # 노선별 계획 간격(평가기 검증 e4_validate에서 운전원 간격 맞춤을 흉내 낼 때)
+                H = control.get('H_by_route', {}).get(rt, control.get('H', 20.0))   # 노선별 계획 간격(평가기 검증 e4_validate에서 운전원 간격 맞춤을 모사할 때)
                 need = last_dep[i] + control['alpha'] * H
                 if tdep < need:
                     tdep = min(need, tdep + control['hold_max'])
@@ -289,7 +289,7 @@ def kpi(P, B, cap=50):
 
 
 def headway_cv(PS, min_buses=4):
-    """통과 표 → 노선별 정류소 간격 CV의 정류소 중앙값(첫 및 끝 간격 포함)."""
+    """통과 표 → 노선별 정류소 간격 CV의 정류소 중앙값(첫 간격과 끝 간격 포함)."""
     out = {}
     for rt, g in PS.groupby('route'):
         cvs = []

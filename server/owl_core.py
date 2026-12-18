@@ -614,7 +614,7 @@ def serving(dirs, o, d, t0, t1, dongs):
 
 
 def watch_changes(old, new, watches, dongs, lines):
-    f = lambda xs: ' · '.join(hm(x) for x in xs) or '없음'
+    f = lambda xs: ', '.join(hm(x) for x in xs) or '없음'
     out = []
     for ln in lines:
         od, nd = (old.get(ln) or {}).get('dirs', []), (new.get(ln) or {}).get('dirs', [])

@@ -20,7 +20,7 @@ import opt2cfg
 import opt_v6 as o
 
 _ORIG_HOLD_FOR = hc.hold_for
-BANDS = {0: range(0, 3), 1: range(3, 7)}          # a = 23, 0 및 1시, b = 2~5시
+BANDS = {0: range(0, 3), 1: range(3, 7)}          # a = 23, 0, 1시, b = 2~5시
 KEY_TXT = {'all': '표 그대로', 'sel0': 'sel0', 'uni3': '거점 모두 3분', 'uni5': '거점 모두 5분'}
 
 

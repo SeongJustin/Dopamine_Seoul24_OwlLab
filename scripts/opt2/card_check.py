@@ -10,7 +10,7 @@
     그래서 노선 ID마다 정류소 이름 차례를 routes.json 차례와 돌려 맞춰(맞는 정류소가 가장 많은 회전) 우리 순번으로 바꾼다.
 단계: agg    원자료 → 02_가공데이터/카드검증/card_stop_hour.parquet(노선 ID, 순번, 밤 유형, 시, 밤 평균 승차, 하차 및 재차)
       match  순번 맞춤표 → 02_가공데이터/카드검증/card_seq_map.csv
-      cmp    평가기 수요(od_*.npz의 B 및 A)와 TOPIS(stop_hour.parquet)를 견줌 → <OPT2_LOGS>/card_check.md 및 card_check_stops.csv
+      cmp    평가기 수요(od_*.npz의 B, A)와 TOPIS(stop_hour.parquet)를 견줌 → <OPT2_LOGS>/card_check.md 및 card_check_stops.csv
       agg2   재차인원 및 혼잡도 2년(2024-11 ~ 2026-10, 730일)을 달, 노선, 우리 순번, 밤 유형 및 시(23~05)로 묶음 → 02_가공데이터/카드검증/card_load_v2_*
              (아래 agg2 머리 주석. 평가기 재차와의 비교는 scripts/opt2/card_load_v2.py)
 사용: python scripts/opt2/card_check.py agg|match|cmp|all|agg2
