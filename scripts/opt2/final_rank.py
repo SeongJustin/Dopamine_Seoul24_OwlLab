@@ -1,15 +1,15 @@
-"""최종 순위: 공동 탐색 결과 여러 개를 휴식 규정에 맞춘 뒤 같은 밤 및 공통 난수 짝으로 한 번에 견주고, 노선 보호를 통과한 안 가운데 고름
+"""최종 순위: 공동 탐색 결과 여러 개를 휴식 규정에 맞춘 뒤 같은 밤 및 공통 난수로 한 번에 비교하고, 노선 보호를 통과한 안 가운데 고름
 
 왜: 여러 시작점 탐색(ms10*), 다른 목적식 탐색(sf, cv, w3) 및 기준 안(t10 optx_law)을 같은 잣대(정밀 평가기, 고를 때 안 쓴 새 밤)로
     줄 세워 최종 안을 고름.
 순서:
  1) 후보 준비: 탐색이 중간 저장(resume done=false)이면 뺌. 원본이 없으면 뺌. 휴식 규정 고친 안(_law)이 있으면
-    원본과 어긋나지 않는지 봄(다른 노선이 규정 때문에 옮길 노선뿐인지): 어긋나면 옛 _law를 .stale_<시각>으로 옮기고 다시 만듦.
+    원본과 어긋나지 않는지 봄(다른 노선이 규정 때문에 옮길 노선뿐인지): 어긋나면 기존 _law를 .stale_<시각>으로 옮기고 다시 만듦.
     _law가 없으면 rest_law_fix.py로 만듦(고칠 것이 없으면 원본). 내용이 같은 후보(해시)는 하나만.
  2) 1차 평가: scen_grid_eval.py --plans(현행 + 기준 안 + 후보) --routes, 새 밤 --n벌(seed0 --seed0).
- 3) 노선 보호: 노선마다 같은 짝 차이가 max(2 × 표준오차, 한도)를 넘으면 나빠짐(joint_validate와 같은 규칙,
-    처음 대기 0.05분, 20분 넘김 0.5%p, 못 탐 1명, 꽉 차 지나침 1명). 고르는 기준은 현행 대비 노선 손님 불편(평가표에 cost 열이
-    있으면 처음 대기 합 + 20분 넘김 20 + 못 탐 60의 1인당 값, 없으면 처음 대기), 시작 안 대비는 표에만 적음. 판정은 순위 위
+ 3) 노선 보호: 노선마다 공통 난수 대응 차이가 max(2 × 표준오차, 한도)를 넘으면 나빠짐(joint_validate와 같은 규칙,
+    처음 대기 0.05분, 20분 넘김 0.5%p, 승차 실패 1명, 꽉 차 지나침 1명). 고르는 기준은 현행 대비 노선 손님 불편(평가표에 cost 열이
+    있으면 처음 대기 합 + 20분 넘김 20 + 승차 실패 60의 1인당 값, 없으면 처음 대기), 시작 안 대비는 표에만 적음. 판정은 순위 위
     --top-m개(기본 8)만, 모든 노선 같은 변동(eq, --n-eq밤)으로 함.
  4) 현행 되돌림 안: 현행 대비 처음 대기가 나빠지는 노선을 현행 시간표로 되돌린 안(<안>_rb)을 만들어(차량 수가 늘면 만들지 않음)
     2차 평가(같은 밤)로 잼. 되돌린 안도 같은 규칙으로 노선 보호를 봄.
@@ -164,10 +164,10 @@ def prep(c, a, nt):
         if ok:
             return c + sfx, True, f'휴식 규정 고친 안({sfx})이 이미 있고 원본과 맞음'
         if a.dry:
-            return c, False, f'[시험] 옛 _law가 원본과 어긋남({why}): 다시 만들 것'
+            return c, False, f'[시험] 기존 _law가 원본과 어긋남({why}): 다시 만들 것'
         stale = law[:-len('.json')] + f'.stale_{time.strftime("%m%d%H%M")}.json'
         os.replace(law, stale)
-        print(f'{c}: 옛 _law가 원본과 어긋남({why}) → {os.path.basename(stale)}로 옮기고 다시 만듦', flush=True)
+        print(f'{c}: 기존 _law가 원본과 어긋남({why}) → {os.path.basename(stale)}로 옮기고 다시 만듦', flush=True)
     if a.dry:
         return c, True, '[시험] 휴식 규정 고치기 건너뜀'
     t0 = time.time()
@@ -197,8 +197,8 @@ def summary(tag, ds, k):
 
 
 def route_flags(R, ds, k, name, ref):
-    """노선별 같은 짝 차이(name − ref): {노선: (나빠진 항목, Δ처음 대기, se)}.
-    'cost' = 노선 손님 불편(처음 대기 합 + 20분 넘김 20 + 못 탐 60) 차이를 기준 안 승객 수로 나눈 1인당 값이
+    """노선별 공통 난수 대응 차이(name − ref): {노선: (나빠진 항목, Δ처음 대기, se)}.
+    'cost' = 노선 손님 불편(처음 대기 합 + 20분 넘김 20 + 승차 실패 60) 차이를 기준 안 승객 수로 나눈 1인당 값이
     max(2 × se, 0.05분)를 넘으면 나빠짐: 승차 실패한 손님을 줄이며 대기가 조금 는 노선은 나빠짐으로 보지 않음(맞바꿈)"""
     cols = RCOLS + [c for c in ('cost', 'n') if c in R.columns]
     s = R[np.isclose(R['ds'], ds) & np.isclose(R['k'], k)]
@@ -313,10 +313,10 @@ def main():
     ds0, k0 = float(a.ds.split(',')[0]), float(a.ks.split(',')[0])
     md = [f'# 최종 순위: {nt}, {time.strftime("%Y-%m-%d %H:%M")}', '',
           f'- 후보 {len(cands)}개 → 평가 {len(plans)}개, 기준 안 {", ".join(keep)}, 새 밤 {a.n}벌(seed0 {a.seed0}), k {a.ks}, 수요 배율 {a.ds}',
-          f'- 순위: 공식 평가(std, k {a.rank_k}, {a.n}밤). 노선 보호: 순위 위 {a.top_m}개만 모든 노선 같은 흔들림(eq, eval_v6의 보호 선택용)으로 '
-          f'{a.n_eq}밤, k {a.ks}에서 현행과 같은 짝으로 견줌: 노선 손님 불편(처음 대기 합 + 20분 넘김 20 + 못 탐 60) 1인당 차이가 '
-          f'max(2 × se, 0.05분)를 넘으면 나빠짐(std는 현행과 같은 노선에 작은 흔들림을 줘 되돌리기만 해도 득을 보고, '
-          f'처음 대기만 보면 못 탄 손님을 줄인 노선까지 되돌림). 되돌림 안(_rb) = 그런 노선을 현행 시간표로(차량 수가 늘면 안 만듦).',
+          f'- 순위: 공식 평가(std, k {a.rank_k}, {a.n}밤). 노선 보호: 순위 위 {a.top_m}개만 모든 노선 같은 변동(eq, eval_v6의 보호 선택용)으로 '
+          f'{a.n_eq}밤, k {a.ks}에서 현행과 공통 난수로 비교: 노선 손님 불편(처음 대기 합 + 20분 넘김 20 + 승차 실패 60) 1인당 차이가 '
+          f'max(2 × se, 0.05분)를 넘으면 나빠짐(std는 현행과 같은 노선에 작은 변동을 줘 되돌리기만 해도 득을 보고, '
+          f'처음 대기만 보면 승차 실패한 손님을 줄인 노선까지 되돌림). 되돌림 안(_rb) = 그런 노선을 현행 시간표로(차량 수가 늘면 안 만듦).',
           '', '## 후보 준비', '', '| 이름 | 평가에 넣은 안 | 어떻게 |', '|---|---|---|']
     md += [f'| {x} | {y} | {z} |' for x, y, z in rows]
     open(mdp, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
@@ -427,7 +427,7 @@ def main():
                'rank_by': 'dJ_full' if use_full else 'dJ_user', 'picks': picks,
                'picks_route_ok': [p for p in picks if any(z['plan'] == p and z['route_ok'] for z in rk)], 'rank': rk},
               open(os.path.join(L, f'final_pick_{tag}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    crit_s = '노선 손님 불편(처음 대기 + 20분 넘김 + 못 탐)' if COST_ON else '처음 대기 평균'
+    crit_s = '노선 손님 불편(처음 대기 + 20분 넘김 + 승차 실패)' if COST_ON else '처음 대기 평균'
     md += ['', f'## 현행 되돌림 안(위 {a.top_m}개 후보, eq, {crit_s} 기준)', '', '| 안 | 현행보다 나빠지는 노선 | 되돌림 안 |', '|---|---|---|'] \
         + (vrows or ['| - | 없음 | - |'])
     md += ['', '## 기준 안의 노선(현행 대비, eq)', ''] + [f'- {k}: {fmt_flags(info[k]["base"])}' for k in keep if k in info]

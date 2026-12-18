@@ -426,7 +426,7 @@ def main():
     os.makedirs(folder, exist_ok=True)
     LOGFILE = os.path.join(folder, '기록_로그.txt')
     tag = nd.strftime('%Y%m%d')
-    log(f'=== N버스 실시간 기록 v2 {"(동작 확인)" if test else ""} 저장: {os.path.relpath(folder, BASE)} ===')
+    log(f'=== N버스 실시간 기록 {"(동작 확인)" if test else ""} 저장: {os.path.relpath(folder, BASE)} ===')
     keep_awake(True)
     watch_console()
     finished = False

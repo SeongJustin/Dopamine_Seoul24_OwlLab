@@ -1,13 +1,13 @@
 """거점별 기다리기 기여도 훑기: 한 거점 및 한 시간대 묶음에서만 기다릴 때 정밀 평가기(sim_v1) J_user가 어떻게 바뀌나
-배경: CEM 정책의 짧은 H 표를 λ 없이 쓰면 정밀 평가기에서도 득이 큰데, 거점 모두에 같은 규칙(hold_precise_cem 꼴 c)을 쓰면 득이 작음
+배경: CEM 정책의 짧은 H 표를 λ 없이 쓰면 정밀 평가기에서도 개선이 큰데, 거점 모두에 같은 규칙(hold_precise_cem 꼴 c)을 쓰면 개선이 작음
       → 어느 거점 및 시간대에서 기다리느냐가 중요해 보임. 그 칸을 정밀 평가기로 하나씩 잰다.
-표: --table 정책 json의 거점 × 시간대 H(기본 CEM 씨앗 1 +nov+dlnn), theta는 표의 값, λ 없음.
+표: --table 정책 json의 거점 × 시간대 H(기본 CEM 시드 1 +nov+dlnn), theta는 표의 값, λ 없음.
 1단계(훑기): 거점 × 시간대 묶음 2개(a = 23, 0, 1시, b = 2~5시) 칸 하나씩만 표 H로 기다리는 후보(표 H가 모두 0인 칸은 뺌)를
       탐색 밤(--seed-search부터 --n-search벌)에서 없음과 공통 난수 짝으로 비교.
-2단계(고르기): sel = ΔJ < −z × se(득이 뚜렷한 칸), sel0 = ΔJ < 0인 칸.
+2단계(고르기): sel = ΔJ < −z × se(개선이 뚜렷한 칸), sel0 = ΔJ < 0인 칸.
 3단계(확인): 없음, 고정 H, 표 그대로(table_H = hold_confirm_v1의 learned_H), sel 및 sel0을 확인 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 비교.
       J_user 및 지표는 hold_confirm_v1._one 그대로(정책만 바꿔 끼움, hold_precise_cem과 같은 방식).
-사용: python hold_hub_scan.py <wd|he> [--table 정책 json] [--start goal] [--n-search 400] [--seed-search 8000] [--n 800] [--seed0 7000]
+사용: python scripts/opt2/hold_hub_scan.py <wd|he> [--table 정책 json] [--start goal] [--n-search 400] [--seed-search 8000] [--n 800] [--seed0 7000]
       [--z 1.0] [--k 0.25] [--workers 0] [--max-cells 0] [--tag 이름]
 출력: <OPT2_LOGS>/hold_hub_scan_<이름>.md, _scan.csv, _mean.csv, _diff.csv 및 holds_hub_scan_<이름>.json(sel 정책, hold_confirm_v1로 다시 잴 수 있는 꼴)
 """
@@ -81,7 +81,7 @@ def main():
     os.makedirs(L_dir, exist_ok=True)
     t0 = time.time()
     print(f'=== 거점별 기다리기 기여도 훑기(정밀 평가기 sim_v1), {nt}, 시작 안 {start}, 표 {tabn}, theta {th_tab}, λ 없음, 칸 {len(cells)}개, '
-          f'탐색 밤 {s_s}~{s_s + ns_s - 1}, 확인 밤 {seed0}~{seed0 + ns - 1}, z {z}, k {k}, 일꾼 {workers}', flush=True)
+          f'탐색 밤 {s_s}~{s_s + ns_s - 1}, 확인 밤 {seed0}~{seed0 + ns - 1}, z {z}, k {k}, 작업 프로세스 {workers}', flush=True)
     cache = {}
     S_seeds = list(range(s_s, s_s + ns_s)); C_seeds = list(range(seed0, seed0 + ns))
 
@@ -93,7 +93,7 @@ def main():
             if (j + 1) % 2000 == 0:
                 print(f'    {what} {j + 1}/{len(todo)} ({time.time() - t0:.0f}초)', flush=True)
         if todo:
-            print(f'  {time.strftime("%H:%M:%S")} {what}: {len(todo)}밤 {time.time() - t1:.0f}초 (한 밤 {(time.time() - t1) / len(todo) * workers:.2f}초, 일꾼 하나 기준)', flush=True)
+            print(f'  {time.strftime("%H:%M:%S")} {what}: {len(todo)}밤 {time.time() - t1:.0f}초 (한 밤 {(time.time() - t1) / len(todo) * workers:.2f}초, 작업 프로세스 하나 기준)', flush=True)
 
     def diff(nm, seeds, col='J_user', ref='none'):
         return np.array([cache[(nm, s)][col] - cache[(ref, s)][col] for s in seeds])
@@ -151,7 +151,7 @@ def main():
     HB = h_rows(pick[1], tables) if pick[1] else {}
     pol = {'hubs': [[rt, ib] for rt, ib in HB], 'hours': HOURS, 'theta': th_tab, 'hmax': 5.0,
            'H_by_hour': [HB[h] for h in HB], 'lam_by_hour': None,
-           'method': f'hold_hub_scan (정밀 평가기로 거점 × 시간대 칸별 기여를 재고 득이 되는 칸만 남김, 표 {tabn}, λ 없음)',
+           'method': f'hold_hub_scan (정밀 평가기로 거점 × 시간대 칸별 기여를 재고 개선되는 칸만 남김, 표 {tabn}, λ 없음)',
            'settings': {'start': start, 'table': tabn, 'n_search': ns_s, 'seed_search': s_s, 'n_confirm': ns, 'seed0': seed0, 'z': z, 'k': k,
                         'picked': 'sel' if sel[1] else 'sel0', 'cells': list(pick[1])},
            'confirm': O.to_dict('records'), 'note': '탐색 결과: 확인 밤 값으로 판단'}
@@ -166,14 +166,14 @@ def main():
           '', '## 확인 밤 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for a in order:
         md.append(f'| {a} | ' + ' | '.join(f'{M.loc[a, c]:.3f}' for c in cols) + ' |')
-    md += ['', '## 같은 난수 짝 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ못 탄 | Δ갈아타다 못 탄 | Δ기다린 버스 분 |',
+    md += ['', '## 공통 난수 대응 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ승차 실패 | Δ환승 승차 실패 | Δ기다린 버스 분 |',
            '|---|---|---|---|---|---|---|']
     for _, r in O.iterrows():
         md.append(f"| {r['안']} − {r['기준']} | {r['d_J_user']:.1f} ± {r['se_J_user']:.1f} | {r.get('d_mean_wait', np.nan):.3f} | "
                   f"{r.get('d_xfer_mean_wait', np.nan):.3f} ± {r['se_xfer_mean_wait']:.3f} | {r.get('d_stranded', np.nan):.2f} | "
                   f"{r.get('d_xfer_stranded', np.nan):.2f} | {r.get('d_hold_bus_min', np.nan):.1f} |")
     md += ['', '## 칸별 기여(탐색 밤, 그 칸에서만 기다릴 때 − 없음, 좋은 순)', '',
-           '| 노선 | 정류소 순번 | 시간대 | 표 H(분) | ΔJ ± se | Δ갈아탈 때 대기 | Δ처음 대기 | Δ갈아타다 못 탄 | 기다림 횟수 | 기다린 버스 분 |', '|---|---|---|---|---|---|---|---|---|---|']
+           '| 노선 | 정류소 순번 | 시간대 | 표 H(분) | ΔJ ± se | Δ갈아탈 때 대기 | Δ처음 대기 | Δ환승 승차 실패 | 기다림 횟수 | 기다린 버스 분 |', '|---|---|---|---|---|---|---|---|---|---|']
     for _, r in Sc.iterrows():
         md.append(f"| {r['노선']} | {r['정류소']} | {r['묶음']} | {r['H']} | {r['dJ']:+.1f} ± {r['se']:.1f} | {r['d_xfer_wait']:+.4f} | {r['d_first_wait']:+.4f} | "
                   f"{r['d_xfer_stranded']:+.3f} | {r['n_hold']:.2f} | {r['hold_bus_min']:.2f} |")

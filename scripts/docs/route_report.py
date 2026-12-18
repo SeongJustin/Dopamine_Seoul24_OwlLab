@@ -497,7 +497,7 @@ def build_route(rt, args, nts, share):
         if pmore:
             S.add(f'기다리기 표 고르기({nt})', pmore)
 
-    # R2 v2
+    # 새 노선 R2
     r2 = share['r2']; pool = share['pool']; alloc = share['alloc']
     rstops = {str(s['id']) for s in stops}
     r2rows = {}
@@ -512,7 +512,7 @@ def build_route(rt, args, nts, share):
             r = r2rows.setdefault(cid, {'cid': cid, 'nm': f'{c["A_nm"]} ↔ {c["B_nm"]}', 'veh': nveh, 'ns': int(c['n_stops']),
                                         'ov': ov, 'mx': f'{c["n_max_route"]} {c["n_max_share"] * 100:.0f}%', 'b': []})
             r['b'].append('+' + bud)
-    S.add('새 노선 R2(v2) 예산별 고른 노선', P_R2)
+    S.add('새 노선 R2 예산별 고른 노선', P_R2)
     S.add('R2 후보 노선 정류소(후보 번호 다시 붙임)', os.path.join(P_POOL, 'pool_휴일전날.json'), os.path.join(P_POOL, 'pool_평일.json'))
     al = {}
     for bud in (10, 20, 40):
@@ -815,7 +815,7 @@ def build_route(rt, args, nts, share):
     except Exception as e_:
         print('[경고] 현행 법정 차량 비교 줄 못 씀:', e_)
     a('')
-    a('### 3.4 새 노선 R2(v2)와의 관계')
+    a('### 3.4 새 노선 R2와의 관계')
     a('')
     if r2rows:
         a('| 후보 | 구간 | 차량 | 정류소 | 이 노선과 겹치는 정류소 | 가장 많이 겹치는 기존 노선 | 들어간 예산 |')
@@ -834,8 +834,8 @@ def build_route(rt, args, nts, share):
               f'{ {"mix": "섞기", "new": "새 노선만", "cur": "현행 증차만"}.get(v["best"], v["best"]) } |')
         a('')
         a('- 차량 나누기(설정 base): 늘린 차량을 현행 노선 증차, 새 노선, 둘 섞기로 나눠 본 결과. 괄호 = 그 방식의 망 전체 승객 기다림 비용 J 개선.')
-        a("- '새 노선만' 칸은 이 계산(설정 base 한 가지)에서 고른 노선 조합입니다. 채택한 신설 노선 R2 v2는 계산 가정 8가지에서 최대 후회가 가장 작은 조합이라(`decide_final.json`) 노선이 다를 수 있습니다(+10대: 이 표는 C0090, C0050, C0257, 채택안은 C0092, C0263, C0147).")
-    a(f'- 새 노선 R2(v2)는 2026년 8~10월 91밤 생활인구와 민감도 8설정의 최대 후회로 고름. +20 안의 효과는 망 전체 값만 있고 노선별 값: {NA}.')
+        a("- '새 노선만' 칸은 이 계산(설정 base 한 가지)에서 고른 노선 조합. 채택한 신설 노선 R2는 계산 가정 8가지에서 최대 후회가 가장 작은 조합이라(`decide_final.json`) 노선이 다를 수 있음(+10대: 이 표는 C0090, C0050, C0257, 채택안은 C0092, C0263, C0147).")
+    a(f'- 새 노선 R2는 2026년 8~10월 91밤 생활인구와 민감도 8설정의 최대 후회로 고름. +20 안의 효과는 망 전체 값만 있고 노선별 값: {NA}.')
     if n0 is not None and n0 != veh:
         a(f'- 예산 0(차량 재배치, 권하지 않음) 안에서는 이 노선을 {veh}대 → {n0}대로 줄임.')
     a('')

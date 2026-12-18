@@ -4,7 +4,7 @@
 직선으로 이어 정류소 q 통과 시각을 어림(관측 간격 약 2분 → 오차 1분 안팎). 강남역(1번) 출발은 1번에 머문 마지막 관측과
 2번 이상이 된 첫 관측의 가운데. 같은 차가 두 번 돌면 순번이 크게 줄어드는 곳에서 나눔.
 결과: <OPT2_LOGS>/firefly_tt_<밤>.csv(회차, 차량, 정류소 순번 및 통과 시각 밤 분: 0 = 자정), <OPT2_LOGS>/firefly_tt_요약.txt
-사용: python3 firefly_tt.py [YYYYMMDD ...]   (없으면 기록 폴더의 모든 밤)
+사용: python scripts/opt2/firefly_tt.py [YYYYMMDD ...]   (없으면 기록 폴더의 모든 밤)
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -65,7 +65,7 @@ def main(nds):
     for nd in nds:
         T, trips = build(nd)
         if T.empty:
-            lines.append(f'[{nd}] 되짚을 회차 없음')
+            lines.append(f'[{nd}] 재구성할 회차 없음')
             continue
         T.to_csv(f"{L}/firefly_tt_{nd}.csv", index=False, encoding='utf-8-sig')
         P = T.pivot(index='trip', columns='seq', values='t')

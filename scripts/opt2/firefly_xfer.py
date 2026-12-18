@@ -8,7 +8,7 @@ N버스: 시나리오(현행, 시간표만, 목표 우선 및 공동 탐색 결�
 걷기: 직선거리 ÷ 1.2m/s + 1분(건너기 및 찾기).
 <OPT2_LOGS>/firefly_tt_<밤>.csv(firefly_tt.py, 실제 운행 재구성)이 있으면 가장 최근 밤의 실제 출발 및 정류소 통과 시각을 씀.
 결과: <OPT2_LOGS>/firefly_xfer_<밤>.csv(정류소, 노선, 방향 및 회차별 대기), <OPT2_LOGS>/firefly_xfer_요약.txt
-사용: python3 firefly_xfer.py [he wd]
+사용: python scripts/opt2/firefly_xfer.py [he wd]
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

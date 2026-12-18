@@ -3,14 +3,14 @@
 견주는 안(모두 같은 시간표 = 시작 안, 공통 난수 짝):
   none        기다리기 없음
   fixed       공동 탐색의 고정 H(정책 상한으로 자름, 시간대 같음, λ 없음): hold_rl2의 '고정 H'와 같은 안
-  learned_H   학습한 정책의 H(거점 × 시간대)만, λ 조건 없음: λ 기여분과 H 기여분을 나눠 보려고
+  learned_H   학습한 정책의 H(거점 × 시간대)만, λ 조건 없음: λ 효과와 H 효과를 나눠 보려고
   learned     학습한 정책 H + λ(상황 반응형), 차 안 승객은 그 차의 실제 승객
   learned_plan  같은 정책, 차 안 승객은 계획 부하(빠른 평가기와 같은 셈): --plan-load일 때만
 규칙은 sim_v1 mode='state'(빠른 평가기와 같은 꼴: 갈아탈 손님 기댓값 ≥ theta, 0 < 늦음 ≤ H, λ 조건).
 난수: --seed0(기본 7000)부터 --n벌. 출발 변동 std. k 기본 0.25.
 지표: joint_validate와 같은 J_user(처음 대기 + 20분 초과 × 20 + 승차 실패 × 60 + Σ c_x(갈아탈 때 대기) + 0.2 × 기다리는 동안 차 안 승객 분)
       와 처음 대기, 갈아탈 때 대기, 승차 실패한 승객(갈아타다 승차 실패한 승객) 및 기다린 버스 분.
-사용: python hold_confirm_v1.py <wd|he> <정책 json 이름 또는 경로> [--start goal] [--n 200] [--workers 0] [--k 0.25]
+사용: python scripts/opt2/hold_confirm_v1.py <wd|he> <정책 json 이름 또는 경로> [--start goal] [--n 200] [--workers 0] [--k 0.25]
       [--seed0 7000] [--plan-load] [--xmass alight|uniform] [--tag 이름]
   xmass: 갈아탈 손님 기댓값. alight(그 차의 그 정류소행 승객 × 갈아탈 확률, 빠른 평가기와 같음) 또는 uniform(시간대 흐름 ÷ 운행 수)
 출력: <OPT2_LOGS>/hold_confirm_v1_<이름>.md, _mean.csv 및 _diff.csv
@@ -135,7 +135,7 @@ def main():
     os.makedirs(L_dir, exist_ok=True)
     t0 = time.time()
     print(f'=== 정밀 평가기(sim_v1)로 기다리기 정책 확인, {nt}, 시작 안 {start}, 정책 {os.path.basename(pp)}, 거점 {len(H)}, '
-          f'상한 {hmax:g}분, theta {theta}, 갈아탈 손님 {tables["xmass"]}, k {k}, 난수 {seed0}부터 {ns}벌, 안 {names}, 일꾼 {workers}', flush=True)
+          f'상한 {hmax:g}분, theta {theta}, 갈아탈 손님 {tables["xmass"]}, k {k}, 난수 {seed0}부터 {ns}벌, 안 {names}, 작업 프로세스 {workers}', flush=True)
     jobs = [(nm, sd) for sd in range(seed0, seed0 + ns) for nm in names]
     rows = []
     with Pool(workers, initializer=_init, initargs=(nt, start, k, tables)) as pool:
@@ -170,7 +170,7 @@ def main():
           '## 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for nm in names:
         md.append(f'| {nm} | ' + ' | '.join(f'{M.loc[nm, c]:.3f}' for c in cols) + ' |')
-    md += ['', '## 같은 난수 짝 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ못 탄 | Δ갈아타다 못 탄 | Δ기다린 버스 분 |',
+    md += ['', '## 공통 난수 대응 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ승차 실패 | Δ환승 승차 실패 | Δ기다린 버스 분 |',
            '|---|---|---|---|---|---|---|']
     for _, r in O.iterrows():
         md.append(f"| {r['안']} − {r['기준']} | {r['d_J_user']:.1f} ± {r['se_J_user']:.1f} | {r.get('d_mean_wait', np.nan):.3f} | "

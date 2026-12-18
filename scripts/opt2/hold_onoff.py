@@ -3,13 +3,13 @@
 같은 공동 탐색 시간표(scen_v6_<tag>_<start>_<밤>.json)에서 거점별 기다리기(holds_<tag>_<start>_<밤>.json)를
 켠 안(joint_hold)과 끈 안(joint)을 CPU 정밀 평가기로 공통 난수 짝 비교합니다. 평가 함수는 joint_validate.py의
 _init과 _one을 그대로 씁니다(같은 정원, 갈아타기, 출발 변동 및 노선별 지표).
-차이 = 켬 − 끔(음수 = 기다리기가 좋게 함). 공동 탐색 결과와 시작 안의 차이에는 시간표 기여분이 섞여 있어, 기다리기만의 기여분을 따로 잽니다.
+차이 = 켬 − 끔(음수 = 기다리기가 좋게 함). 공동 탐색 결과와 시작 안의 차이에는 시간표 효과가 섞여 있어, 기다리기만의 효과를 따로 잽니다.
 
-사용: python hold_onoff.py <tag:start:밤> [<tag:start:밤> ...] [--seeds 200] [--workers 2] [--k 0.25]
-  예: python hold_onoff.py jointgs:tt:he jointgs:tt:wd jointgff:tt:he jointgff:tt:wd jointgs:goal:he jointgs:goal:wd
+사용: python scripts/opt2/hold_onoff.py <tag:start:밤> [<tag:start:밤> ...] [--seeds 200] [--workers 2] [--k 0.25]
+  예: python scripts/opt2/hold_onoff.py jointgs:tt:he jointgs:tt:wd jointgff:tt:he jointgff:tt:wd jointgs:goal:he jointgs:goal:wd
   밤: he = 휴일전날, wd = 평일. 자료 폴더는 OPT2_DATA, 결과 폴더는 OPT2_LOGS(opt2cfg).
-결과: <LOGS>/hold_onoff_summary.csv(안과 지표별 켬, 끔 평균, 짝 차이 평균 및 표준오차),
-      <LOGS>/hold_onoff_routes_<tag>_<start>_<밤>.csv(노선별 처음 대기 짝 차이 및 나빠짐 표시)
+결과: <LOGS>/hold_onoff_summary.csv(안과 지표별 켬, 끔 평균, 대응 차이 평균 및 표준오차),
+      <LOGS>/hold_onoff_routes_<tag>_<start>_<밤>.csv(노선별 처음 대기 대응 차이 및 나빠짐 표시)
 """
 import os, sys, time, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,7 +70,7 @@ def main():
     a = ap.parse_args()
     L = opt2cfg.LOGS
     os.makedirs(L, exist_ok=True)
-    print(f'자료 {opt2cfg.DATA}\n결과 {L}\n난수 {a.seeds}밤(6000번부터), 일꾼 {a.workers}, k {a.k}', flush=True)
+    print(f'자료 {opt2cfg.DATA}\n결과 {L}\n난수 {a.seeds}밤(6000번부터), 작업 프로세스 {a.workers}, k {a.k}', flush=True)
     t0 = time.time()
     allS = []
     for cb in a.combos:

@@ -9,11 +9,11 @@ hold_rl.py의 정책 경사 학습은 작은 H에서 비용만 들고 큰 H에�
  ③ 상황 반응형(--state): 최대 기다림 H에 더해, 늦은 앞 차 손님을 기다릴지를
       갈아탈 손님 × (다음 차까지 남은 시간 − 늦은 시간) ≥ λ × 차 안 승객 × 늦은 시간
     일 때만 기다림(λ도 거점 × 시간대로 학습, 로그 눈금). vec_torch.evaluate(lam=…)
- ④ 여러 수요(--demands base,nov,dlnn,…): 수요 파일(od<접미>_<밤>.npz)마다 평가기를 따로 만들어 같은 난수에서
+ ④ 여러 수요(--demands base,nov,dlnn,…): 수요 파일(od<접미>_<밤>.npz)마다 평가기를 따로 만들어 공통 난수에서
     J 평균(--dmode mean) 또는 반복마다 돌아가며(cycle) 학습. 접미: base='', nov, dlnn, dlgb, dlcm, dlact, ttdlnn, ttdlcm, ttdlact
 확인: 기다리기 없음, 고정 H 및 학습한 정책을 공통 난수 짝으로 견줌. 학습 수요마다 확인 난수 9,000,000부터(hold_rl과 같은 번호라 견줄 수 있음)와
       따로 둔 9,500,000부터 각 --confirm벌, 다른 수요(--rdemands)는 9,500,000부터 --rconfirm벌. 실측 궤적 재구성(상황 반응형 조건 포함)
-사용: python hold_rl2.py <wd|he> [시작 안=goal] [--algo cem|pg] [--iters 400] [--C 64] [--S 8] [--seed 1] [--hmax 5]
+사용: python scripts/opt2/hold_rl2.py <wd|he> [시작 안=goal] [--algo cem|pg] [--iters 400] [--C 64] [--S 8] [--seed 1] [--hmax 5]
       [--init fixed|zero|<json>] [--sd0 1.5] [--state] [--lam0 1.0] [--lsd0 1.0] [--demands base] [--dmode mean|cycle]
       [--elite 0.2] [--alpha 0.3] [--sdmin 0.15] [--lr 0.02] [--confirm 1600] [--confirm-base 9000000] [--holdout-base 9500000]
       [--rdemands nov,dlnn,dlgb,dlcm,dlact] [--rconfirm 400] [--tag 이름] [--outdir 폴더]

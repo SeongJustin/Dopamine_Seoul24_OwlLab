@@ -50,9 +50,9 @@ def main():
         byr_n = {g['route']: sum(g['F'][0]) for g in new['groups']}
         top = sorted(byr_o, key=lambda r: -abs(byr_n[r] - byr_o[r]))[:4]
         print(f'[{nt}] 연결 {len(fo)}, 1회 흐름 합 {fo.sum():.3f} → {fn.sum():.3f}, 연결 흐름 |차| 최대 {np.abs(fn - fo).max():.4f}명, '
-              f'옮겨간 몫 {50 * np.abs(fn - fo).sum() / max(fo.sum(), 1e-9):.1f}%, 노선별(1회): ' + ', '.join(f'{r} {byr_o[r]:.2f}→{byr_n[r]:.2f}' for r in top))
+              f'이동한 흐름 비율 {50 * np.abs(fn - fo).sum() / max(fo.sum(), 1e-9):.1f}%, 노선별(1회): ' + ', '.join(f'{r} {byr_o[r]:.2f}→{byr_n[r]:.2f}' for r in top))
         if a.check:
-            print('   검산(입력 파일의 승차로 입력 파일 되살리기):', '같음' if np.abs(fn - fo).max() < 1e-6 else '다름')
+            print('   검산(입력 파일의 승차 자료로 다시 계산하면 입력 파일과 같아야 함):', '같음' if np.abs(fn - fo).max() < 1e-6 else '다름')
         elif a.out_dir:
             os.makedirs(a.out_dir, exist_ok=True)
             new['meta']['note'] = new['meta'].get('note', '') + f', 승차 무게를 {os.path.basename(a.stop_hour)}로 다시 셈(firefly_links_reweight.py)'

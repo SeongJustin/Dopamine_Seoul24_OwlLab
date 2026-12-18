@@ -1,7 +1,7 @@
 """기다리기 정책 마지막 확인(새 밤): 칸별 훑기 및 다듬기에서 고른 안을 고를 때 쓰지 않은 새 밤에서 다시 잼
 안: 없음, 고정 H, 표 그대로, sel0(칸별 훑기), R1 및 R2(hold_cell_refine json, sel0과 다를 때만). 정책은 hold_cell_refine과 같은 꼴(같은 코드)로 만듦.
 밤: --seed0 9000부터 --n벌(탐색 8000~8799 및 확인 7000~7799와 겹치지 않게). --k(운행 시간 변동, 기본 0.25)를 바꿔 견고성도 봄.
-사용: python hold_holdout.py <wd|he> [--table 정책 json] [--start goal] [--n 1600] [--seed0 9000] [--k 0.25] [--demand-scale 1] [--hmax 5] [--workers 0] [--out-dir 폴더] [--tag 이름]
+사용: python scripts/opt2/hold_holdout.py <wd|he> [--table 정책 json] [--start goal] [--n 1600] [--seed0 9000] [--k 0.25] [--demand-scale 1] [--hmax 5] [--workers 0] [--out-dir 폴더] [--tag 이름]
 출력: <OPT2_LOGS>/hold_holdout_<이름>.md, _mean.csv 및 _diff.csv
 """
 import os, sys
@@ -19,7 +19,7 @@ BANDS = hcr.BANDS
 
 
 def _init_ds(nt, start, k, tables, ds):
-    """--demand-scale: 수요를 ds배로 늘리거나 줄여 같은 정책을 잼(sim_v1.simulate의 demand_scale을 일꾼 안에서만 바꿔 끼움)"""
+    """--demand-scale: 수요를 ds배로 늘리거나 줄여 같은 정책을 잼(sim_v1.simulate의 demand_scale을 작업 프로세스 안에서만 바꿔 끼움)"""
     hcr._init_w(nt, start, k, tables)
     if ds != 1.0:
         import sim_v1
@@ -67,7 +67,7 @@ def main():
     L_dir = arg('--out-dir', opt2cfg.LOGS)
     os.makedirs(L_dir, exist_ok=True)
     t0 = time.time()
-    print(f'=== 기다리기 정책 마지막 확인(새 밤), {nt}, 표 {tabn}, 안 {[show[n] for n in names]}, 밤 {seed0}~{seed0 + ns - 1}, k {k}, 수요 × {ds:g}, 일꾼 {workers}', flush=True)
+    print(f'=== 기다리기 정책 마지막 확인(새 밤), {nt}, 표 {tabn}, 안 {[show[n] for n in names]}, 밤 {seed0}~{seed0 + ns - 1}, k {k}, 수요 × {ds:g}, 작업 프로세스 {workers}', flush=True)
     seeds = list(range(seed0, seed0 + ns))
     cache = {}
     todo = [(nm, sd) for nm in names for sd in seeds]
@@ -76,7 +76,7 @@ def main():
             cache[(r['name'], r['seed'])] = r
             if (j + 1) % 2000 == 0:
                 print(f'    {j + 1}/{len(todo)} ({time.time() - t0:.0f}초)', flush=True)
-    print(f'  {time.strftime("%H:%M:%S")} {len(todo)}밤 {time.time() - t0:.0f}초 (한 밤 {(time.time() - t0) / len(todo) * workers:.2f}초, 일꾼 하나 기준)', flush=True)
+    print(f'  {time.strftime("%H:%M:%S")} {len(todo)}밤 {time.time() - t0:.0f}초 (한 밤 {(time.time() - t0) / len(todo) * workers:.2f}초, 작업 프로세스 하나 기준)', flush=True)
     df = pd.DataFrame([cache[(nm, s)] for nm in names for s in seeds])
     df['안'] = df['name'].map(lambda v: show[v])
     cols = ['J_user', 'mean_wait', 'p_wait_gt20', 'xfer_mean_wait', 'xfer_gt10', 'xfer_p_gt20', 'stranded', 'xfer_stranded',
@@ -107,7 +107,7 @@ def main():
           '## 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for a in order:
         md.append(f'| {a} | ' + ' | '.join(f'{M.loc[a, c]:.3f}' for c in cols) + ' |')
-    md += ['', '## 같은 난수 짝 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ못 탄 | Δ갈아타다 못 탄 | Δ기다린 버스 분 |',
+    md += ['', '## 공통 난수 대응 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ승차 실패 | Δ환승 승차 실패 | Δ기다린 버스 분 |',
            '|---|---|---|---|---|---|---|']
     for _, r in O.iterrows():
         md.append(f"| {r['안']} − {r['기준']} | {r['d_J_user']:.1f} ± {r['se_J_user']:.1f} | {r.get('d_mean_wait', np.nan):.3f} | "

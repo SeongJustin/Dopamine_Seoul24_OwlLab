@@ -3,12 +3,12 @@
  1) month  달별 수요(<DATA>/od_m<YYYYMM>_<밤>.npz 전부) 400밤: scen_grid_eval --plans <고른 안>,<기준 안>,optx (OPT2_ODSFX)
  2) wsens  무게 민감도: weight_sens --plans tt,optx,<기준 안>,<고른 안> --n 1600
  3) equity 형평(구, 동): x7_equity --plans base,optx,<기준 안>,<고른 안> --n 200
- 4) bussd  평가기 변형(버스 변동 OPT2_BUS_SD=0.028, 평가기 검증(e4_validate)에서 실측 바퀴 변동이 평가기의 약 2배): scen_grid_eval 400밤 k 0.25
- 5) hrob   기다리기 견고성(첫 고른 안, final_hold에서 R1이 나은 표): 3,200밤, k 0.5, 수요 1.2 및 0.8: hold_holdout(새 밤 --hold-seed0~)
+ 4) bussd  평가기 변형(버스 속도 변동 OPT2_BUS_SD=0.028, 평가기 검증(e4_validate)에서 실측 한 바퀴 시간 변동이 평가기의 약 2배): scen_grid_eval 400밤 k 0.25
+ 5) hrob   기다리기 견고성(첫 고른 안, final_hold에서 R1이 나은 표): k 0.25 3,200밤, 그리고 1,600밤씩 k 0.5, 수요 1.2, 수요 0.8: hold_holdout(새 밤 --hold-seed0~)
  6) xmass  기다리기의 갈아탈 손님 가정: hold_confirm_v1 --xmass uniform 및 alight(첫 고른 안, 나은 표의 R1 정책) 1,600밤
 기준 안 = --ref(기본 jointgsopwe0t10_optx_law). 고른 안이 기준 안과 같으면 그대로 한 번만.
 이어 돌기: 단계마다 <OPT2_LOGS>/final_more_<tag>__<단계>.done. 한 단계가 실패해도 다음 단계로 감(끝에 실패 수를 돌려줌).
-사용: python scripts/opt2/final_more.py <wd|he> [--tag final_<밤>] [--top 2] [--workers 4] [--hold-seed0 71000] [--only month,wsens,...] [--small]
+사용: python scripts/opt2/final_more.py <wd|he> [--tag final_<밤>] [--top 2] [--workers 4] [--ref jointgsopwe0t10_optx_law] [--hold-seed0 71000] [--hold-n 1600] [--only month,wsens,...] [--small]
 출력: <OPT2_LOGS>/final_more_<tag>.md + 각 스크립트의 원래 출력(이름에 _<tag> 꼬리표)
 """
 import os, sys, time, json, glob, argparse, subprocess, re
@@ -110,8 +110,8 @@ def main():
     if not pol and (not only or any(o.startswith(('hrob', 'xmass')) for o in only)):
         ng = [ts for ts in (1, 2) if os.path.exists(os.path.join(L, f'final_hold_{tag}__{p0}__s{ts}__refine.done'))
               and 'no_gain' in open(os.path.join(L, f'final_hold_{tag}__{p0}__s{ts}__refine.done'), encoding='utf-8').read()]
-        if ng:      # 득 있는 칸이 없어 기다리기를 안 붙인 것은 정상 결과: 실패로 세지 않음
-            md.append(f'| hrob, xmass | 첫 고른 안은 기다리기 득 있는 칸이 없음(표 {", ".join(f"s{t}" for t in ng)}): 확인할 것 없음(정상) | 0 |')
+        if ng:      # 개선되는 칸이 없어 기다리기를 안 붙인 것은 정상 결과: 실패로 세지 않음
+            md.append(f'| hrob, xmass | 첫 고른 안은 기다리기로 개선되는 칸이 없음(표 {", ".join(f"s{t}" for t in ng)}): 확인할 것 없음(정상) | 0 |')
         else:
             bad += 1
             md.append('| hrob, xmass | **실패: 첫 고른 안의 기다리기 결과(final_hold)가 없음** | 0 |')

@@ -131,7 +131,7 @@ def main():
     out = {'made': dt.datetime.now().strftime('%Y-%m-%d %H:%M'), 'label': LABEL, 'law': LAW, 'limit': LIMIT, 'tol_min': TOL,
            'src': {'base': 'scen_v6_base_<밤>.json(실시간 기록으로 되짚은 현행 시간표, 인가 시간표 아님)',
                    'final': {k: f'scen_v6_{v[2]}_{v[0]}.json' for k, v in NT.items()},
-                   'r2': 'console_plans.json r2(8~10월 91밤 생활인구, R2 v2)'},
+                   'r2': 'console_plans.json r2(8~10월 91밤 생활인구)'},
            'veh': {'base': fo.get('n_vehicles')}, 'nt': {}}
     add = {}
     for k, (kr, nm, tag) in NT.items():

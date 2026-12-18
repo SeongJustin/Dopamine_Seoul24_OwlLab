@@ -3,14 +3,14 @@
 정책 꼴(매개변수 4개), sim_v1 mode='state'(hold_confirm_v1과 같은 규칙):
   꼴 c(기본) 거점(holds_jointg_<시작 안>_<밤>.json의 30곳) 모두에 같은 최대 대기: Ha = 23, 0, 1시, Hb = 2~5시 (0 ~ --hmax 분)
   꼴 t(--table <정책 json>) 그 정책의 거점 × 시간대 H 표에 배율: 23~1시 × a, 2~5시 × b (0 ~ --mmax, 상한 --hmax)
-      (CEM 정책의 짧은 H 표만 써도 정밀 평가기에서 득이 커서, 표의 모양은 두고 크기와 조건만 찾음)
+      (CEM 정책의 짧은 H 표만 써도 정밀 평가기에서 개선이 커서, 표의 모양은 두고 크기와 조건만 찾음)
   theta    갈아탈 손님 기댓값 하한(그 차의 그 정류소행 승객 × 갈아탈 확률 = xmass alight)
   lam      차 안 승객 부담 무게: 기댓값 × 아끼는 대기 ≥ lam × 차 안 승객(실제 부하) × 늦음일 때만 기다림
-탐색: 같은 난수 밤(--seed-search부터 --n-search벌)에서 '안 − 없음' J_user 평균 차이를 줄이는 CEM(후보 --C개, 상위 --elite 비율, --iters회,
+탐색: 공통 난수 밤(--seed-search부터 --n-search벌)에서 '안 − 없음' J_user 평균 차이를 줄이는 CEM(후보 --C개, 상위 --elite 비율, --iters회,
       평균 및 폭을 --alpha로 섞음). 같은 밤을 계속 쓰므로(표본 평균 근사) 고른 안은 새 밤에서 다시 잰다.
 확인: 없음, 고정 H(hold_confirm_v1의 fixed와 같음), (꼴 t면 표 그대로 및 λ 없음 = hold_confirm_v1의 learned_H), 가장 좋았던 후보 및 마지막 평균을
       새 밤(--seed0부터 --n벌, hold_confirm_v1과 같은 7000~)에서 같은 짝으로 비교. J_user 및 지표 계산은 hold_confirm_v1._one 그대로(정책만 바꿔 끼움).
-사용: python hold_precise_cem.py <wd|he> [--start goal] [--table 정책 json] [--iters 12] [--C 16] [--elite 0.25] [--alpha 0.7] [--n-search 100]
+사용: python scripts/opt2/hold_precise_cem.py <wd|he> [--start goal] [--table 정책 json] [--iters 12] [--C 16] [--elite 0.25] [--alpha 0.7] [--n-search 100]
       [--seed-search 8000] [--n 800] [--seed0 7000] [--hmax 5] [--mmax 3] [--k 0.25] [--workers 0] [--seed 1] [--tag 이름]
 출력: <OPT2_LOGS>/hold_precise_cem_<이름>.md, _iters.csv, _mean.csv, _diff.csv 및 holds_precise_cem_<이름>.json(hold_confirm_v1로 다시 잴 수 있는 꼴)
 """
@@ -58,7 +58,7 @@ def _hold_of(name):
 
 def _init_w(nt, start, k, tables):
     hc._init(nt, start, k, tables)
-    hc.hold_for = _hold_of                # hc._one이 부르는 정책 함수를 바꿔 끼움(일꾼 안에서만)
+    hc.hold_for = _hold_of                # hc._one이 부르는 정책 함수를 바꿔 끼움(작업 프로세스 안에서만)
 
 
 def sig3(x):
@@ -111,7 +111,7 @@ def main():
     t0 = time.time()
     what = '거점 같은 최대 대기(Ha, Hb)' if fam == 'c' else f'정책 표 {tabn}의 H × 배율(a, b, 0~{mmax:g})'
     print(f'=== 정밀 평가기(sim_v1)로 기다리기 정책 직접 찾기(CEM), {nt}, 시작 안 {start}, {what}, 상한 {hmax:g}분, '
-          f'후보 {C} × {iters}회, 탐색 밤 {s_s}~{s_s + ns_s - 1}, 확인 밤 {seed0}~{seed0 + ns - 1}, k {k}, 일꾼 {workers}', flush=True)
+          f'후보 {C} × {iters}회, 탐색 밤 {s_s}~{s_s + ns_s - 1}, 확인 밤 {seed0}~{seed0 + ns - 1}, k {k}, 작업 프로세스 {workers}', flush=True)
     cache = {}
     S_seeds = list(range(s_s, s_s + ns_s))
 
@@ -121,7 +121,7 @@ def main():
         for r in pool.imap_unordered(hc._one, todo, chunksize=1):
             cache[(r['name'], r['seed'])] = r
         if todo:
-            print(f'  {what}: {len(todo)}밤 {time.time() - t1:.0f}초 (한 밤 {(time.time() - t1) / len(todo) * workers:.2f}초, 일꾼 하나 기준)', flush=True)
+            print(f'  {what}: {len(todo)}밤 {time.time() - t1:.0f}초 (한 밤 {(time.time() - t1) / len(todo) * workers:.2f}초, 작업 프로세스 하나 기준)', flush=True)
 
     def diff(nm, seeds, ref_='none', col='J_user'):
         return np.array([cache[(nm, s)][col] - cache[(ref_, s)][col] for s in seeds])
@@ -221,7 +221,7 @@ def main():
     md += ['', '## 확인 밤 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for a in order:
         md.append(f'| {a} | ' + ' | '.join(f'{M.loc[a, c]:.3f}' for c in cols) + ' |')
-    md += ['', '## 같은 난수 짝 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ못 탄 | Δ갈아타다 못 탄 | Δ기다린 버스 분 |',
+    md += ['', '## 공통 난수 대응 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ승차 실패 | Δ환승 승차 실패 | Δ기다린 버스 분 |',
            '|---|---|---|---|---|---|---|']
     for _, r in O.iterrows():
         md.append(f"| {r['안']} − {r['기준']} | {r['d_J_user']:.1f} ± {r['se_J_user']:.1f} | {r.get('d_mean_wait', np.nan):.3f} | "

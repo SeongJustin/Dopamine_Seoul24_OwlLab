@@ -1,12 +1,12 @@
 """앱 환승 알림 기반 기다리기: 막차계산기로 갈아탈 뜻을 알린 손님이 오는 때만 거점에서 기다리면 어떤가
-배경: 지금 기다리기 규칙은 앞 차에서 내릴 갈아탈 손님을 기댓값(차 안 승객 × 갈아탈 확률, xmass='alight')으로 어림함.
-      그래서 아무도 안 갈아타는데 기다리거나(헛기다림), 갈아탈 사람이 있는데 안 기다림. 앱으로 알리면 실제 수를 앎.
+배경: 기존 기다리기 규칙은 앞 차에서 내릴 갈아탈 손님을 기댓값(차 안 승객 × 갈아탈 확률, xmass='alight')으로 어림함.
+      그래서 아무도 안 갈아타는데 기다리거나(불필요한 대기), 갈아탈 사람이 있는데 안 기다림. 앱으로 알리면 실제 수를 앎.
 방법: sim_v1 xmass='app': 알린 손님(비율 q)은 실제로 갈아탈 사람 수, 안 알린 손님은 기댓값. theta = 그만큼 사람이 있어야 기다림.
       정해 둔 안 묶음을 확인 밤(--seed0부터 --n벌, hold_confirm_v1 및 칸별 훑기와 같은 7000~)에서 공통 난수 짝으로 비교(탐색 없음: 모든 안을 그대로 보고).
       없음, 고정, 표 그대로 및 sel0은 칸별 훑기 확인 값과 같아야 함(자동 대조: sim_v1의 xmass='app' 갈래가 다른 안의 결과를 바꾸지 않는지 확인).
 안: 표 그대로(기댓값), sel0(기댓값) 및 거점 모두 3분(기댓값) / 앱 q 100, 50, 20%로 sel0 및 표 그대로, 앱 100, 50%로 표 H × 2 및 거점 모두 3분,
     앱 100%로 거점 모두 5분 및 표 그대로 theta 2명.
-사용: python hold_app_scan.py <wd|he> [--table 정책 json] [--scan-tag 칸별 훑기 이름] [--start goal] [--n 800] [--seed0 7000] [--hmax 5] [--k 0.25]
+사용: python scripts/opt2/hold_app_scan.py <wd|he> [--table 정책 json] [--scan-tag 칸별 훑기 이름] [--start goal] [--n 800] [--seed0 7000] [--hmax 5] [--k 0.25]
       [--workers 0] [--max-names 0] [--out-dir 폴더] [--tag 이름]
 출력: <OPT2_LOGS>/hold_app_scan_<이름>.md, _mean.csv 및 _diff.csv
 """
@@ -31,7 +31,7 @@ def arg(name, default, cast=str):
 
 
 def rows_of(key, Hm, T):
-    """'all'(표의 칸 모두) 및 'sel0'(칸별 훑기에서 득이 된 칸) → 표 H × Hm, 'uniX' → 거점 모두 X분 × Hm (상한 hmax)"""
+    """'all'(표의 칸 모두) 및 'sel0'(칸별 훑기에서 개선된 칸) → 표 H × Hm, 'uniX' → 거점 모두 X분 × Hm (상한 hmax)"""
     if key.startswith('uni'):
         v = min(T['hmax'], float(key[3:]) * Hm)
         return {h: [v] * 7 for h in T['tab_hubs']}
@@ -109,7 +109,7 @@ def main():
     os.makedirs(L_dir, exist_ok=True)
     t0 = time.time()
     print(f'=== 앱 환승 알림 기반 기다리기(정밀 평가기 sim_v1), {nt}, 시작 안 {start}, 표 {tabn}, sel0 {len(sel0)}칸(칸별 훑기 {scan_tag}), '
-          f'안 {len(names)}개, 확인 밤 {seed0}~{seed0 + ns - 1}, k {k}, 일꾼 {workers}', flush=True)
+          f'안 {len(names)}개, 확인 밤 {seed0}~{seed0 + ns - 1}, k {k}, 작업 프로세스 {workers}', flush=True)
     C_seeds = list(range(seed0, seed0 + ns))
     cache = {}
     todo = [(nm, sd) for nm in names for sd in C_seeds]
@@ -118,7 +118,7 @@ def main():
             cache[(r['name'], r['seed'])] = r
             if (j + 1) % 2000 == 0:
                 print(f'    {j + 1}/{len(todo)} ({time.time() - t0:.0f}초)', flush=True)
-    print(f'  {time.strftime("%H:%M:%S")} 확인: {len(todo)}밤 {time.time() - t0:.0f}초 (한 밤 {(time.time() - t0) / len(todo) * workers:.2f}초, 일꾼 하나 기준)', flush=True)
+    print(f'  {time.strftime("%H:%M:%S")} 확인: {len(todo)}밤 {time.time() - t0:.0f}초 (한 밤 {(time.time() - t0) / len(todo) * workers:.2f}초, 작업 프로세스 하나 기준)', flush=True)
     df = pd.DataFrame([cache[(nm, s)] for nm in names for s in C_seeds])
     df['안'] = df['name'].map(lambda v: show[v])
     cols = ['J_user', 'mean_wait', 'p_wait_gt20', 'xfer_mean_wait', 'xfer_gt10', 'xfer_p_gt20', 'stranded', 'xfer_stranded',
@@ -152,13 +152,13 @@ def main():
     md = [f'# 앱 환승 알림 기반 기다리기(정밀 평가기 sim_v1): {nt}, 시작 안 {start}', '',
           f'- 표 {tabn}, theta(기댓값 규칙) {th_tab}, sel0 {len(sel0)}칸(칸별 훑기 {scan_tag}), 상한 {hmax:g}분, 확인 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), '
           f'k {k}, {time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
-          '- 앱 q% = 갈아탈 손님 가운데 앱으로 알리는 몫(알린 손님은 실제 수, 나머지는 기댓값). 앱 규칙의 theta는 사람 수(기본 1명 이상).',
+          '- 앱 q% = 갈아탈 손님 가운데 앱으로 알리는 비율(알린 손님은 실제 수, 나머지는 기댓값). 앱 규칙의 theta는 사람 수(기본 1명 이상).',
           f'- 대조(확인 밤 J_user, 칸별 훑기와 같은 밤, 같은 정책이면 같아야 함): {" | ".join(chk) if chk else "칸별 훑기 _mean.csv 없음"}',
           '- 탐색 없이 정해 둔 안을 모두 보고(가장 좋은 안을 고르면 조금 낙관적). 탐색용 결과.', '',
           '## 확인 밤 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for a in order:
         md.append(f'| {a} | ' + ' | '.join(f'{M.loc[a, c]:.3f}' for c in cols) + ' |')
-    md += ['', '## 같은 난수 짝 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ못 탄 | Δ갈아타다 못 탄 | Δ기다린 버스 분 | Δ기다림 횟수 |',
+    md += ['', '## 공통 난수 대응 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ승차 실패 | Δ환승 승차 실패 | Δ기다린 버스 분 | Δ기다림 횟수 |',
            '|---|---|---|---|---|---|---|---|']
     for _, r in O.iterrows():
         md.append(f"| {r['안']} − {r['기준']} | {r['d_J_user']:.1f} ± {r['se_J_user']:.1f} | {r.get('d_mean_wait', np.nan):.3f} | "

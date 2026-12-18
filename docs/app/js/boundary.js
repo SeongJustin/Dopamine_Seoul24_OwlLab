@@ -1,6 +1,6 @@
 // 시 경계 환승 안내: 시 경계 거점(시범 거점 남태령, 복정과 경계 가까운 N버스 정류소)에서 N버스 ↔ 경기 버스
 //   (자료 data/boundary.json)
-// 쓰는 법: await Boundary.load(); Boundary.render(el, { stop: '남태령', date: '2026-12-18', time: '01:40' })
+// 쓰는 법: await Boundary.load(); Boundary.render(el, { stop: '남태령', date: '2026-12-31', time: '01:40' })
 //   stop = 거점 id(namtaeryeong, bokjeong, gb03 …), 이름 또는 N버스 정류소 번호, date = 밤 날짜(밤 n = n일 23시 ~ n+1일 05시),
 //   nt = 'wd'(평일 밤) | 'he'(휴일 전날 밤: 날짜가 없을 때는 금요일 밤으로 봄), time = N버스가 거점에 닿는 시각(그 줄을 밝힘),
 //   route = 타고 온 N버스(같은 노선 줄을 먼저 찾음), city = 가는 시나 군, near = [경도, 위도](그 근처에 서는 노선만),
@@ -61,7 +61,7 @@ const Boundary = (() => {
     if (h && h.days) for (const [d, n] of Object.entries(h.days)) HOLI.set(d, n);
     return B;
   }
-  // 자료 v2는 작게 담김(build_boundary.py): 출발지 번호, (노선, 방면, 정류소)별 출발 시각, 시와 군 번호를 v1 모양으로 풂
+  // 압축 자료(b.v ≥ 2, build_boundary.py): 출발지 번호, (노선, 방면, 정류소)별 출발 시각, 시와 군 번호를 펼친 모양으로 풂
   function unpack(b) {
     if (!(b.v >= 2)) return b;
     const city = b.gxCity || [];

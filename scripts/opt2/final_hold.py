@@ -1,14 +1,14 @@
 """최종 안 거점 기다리기: final_rank.py가 고른 상위 안(final_pick_<tag>.json)마다 거점 기다리기 순서(칸 훑기 → 칸 다듬기 → 새 밤 확인)를 돌림
 
 순서: 칸 훑기(hold_hub_scan) → 칸 다듬기(hold_cell_refine) → 새 밤 확인(hold_holdout, k 0.25 및 --n벌)
-  시간표는 OPT2_HOLD_SCEN=<고른 안>. 정책 표 씨앗은 --tables(기본 1,2: 둘 다): 시간표 및 밤 유형마다 나은 씨앗이 다를 수 있어
+  시간표는 OPT2_HOLD_SCEN=<고른 안>. 정책 표 시드는 --tables(기본 1,2: 둘 다): 시간표 및 밤 유형마다 나은 시드가 다를 수 있어
   표마다 따로 돌리고 표에 R1, R2 및 sel0을 나란히 적음.
-  새 밤 확인은 --hold-seed0(기본 71000)부터: 표 씨앗을 고를 때 쓴 9000~과 겹치지 않게. 결과 이름 끝에 _s<seed0>.
+  새 밤 확인은 --hold-seed0(기본 71000)부터: 표 시드를 고를 때 쓴 9000~과 겹치지 않게. 결과 이름 끝에 _s<seed0>.
 이어 돌기: 단계마다 끝나면 <OPT2_LOGS>/final_hold_<tag>__<안>__s<표>__<단계>.done을 남기고, 다시 돌리면 끝난 단계는 건너뜀.
   새 밤 확인 결과가 이미 있는 (안, 표)는 통째로 건너뜀.
 사용: python scripts/opt2/final_hold.py <wd|he> [--tag final_<밤>] [--top 2] [--tables 1,2] [--workers 5] [--n 1600] [--hold-seed0 71000] [--small]
   --small: 아주 작게(밤 2벌 및 옮기기 2번) 흐름만 시험(결과 이름은 n2)
-  칸 훑기에서 득 있는 칸이 하나도 없으면(칸 다듬기가 'ΔJ < 0인 칸이 없음'으로 멈춤) 그 (안, 표)는 기다리기 없음으로 적고 다음으로 감(실패 아님).
+  칸 훑기에서 개선되는 칸이 하나도 없으면(칸 다듬기가 'ΔJ < 0인 칸이 없음'으로 멈춤) 그 (안, 표)는 기다리기 없음으로 적고 다음으로 감(실패 아님).
 출력: <OPT2_LOGS>/final_hold_<tag>.md + 각 단계의 원래 출력
 """
 import os, sys, time, json, argparse, subprocess
@@ -55,8 +55,8 @@ def main():
     sm = {'scan': ['--n-search', '2', '--n', '2'], 'refine': ['--n-search', '2', '--n', '2', '--max-moves', '2'],
           'holdout': []} if a.small else {'scan': [], 'refine': [], 'holdout': []}
     md = [f'# 최종 안 거점 기다리기: {nt}, {time.strftime("%Y-%m-%d %H:%M")}' + (', [작게 시험]' if a.small else ''), '',
-          f'- 고른 안(`final_pick_{tag}.json`): {", ".join(picks) or "(없음)"}, 정책 표 씨앗 {", ".join(f"s{t}" for t in tables)}, '
-          f'새 밤 {n}벌(seed0 {a.hold_seed0}, 표를 고를 때 안 쓴 밤), 일꾼 {W}',
+          f'- 고른 안(`final_pick_{tag}.json`): {", ".join(picks) or "(없음)"}, 정책 표 시드 {", ".join(f"s{t}" for t in tables)}, '
+          f'새 밤 {n}벌(seed0 {a.hold_seed0}, 표를 고를 때 안 쓴 밤), 작업 프로세스 {W}',
           '', '| 안 | 표 | 단계 | 결과 | 걸린 분 |', '|---|---|---|---|---|']
     mdp = os.path.join(L, f'final_hold_{tag}' + ('' if tables == [1, 2] else '_t' + ''.join(map(str, tables))) + '.md')   # --tables를 나눠 돌리면 결과 파일 이름이 달라짐
     bad = 0
@@ -79,7 +79,7 @@ def main():
                 mk = os.path.join(L, f'final_hold_{tag}__{p}__s{ts}__{st}' + ('_small' if a.small else '') + '.done')
                 if os.path.exists(mk):
                     if 'no_gain' in open(mk, encoding='utf-8').read():
-                        md.append(f'| {p} | s{ts} | {st} | 전에 끝남: 득 있는 칸이 없어 기다리기를 붙이지 않음 | 0 |')
+                        md.append(f'| {p} | s{ts} | {st} | 전에 끝남: 개선되는 칸이 없어 기다리기를 붙이지 않음 | 0 |')
                         break
                     md.append(f'| {p} | s{ts} | {st} | 전에 끝남: 건너뜀 | 0 |')
                     continue
@@ -94,7 +94,7 @@ def main():
                 rc = pr.wait()
                 m = (time.time() - t0) / 60
                 if rc != 0 and st == 'refine' and any('ΔJ < 0인 칸이 없음' in x for x in tail):
-                    md.append(f'| {p} | s{ts} | {st} | 칸 훑기에서 득 있는 칸이 없음: 기다리기를 붙이지 않음(정상 결과) | {m:.1f} |')
+                    md.append(f'| {p} | s{ts} | {st} | 칸 훑기에서 개선되는 칸이 없음: 기다리기를 붙이지 않음(정상 결과) | {m:.1f} |')
                     open(mk, 'w', encoding='utf-8').write(time.strftime('%Y-%m-%d %H:%M') + ' no_gain\n')
                     open(mdp, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
                     break

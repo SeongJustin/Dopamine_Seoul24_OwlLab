@@ -8,7 +8,7 @@
 실제 운행 재구성(firefly_tt)이 있으면 기준을 그날 밤 실제 출발로, 정류소 도착을 실제 회차들의 출발 뒤 시간 중앙값으로 둠.
 N버스 시간표: 현행, 시간표만 안(v6_tt). 반딧불이 정류소 도착은 firefly_xfer와 같은 가정(왕복 200분을 거리 비례).
 결과: <OPT2_LOGS>/firefly_dep_요약.txt, <OPT2_LOGS>/firefly_dep.csv
-사용: python3 firefly_dep.py [he wd]
+사용: python scripts/opt2/firefly_dep.py [he wd]
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

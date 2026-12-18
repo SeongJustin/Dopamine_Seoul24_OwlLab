@@ -1,5 +1,5 @@
-"""거점 칸별 기다리기 다듬기: 칸별 훑기(hold_hub_scan)의 sel0을 바탕으로 칸 하나씩 바꿔 정밀 평가기(sim_v1)로 재고 득이 뚜렷한 바꿈만 모음
-배경: sel0(칸 하나씩 잴 때 ΔJ < 0인 칸)만 기다려도 표 전체를 쓸 때만큼 또는 그보다 득이 큼: 칸 고르기가 득이 됨.
+"""거점 칸별 기다리기 다듬기: 칸별 훑기(hold_hub_scan)의 sel0을 바탕으로 칸 하나씩 바꿔 정밀 평가기(sim_v1)로 재고 개선이 뚜렷한 바꿈만 모음
+배경: sel0(칸 하나씩 잴 때 ΔJ < 0인 칸)만 기다려도 표 전체를 쓸 때만큼 또는 그보다 개선이 큼: 칸 고르기가 도움이 됨.
       그래서 고른 칸의 기다림 길이, 빠진 칸 및 theta를 더 다듬어 봄.
 1단계: 바탕 B = sel0(칸마다 표 H × 1). 바꿈 후보(하나씩): B의 칸마다 배율 --scales(기본 0 = 빼기, 0.5, 2, 상한 --hmax),
        B 밖 칸 중 칸별 ΔJ < +--z-add × se인 칸 더하기(배율 --add-scales, 기본 0.5, 1), theta × --theta-mult(기본 0.5, 2).
@@ -7,7 +7,7 @@
 2단계: 칸마다(theta는 따로) 가장 좋은 바꿈이 ΔJ < −z × se이면 받아들임. R1 = z 1, R2 = z 2. 받아들인 바꿈을 한꺼번에 적용하고, 맞물림은 탐색 밤 값으로 봄.
 3단계(확인): 없음, 고정 H, 표 그대로, sel0, R1 및 R2를 확인 밤(--seed0부터 --n벌, 7000~)에서 비교.
        없음, 고정, 표 그대로 및 sel0은 칸별 훑기 확인 값과 같아야 함(_mean.csv와 자동 대조, 같은 밤 및 같은 정책이면 결과가 같음).
-사용: python hold_cell_refine.py <wd|he> [--table 정책 json] [--scan-tag 칸별 훑기 이름] [--start goal] [--n-search 400] [--seed-search 8400]
+사용: python scripts/opt2/hold_cell_refine.py <wd|he> [--table 정책 json] [--scan-tag 칸별 훑기 이름] [--start goal] [--n-search 400] [--seed-search 8400]
       [--n 800] [--seed0 7000] [--scales 0,0.5,2] [--add-scales 0.5,1] [--theta-mult 0.5,2] [--z-add 1.0] [--hmax 5] [--k 0.25]
       [--workers 0] [--max-moves 0] [--out-dir 폴더] [--tag 이름]
 출력: <OPT2_LOGS>/hold_cell_refine_<이름>.md, _moves.csv, _mean.csv, _diff.csv, holds_cell_refine_<이름>_z1.json 및 _z2.json(hold_confirm_v1로 다시 잴 수 있는 꼴)
@@ -120,7 +120,7 @@ def main():
     t0 = time.time()
     print(f'=== 거점 칸별 기다리기 다듬기(정밀 평가기 sim_v1), {nt}, 시작 안 {start}, 표 {tabn}, theta {th_tab}, λ 없음, 바탕 sel0 {len(B)}칸, '
           f'바꿈 {len(moves)}개(배율 {scales}, 더하기 {len(add_c)}칸 × {adds}, theta × {tms}), 탐색 밤 {s_s}~{s_s + ns_s - 1}, '
-          f'확인 밤 {seed0}~{seed0 + ns - 1}, k {k}, 일꾼 {workers}', flush=True)
+          f'확인 밤 {seed0}~{seed0 + ns - 1}, k {k}, 작업 프로세스 {workers}', flush=True)
     cache = {}
     S_seeds = list(range(s_s, s_s + ns_s)); C_seeds = list(range(seed0, seed0 + ns))
 
@@ -132,7 +132,7 @@ def main():
             if (j + 1) % 2000 == 0:
                 print(f'    {what} {j + 1}/{len(todo)} ({time.time() - t0:.0f}초)', flush=True)
         if todo:
-            print(f'  {time.strftime("%H:%M:%S")} {what}: {len(todo)}밤 {time.time() - t1:.0f}초 (한 밤 {(time.time() - t1) / len(todo) * workers:.2f}초, 일꾼 하나 기준)', flush=True)
+            print(f'  {time.strftime("%H:%M:%S")} {what}: {len(todo)}밤 {time.time() - t1:.0f}초 (한 밤 {(time.time() - t1) / len(todo) * workers:.2f}초, 작업 프로세스 하나 기준)', flush=True)
 
     def diff(nm, seeds, col='J_user', ref=None):
         ref = base if ref is None else ref
@@ -234,14 +234,14 @@ def main():
           '## 확인 밤 평균', '', '| 안 | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
     for a in order:
         md.append(f'| {a} | ' + ' | '.join(f'{M.loc[a, c]:.3f}' for c in cols) + ' |')
-    md += ['', '## 같은 난수 짝 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ못 탄 | Δ갈아타다 못 탄 | Δ기다린 버스 분 |',
+    md += ['', '## 공통 난수 대응 차이(음수 = 좋아짐)', '', '| 안 − 기준 | ΔJ_user ± se | Δ처음 대기 | Δ갈아탈 때 대기 ± se | Δ승차 실패 | Δ환승 승차 실패 | Δ기다린 버스 분 |',
            '|---|---|---|---|---|---|---|']
     for _, r in O.iterrows():
         md.append(f"| {r['안']} − {r['기준']} | {r['d_J_user']:.1f} ± {r['se_J_user']:.1f} | {r.get('d_mean_wait', np.nan):.3f} | "
                   f"{r.get('d_xfer_mean_wait', np.nan):.3f} ± {r['se_xfer_mean_wait']:.3f} | {r.get('d_stranded', np.nan):.2f} | "
                   f"{r.get('d_xfer_stranded', np.nan):.2f} | {r.get('d_hold_bus_min', np.nan):.1f} |")
     md += ['', '## 바꿈 하나씩(탐색 밤, 바꾼 안 − 바탕 sel0, 좋은 순)', '',
-           '| 종류 | 칸 | 값 | ΔJ ± se | Δ갈아탈 때 대기 | Δ처음 대기 | Δ갈아타다 못 탄 | Δ기다린 버스 분 | R1 | R2 |', '|---|---|---|---|---|---|---|---|---|---|']
+           '| 종류 | 칸 | 값 | ΔJ ± se | Δ갈아탈 때 대기 | Δ처음 대기 | Δ환승 승차 실패 | Δ기다린 버스 분 | R1 | R2 |', '|---|---|---|---|---|---|---|---|---|---|']
     kind_txt = {'scale': '배율', 'add': '더하기', 'theta': 'theta 배율'}
     for _, r in Mv.sort_values('dJ').iterrows():
         md.append(f"| {kind_txt[r['종류']]} | {r['칸 이름']} | {r['값']:g} | {r['dJ']:+.1f} ± {r['se']:.1f} | {r['d_xfer_wait']:+.4f} | {r['d_first_wait']:+.4f} | "

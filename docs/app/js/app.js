@@ -14,9 +14,9 @@ const HOLI = new Map(['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2
   '2027-07-17', '2027-07-19', '2027-08-15', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-03', '2027-10-04', '2027-10-09', '2027-10-11',
   '2027-12-25', '2027-12-27'].map((d) => [d, '공휴일']));
 // 지난 밤 이 시간 혼잡도(data/crowd_hist.json, scripts/app/build_crowd_hist.py): r[노선][he|wd][30분 칸] = [여유, 보통, 혼잡, 매우혼잡, 만차, 본 밤 수]
-let CH = null, curNT = 'wd', curND = '';   // curND = 결과의 밤 날짜(YYYY-MM-DD, 23시가 든 날). N버스 붐빔 예보(js/crowd_fc.js)에 넘김
+let CH = null, curNT = 'wd', curND = '';   // curND = 결과의 밤 날짜(YYYY-MM-DD, 23시가 든 날). 선택 모듈(window.OwlCrowdFc)에 넘김
 fetch('data/crowd_hist.json').then((r) => (r.ok ? r.json() : null)).then((j) => { CH = j; if (j && S.res && !S.res.error) render(); }).catch(() => {});
-window.addEventListener('owl:crowdfc', () => { if (S.res && !S.res.error) render(); });   // 붐빔 예보 자료를 늦게 읽으면 다시 그림
+window.addEventListener('owl:crowdfc', () => { if (S.res && !S.res.error) render(); });   // 선택 모듈(window.OwlCrowdFc)이 있을 때만 쓰임, 이 저장소에는 없음
 function crowdHist(l) {
   if (!CH || (l.mode !== 'nbus' && l.mode !== 'bus')) return '';
   let m = Math.floor(l.dep / 60) % 1440; if (m < 720) m += 1440;
@@ -680,7 +680,7 @@ function rideRows(l, t) {
   const fewB = l.fewFrom ? I.t('few_from') : '';
   const fewA = l.fewTo ? I.t('few_to') : '';
   const arrq = l.mode === 'nbus' && window.OwlArrival ? OwlArrival.html(l, S.clock == null) : '';   // 서버가 있으면 실시간 도착(js/arrival.js)
-  const fc = l.mode === 'nbus' && window.OwlCrowdFc ? OwlCrowdFc.html(l, curND, curNT) : '';      // N버스 붐빔 예보(js/crowd_fc.js, 스위치나 자료가 없으면 '')
+  const fc = l.mode === 'nbus' && window.OwlCrowdFc ? OwlCrowdFc.html(l, curND, curNT) : '';      // 선택 모듈(window.OwlCrowdFc)이 있을 때만, 이 저장소에는 없어 늘 빈 값
   return [`<div class="step"><span class="t">${hmD(l.dep)}</span><span class="b">${I.t('ride_board', { line: `<b class="lnk"${lnAttr(l)} role="button" tabindex="0" style="color:${textOn(l.color)}">${lineHtml(l)}</b>`, from: nmE(l.fromName), w: wait >= 600 ? dur(wait) : '' })}${last}${arrq}${crowdHist(l)}${fc}${fewB}</span></div>`,
     `<div class="step"><span class="t">${hmA(l.arr)}</span><span class="b">${I.t('ride_alight', { to: nmE(l.toName), few: fewA })}</span></div>`];
 }
@@ -770,7 +770,7 @@ function draw() {
       }
     });
   }
-  // 탈 버스 노선의 차 위치(차 위치 모듈이 있을 때만)
+  // 탈 버스 노선의 차 위치: 선택 모듈(OwlBusPos)이 있을 때만, 이 저장소에는 없음
   const rides = (j ? j.legs : xc ? xc.legs.filter((l) => l.type === 'ride') : []).filter((l) => l.type !== 'walk' && (l.mode === 'nbus' || l.mode === 'bus'));
   if (window.OwlBusPos) OwlBusPos.show(map, rides, { now: S.clock == null });
   if (S.o) bounds.push([S.o.lat, S.o.lon]); if (S.d) bounds.push([S.d.lat, S.d.lon]);

@@ -422,7 +422,7 @@
     an_line: [(p) => `${p.on ? `(켬) ${p.w}${p.n ? `(이 기기에 ${p.n}건)` : ''}.` : ''}`, (p) => `${p.on ? `(On) ${p.w}${p.n ? ` (${p.n} on this device)` : ''}.` : ''}`,
       (p) => `${p.on ? `（开启）${p.w}${p.n ? `（本设备${p.n}条）` : ''}。` : ''}`, (p) => `${p.on ? `（オン）${p.w}${p.n ? `（この端末に${p.n}件）` : ''}。` : ''}`],
 
-    // ---- 실측 도착 범위(arrival.js) ----
+    // ---- 쓰지 않는 문구(선택 모듈용, 버스 위치) ----
     bp_hide: ['버스 위치 끄기', 'Hide buses', '隐藏公交位置', 'バス位置を隠す'],
     bp_show: ['버스 위치 보기', 'Show buses', '显示公交位置', 'バス位置を表示'],
     bp_offtx: ['버스 위치 꺼짐', 'Bus positions off', '公交位置已关闭', 'バス位置オフ'],
@@ -449,7 +449,7 @@
     crowd_full: [(p) => `만차 ${p.n}회`, (p) => `full ${p.n}×`, (p) => `满员${p.n}次`, (p) => `満車${p.n}回`],
     crowd_title: [(p) => `지난 ${p.he ? '휴일 전날 밤' : '평일 밤'} ${p.n}번의 버스 위치 기록(서울시 버스위치정보)에서 이 노선 차의 혼잡도 비율`, (p) => `Share of crowding levels for this route in bus-position records from ${p.n} past ${p.he ? 'nights before a holiday' : 'weeknights'} (Seoul bus location data)`,
       (p) => `过去${p.n}个${p.he ? '节假日前夜' : '平日夜晚'}的公交位置记录（首尔公交位置信息）中该线路的拥挤程度比例`, (p) => `過去${p.n}回の${p.he ? '休日前夜' : '平日夜'}のバス位置記録（ソウル市バス位置情報）でのこの路線の混雑度の割合`],
-    // N버스 붐빔 예보(js/crowd_fc.js): 차 안 인원 80% 범위
+    // 쓰지 않는 문구(선택 모듈용): 차 안 인원 80% 범위
     fc_line: [(p) => `붐빔 예보: 차 안 ${p.lo === p.hi ? p.hi : `${p.lo}~${p.hi}`}명`, (p) => `Crowding forecast: ${p.lo === p.hi ? p.hi : `${p.lo}-${p.hi}`} on board`,
       (p) => `拥挤预报：车内${p.lo === p.hi ? p.hi : `${p.lo}~${p.hi}`}人`, (p) => `混雑予報：車内${p.lo === p.hi ? p.hi : `${p.lo}〜${p.hi}`}人`],
     fc_title: [(p) => `예보라 실제와 다를 수 있어요. 이 정류소를 떠날 때 차 한 대 안의 인원이고, 10번 중 8번쯤 이 범위예요(${p.to}까지 기록 중 같은 요일 밤 16번으로 냄)`,
