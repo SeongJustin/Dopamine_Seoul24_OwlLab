@@ -25,7 +25,7 @@ LOGS = os.path.join(PROJ, '01_원천데이터', '실시간_N버스로그')
 KST = dt.timezone(dt.timedelta(hours=9))
 INTERP_MAX, HOLD_MAX, RUN_GAP, MATCH_MAX = 20 * 60, 15 * 60, 30 * 60, 20 * 60
 V_MAX = 25.0                                     # m/s. 두 기록 사이를 이보다 빨리 가야 하면 그 사이를 옮겨 그리지 않음
-OCC = {'3': 1, '4': 2, '5': 3, '6': 4}          # 서울 버스위치 congetion(3 여유, 4 보통, 5 혼잡, 6 매우혼잡) → OccupancyStatus(어림)
+OCC = {'3': 1, '4': 2, '5': 3, '6': 4}          # 서울 버스위치 congetion(3 여유, 4 보통, 5 혼잡, 6 매우혼잡) → OccupancyStatus(근사)
 
 # ---------------- GTFS-Realtime 인코딩 및 디코딩(gtfs-realtime.proto에서 쓰는 필드만) ----------------
 # 필드: 번호 → (이름, 형, 반복 여부, 하위 메시지)

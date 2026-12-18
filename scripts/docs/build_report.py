@@ -17,7 +17,7 @@
               또는 MS Word + pywin32(pip install pywin32). Word는 따로 띄운 인스턴스로만 씀:
               이미 켜 둔 다른 Word에는 붙지 않고, 시간이 넘으면 이 빌더가 띄운 Word만 끝냄
   쪽 그림     pip install pymupdf  (또는 poppler의 pdftoppm)
-pywin32 및 pymupdf가 깔린 Python으로 돌림:
+pywin32 및 pymupdf가 설치된 Python으로 실행:
   PYTHONUTF8=1 python scripts/docs/build_report.py <입력.md>
 넣는 XML은 OOXML 요소 순서(pPr, rPr 및 tblPr)를 지킴(Word는 순서가 틀리면 '읽을 수 없는 내용'으로 봄): 빌드 때 순서를 검사해 알림.
 """
@@ -270,7 +270,7 @@ def word_to_pdf(docx, pdf, work, timeout=180):
     try:
         import win32com.client  # noqa: F401  (pywin32)
     except ImportError:
-        print('[경고] Word 변환을 쓸 수 없음(pywin32 없음). pywin32 및 pymupdf가 깔린 Python으로 돌리거나 pip install pywin32')
+        print('[경고] Word 변환을 쓸 수 없음(pywin32 없음). pywin32 및 pymupdf가 설치된 Python으로 실행하거나 pip install pywin32')
         return False
     before = word_pids()
     child = os.path.join(work, '_word2pdf.py'); pidfile = os.path.join(work, '_word_pid.json')

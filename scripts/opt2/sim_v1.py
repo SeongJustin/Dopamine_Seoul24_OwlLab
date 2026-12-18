@@ -202,10 +202,10 @@ def simulate(net, scen, seed=0, cap=50, crush=70, app_share=0.0, sigma_v=0.06, d
     lam_load = hold.get('lam_load', 'actual') if hold else 'actual'
     gap_last = float(hold.get('gap_last', 40.0)) if hold else 40.0
     #   xmass='alight'(기본, 빠른 평가기 XMASS='alight'와 같은 뜻): e_y = 그 차 y에 타고 있는 ia행 승객 수 × (ia에서 내린 사람이 이 거점으로
-    #   갈아탈 확률, 환승 표 out의 p_total × 이 연결 몫). 'uniform': 시간대 흐름 ÷ 그 시간대 운행 수(운행마다 똑같이)
+    #   갈아탈 확률, 환승 표 out의 p_total × 이 연결 비율). 'uniform': 시간대 흐름 ÷ 그 시간대 운행 수(운행마다 똑같이)
     xmass = hold.get('xmass', 'alight') if hold else 'alight'
     #   xmass='app': 앱(막차계산기)으로 갈아탈 뜻을 알린 손님은 실제 수, 안 알린 손님은 'alight'와 같은 기댓값으로 셈.
-    #   app_q = 알리는 손님 몫(1 = 모두). 실제 갈아탐은 내릴 때 승객별 균등난수(pu_x 및 pu_t)로 정해지므로 같은 난수로 미리 셈(route_rng 필요).
+    #   app_q = 알리는 손님 비율(1 = 모두). 실제 갈아탐은 내릴 때 승객별 균등난수(pu_x 및 pu_t)로 정해지므로 같은 난수로 미리 셈(route_rng 필요).
     #   앱 사용 여부는 pu_t의 아랫자리((pu_t × 7919) mod 1 < app_q)로 정해 새 난수를 뽑지 않음 → 다른 안과 난수 짝이 그대로.
     app_q = float(hold.get('app_q', 1.0)) if hold else 1.0
     if xmass == 'app' and mode == 'state' and not route_rng:

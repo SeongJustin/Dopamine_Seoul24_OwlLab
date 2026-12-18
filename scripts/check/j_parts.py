@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """최종 시간표의 승객 비용 J 감소를 성분으로 나누고, 20분 넘게 기다린 사람 수 감소(하룻밤)도 셈.
 읽는 것: 04_실행파일_메모/결과메모/2단계_최적화_운행일/weight_sens_*_n1600_final_*_nights.csv (weight_sens.py가 남긴 밤별 J 성분, 1,600밤, k 0.25)
-J_user = c_first + 20×c_n20 + 60×c_st + 갈아타기 벌점(c_x100) + W_ONB×c_holdpax  (joint_validate.py와 같은 식)
+J_user = c_first + 20×c_n20 + 60×c_st + 환승 벌점(c_x100) + W_ONB×c_holdpax  (joint_validate.py와 같은 식)
 나오는 것: 04_실행파일_메모/결과메모/결과점검/J_성분.json, 화면 출력
 """
 import json, os
@@ -17,13 +17,13 @@ for nt, (fn, plan) in CASES.items():
     b = d[d['name'] == 'base'].set_index('seed')
     t = d[d['name'] == 'tt'].set_index('seed'); o = d[d['name'] == 'optx'].set_index('seed'); p = d[d['name'] == 'pl_' + plan].set_index('seed')
     s = b.index.intersection(p.index); b, p = b.loc[s], p.loc[s]
-    # 갈아타기 벌점 + 차 안 기다림 = J − (처음 기다림 + 20×n20 + 60×st)
+    # 환승 벌점 + 차내 대기 = J − (처음 기다림 + 20×n20 + 60×st)
     rest = lambda x: x['J_user'] - x['c_first'] - 20 * x['c_n20'] - 60 * x['c_st']
     dJ = (p['J_user'] - b['J_user']).mean()
     parts = {'처음 기다림 합(분)': (p['c_first'] - b['c_first']).mean(),
              '20분 넘김 벌점(20×명)': 20 * (p['c_n20'] - b['c_n20']).mean(),
              '승차 실패 벌점(60×명)': 60 * (p['c_st'] - b['c_st']).mean(),
-             '갈아타기 및 차 안 기다림': (rest(p) - rest(b)).mean()}
+             '환승 벌점 및 차내 대기': (rest(p) - rest(b)).mean()}
     se = lambda x: float(x.std(ddof=1) / np.sqrt(len(x)))
     r = {'plan': plan, 'nights': int(len(s)), 'J_base': float(b['J_user'].mean()), 'dJ': float(dJ), 'dJ_pct': float(dJ / b['J_user'].mean() * 100),
          'parts': {k: float(v) for k, v in parts.items()}, 'parts_share': {k: float(v / dJ) for k, v in parts.items()},

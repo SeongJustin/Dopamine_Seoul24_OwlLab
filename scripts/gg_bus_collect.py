@@ -11,15 +11,15 @@
 - --near 및 --per: 대상에서 이 거리(m, GBIS distance) 안의 정류소를 가까운 순으로 --per곳까지만 경유 노선을 물음(미정차 및 경유 표시 정류소는 묻지 않음)
 - --seoul-keep: 서울 밖에 서는 서울 버스 노선 목록 csv(첫 열 노선 이름). 서울 노선은 노선 정보가 없어
   늘 노선 정보를 묻지 않고, 이 목록이 있으면 목록에 없는 서울 노선은 경유 정류소도 받지 않음
-- 호출 수 근사치: 주변 정류소(대상마다 1) + 경유 노선(정류소마다 1) + 새 노선(경기 등은 2, 서울 노선은 노선 정보가 없어 경유 정류소만 1).
-  주변 정류소 및 경유 노선을 받은 뒤 근사치가 --budget을 넘으면 우선이 낮은 대상부터 뺌. 실제 호출(다시 하기 포함)은 --max-calls를 넘지 않음
+- 예상 호출 수: 주변 정류소(대상마다 1) + 경유 노선(정류소마다 1) + 새 노선(경기 등은 2, 서울 노선은 노선 정보가 없어 경유 정류소만 1).
+  주변 정류소 및 경유 노선을 받은 뒤 예상 호출 수가 --budget을 넘으면 우선이 낮은 대상부터 뺌. 실제 호출(다시 하기 포함)은 --max-calls를 넘지 않음
 - --dry: 대상과 설정만 찍고 끝(API를 부르지 않고 키도 읽지 않음). 결과 폴더는 <날짜><suffix>, 요약 메모는 gg_bus_collect_결과<suffix>.txt
-- 경기도 버스정보(GBIS) 공공데이터 API 3종
-  ① 주변 정류소: busstationservice/v2/getBusStationAroundListv2 (x, y, 반경 500m 고정): 남태령역 및 복정역 좌표
+- 경기도 버스정보(GBIS) 공공데이터 API 4종
+  ① 주변 정류소: busstationservice/v2/getBusStationAroundListv2 (x, y, API 반경 500m 고정, --targets 모드는 그 안에서 --near(기본 500m) 안만 씀): 대상 좌표(기본은 남태령역, 복정역)
   ② 정류소 경유 노선: busstationservice/v2/getBusStationViaRouteListv2 (stationId)
   ③ 노선 정보: busrouteservice/v2/getBusRouteInfoItemv2 (routeId): 평일, 토요일, 일요일, 공휴일 기점/종점 첫차 및 막차, 최소 및 최대 배차
   ④ 노선 경유 정류소: busrouteservice/v2/getBusRouteStationListv2 (routeId): 순번, 좌표 및 회차점
-- 호출 수는 약 100회(--test는 남태령 주변 정류소 2곳 및 노선 2개만, 약 7회). 호출 사이 0.5초. 키는 api key.txt의 공공데이터포털 키
+- 호출 수는 기본 모드(--targets 없이 남태령역, 복정역)에서 약 100회(--test는 남태령 주변 정류소 2곳 및 노선 2개만, 약 7회). 호출 사이 0.5초. 키는 api key.txt의 공공데이터포털 키
   (N버스 로거와 같은 방식으로 읽음)이며 화면 및 파일에 남기지 않는다.
 - 결과: 01_원천데이터\\경기버스\\<날짜>\\ (주변정류소.csv, 정류소경유노선.csv, 노선정보.csv, 노선경유정류소.csv, 응답원문.jsonl.gz 및 기록_로그.txt),
   요약: 04_실행파일_메모\\결과메모\\gg_bus_collect_결과.txt
@@ -217,10 +217,10 @@ def main_targets():
     os.makedirs(os.path.dirname(MEMO), exist_ok=True)
     open(MEMO, 'w', encoding='utf-8').write('')
     log(f'=== 경기도 버스 노선 받기(대상 목록): 대상 {len(T)}곳 중 받을 곳 {len(get)}곳, 앞서 받은 정류소 {len(kvia)}, 노선 {len(kroutes)}'
-        f', 정류소 {NEAR:.0f}m 안 {PER}곳까지, 서울 노선 목록 {len(keep) if keep is not None else "없음"}, 근사치 상한 {BUDGET}, 호출 상한 {MAX_CALLS} ===')
+        f', 정류소 {NEAR:.0f}m 안 {PER}곳까지, 서울 노선 목록 {len(keep) if keep is not None else "없음"}, 예상 호출 수 상한 {BUDGET}, 호출 상한 {MAX_CALLS} ===')
     for t in get:
         log(f"   우선 {t['prio']:g} {t['name']} ({t['x']:.6f}, {t['y']:.6f})")
-    log(f'   근사치(받기 전): ① {len(get)} + ② 많아야 {len(get) * PER if PER < 99 else "?"} + 새 노선마다 2(서울 노선 0~1)')
+    log(f'   예상 호출 수(받기 전): ① {len(get)} + ② 많아야 {len(get) * PER if PER < 99 else "?"} + 새 노선마다 2(서울 노선 0~1)')
     if DRY:
         log('(--dry: 부르지 않고 끝)')
         return 0
@@ -260,7 +260,7 @@ def main_targets():
             cand.sort(key=lambda z: z[0])
             pick_st[id(t)] = [(sid, row) for _, sid, row in cand[:PER]]
             log(f"① {t['name']} 500m 안 정류소 {len(rs)}곳 → 경유 노선을 물을 곳 {len(pick_st[id(t)])}곳 ({st})")
-        # ② 경유 노선: 우선 순서로, 새 노선까지 받으면 근사치 상한을 넘는 대상부터 뺌
+        # ② 경유 노선: 우선 순서로, 새 노선까지 받으면 예상 호출 수 상한을 넘는 대상부터 뺌
         via, routes, kept = [], {}, []
         asked = {}
         def need():
@@ -271,7 +271,7 @@ def main_targets():
             new = [sid for sid, _ in pick_st[id(t)] if sid not in asked and sid not in kvia]
             if TRIES + len(new) + need() > BUDGET:
                 status[id(t)] = '예산'
-                log(f"   {t['name']}: 경유 노선 {len(new)}회 + 받을 노선 {need()}회면 근사치 {TRIES + len(new) + need()}회 > {BUDGET}: 여기서부터 뺌")
+                log(f"   {t['name']}: 경유 노선 {len(new)}회 + 받을 노선 {need()}회면 예상 {TRIES + len(new) + need()}회 > {BUDGET}: 여기서부터 뺌")
                 break
             for sid, row in pick_st[id(t)]:
                 if sid in asked or sid in kvia:
@@ -291,7 +291,7 @@ def main_targets():
             more = sum(cost(m) for m in add.values())
             if TRIES + need() + more > BUDGET:
                 status[id(t)] = '예산'
-                log(f"   {t['name']}: 새 노선 {len(add)}개({more}회)까지 받으면 근사치 {TRIES + need() + more}회 > {BUDGET}: 여기서부터 뺌")
+                log(f"   {t['name']}: 새 노선 {len(add)}개({more}회)까지 받으면 예상 {TRIES + need() + more}회 > {BUDGET}: 여기서부터 뺌")
                 break
             routes.update(add)
             kept.append(t)

@@ -214,7 +214,7 @@ def insert_greedy(net, plan, budget, blocked, cap_ok, allow_short=False, len_cap
 #   계획은 기본 OD로만(OPT2_ODSFX가 있으면 --eval-only만). 계획 파일: <OPT2_DATA>/scen_v6_<tag>_<안>_<밤>.json(전 구간) + short_<tag>_<안>_<밤>.json
 #   --base(기본 base = 현행): A = scen_v6_<안>_<밤>(예: 최종 안). 빼기(B), 다시 넣기(C, D), 종점별 차량 상한 및 난수 짝을 이 안에서 시작.
 #     승객 도착 창(win_scen)과 갈아타기 확률(prepare_xfer)은 늘 현행 시간표(수요 모형: 최종 안 평가와 같음). 짝 운행 출발 변동은
-#     노선별 eval_v6.dep_map(std: 현행과 같은 노선만 남은 몫, 나머지 1.1분), 새 운행은 1.1분. 거점 기다리기는 넣지 않음(simulate_short에 없음).
+#     노선별 eval_v6.dep_map(std: 현행과 같은 노선만 잔여 변동분, 나머지 1.1분), 새 운행은 1.1분. 거점 기다리기는 넣지 않음(simulate_short에 없음).
 #     운행별 승차 표가 없으면 policy_trim ①과 같은 평가(sim_v1, 기다리기 없음, k 0.25 및 난수 5000번대 40밤)로 재서
 #     <OPT2_DATA>/policy_short_trips_<안>_<밤>.csv에 씀(--trips-base를 주면 그 경로)
 import argparse, json, time
@@ -349,7 +349,7 @@ def _init(nt, k, tag, names, od, recog, elig_full, pj, mask_of, base_name='base'
     X = sim_v1.prepare_xfer(net, f"{o.D}/xfer_{nt}.csv", base, noise_k=k, dep_sd=sig_b, route_rng=True, dwell=(0.0, 0.0, 0.0),
                             win_scen=base, walk_max=15.0)                      # policy_trim._init과 같은 설정
     A = base if base_name == 'base' else eval_v6.load(f'scen_v6_{base_name}_{nt}')     # 안 'base'(A) 및 난수 짝의 기준
-    dsb = sig_b if base_name == 'base' else eval_v6.dep_map(A, base, sig, sig_b)       # 짝 운행 출발 변동(현행 = 남은 몫, 다른 안 = 노선별 std)
+    dsb = sig_b if base_name == 'base' else eval_v6.dep_map(A, base, sig, sig_b)       # 짝 운행 출발 변동(현행 = 잔여 변동분, 다른 안 = 노선별 std)
     plans = {nm: (ss.runs_from_scen(net, A) if nm == 'base' else load_plan(net, tag, nm, nt)) for nm in names}
     masks = {qq: served_mask(net, plans[dn]) for qq, dn in mask_of.items()}
     GW.update(net=net, base=A, today=base, dsb=dsb, X=X, sig=sig, sig_b=sig_b, k=k, plans=plans, recog=recog, elig_full=elig_full, pj=pj,

@@ -4,7 +4,7 @@
 입력: <OPT2_LOGS 운행일>/card_cross_final_{cy12,cm2512,mol}_{wd,he}_{A..E}.md (card_cross.py 출력: 표 '| 수요 | k | 안 | ΔJ_user − 현행 | ΔJ_user − 지금 최종 안 |')
 출력: 같은 폴더 card_cross_종합.md 및 card_cross_종합.csv
 - 다시 찾은 안마다 받는 수요 여러 개에서 '그 안 − 지금 최종 안 첫째'(같은 밤 짝 차이 ± se)를 모으고,
-  2 se 넘게 좋음(−) / 나쁨(+) / 그 안 개수, 차이 평균, 현행 대비 이득에서 차지하는 몫(%)을 셈.
+  2 se 넘게 좋음(−) / 나쁨(+) / 그 안 개수, 차이 평균, 현행 대비 이득에서 차지하는 비중(%)을 셈.
 """
 import glob, os, re
 import pandas as pd

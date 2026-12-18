@@ -6,9 +6,9 @@
 만드는 것(<OPT2_DATA>):
     od_cm<YYYYMM>_<밤 유형>.npz   그 달 수요: 평가는 OPT2_ODSFX=_cm<YYYYMM>
     od_cy12_<밤 유형>.npz          --y12 달들의 평균(한 해): 평가는 OPT2_ODSFX=_cy12
-    od_cm_meta.json                달마다 쓴 밤, 뺀 밤, 맞춘 승차 몫 및 IPF 오차
+    od_cm_meta.json                달마다 쓴 밤, 뺀 밤, 맞춘 승차 비율 및 IPF 오차
     승차율 lam(정류소 × 시)과 승차는 카드 승차로, 내릴 곳은 기준 수요(8~10월 od_<밤 유형>)의 OD를 씨앗으로 카드 승차 및 하차에 IPF로 맞춘다.
-    카드에 안 맞은 정류소는 씨앗의 몫을 쓴다. L, Lhat 및 runs는 씨앗 것을 그대로 둔다(평가기는 쓰지 않음).
+    카드에 안 맞은 정류소는 초기 행렬의 비율을 쓴다. L, Lhat 및 runs는 씨앗 것을 그대로 둔다(평가기는 쓰지 않음).
 밤: 달 안의 저녁 날짜 d = 파일 d의 23 및 00~03시 + 파일 d+1의 04~06시(평가기 시간 23~05시만 씀).
     밤 유형은 prep_nov.night_type(다음 날이 토, 일 또는 공휴일이면 휴일전날), 공휴일은 딥러닝 패널 달력(prep_month.panel_holidays).
     d+1 파일이 없거나, 승차 합이 그 달 같은 유형 밤의 가운데 값의 절반 미만인 밤은 뺀다.
@@ -171,7 +171,7 @@ def build(R, s, nn, okseq, sfx):
             B0 = lam0.sum(1)
             fb = lam[ok].sum() / max(B0[ok].sum(), 1e-9)
             fa = alight[ok].sum() / max(A0[ok].sum(), 1e-9)
-            lam[~ok] = lam0[~ok] * fb                               # 안 맞은 정류소: 씨앗 몫
+            lam[~ok] = lam0[~ok] * fb                               # 안 맞은 정류소: 초기 행렬 비율
             alight[~ok] = A0[~ok] * fa
             dead = (OD0.sum(1) <= 0) & (lam.sum(1) > 0)              # 씨앗에 내릴 곳이 없는 정류소는 태우지 않음
             lost = float(lam[dead].sum() / max(lam.sum(), 1e-9))

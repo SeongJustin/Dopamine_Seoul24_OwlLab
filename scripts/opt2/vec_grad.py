@@ -6,7 +6,7 @@
   - 움직이는 변수: 정류소 어디서든 첫차나 막차가 아닌 운행의 출발 시각(첫차 및 막차 운행은 시간대 조건 때문에 고정)
   - 거점 기다리기 H는 시작 값 그대로(기울기 단계 뒤에 vec_joint 국소 탐색으로 이어 다듬을 수 있음)
   - 목적식 및 제약(벌점)은 vec_joint.evaluate와 똑같음
-사용: python vec_grad.py <평일|휴일전날|he|wd> [시작 안=tt] [시간(시)=1] [난수 S=32] [장치=gpu|cpu] [국소 탐색으로 이어 갈 몫=0.0] [--hmax 분]
+사용: python vec_grad.py <평일|휴일전날|he|wd> [시작 안=tt] [시간(시)=1] [난수 S=32] [장치=gpu|cpu] [국소 탐색으로 이어 갈 비율=0.0] [--hmax 분]
   --hmax 5: 이어 가는 국소 탐색의 거점 최대 기다림 상한(기본 10). 10보다 작으면 결과 및 기록 이름 꼬리표에 _h<분>을 더함
 결과: data/scen_v6_jointg_<시작 안>_<밤>.json, data/holds_jointg_<시작 안>_<밤>.json, 기록 joint_grad_<시작 안>_<밤>.txt
 이어 돌기: OPT2_RESUME=1이면, 끊겼던 같은 실행의
@@ -305,7 +305,7 @@ if __name__ == '__main__':
     p1_left = hours * (1 - ls_share) - prev_h
     if phase == 1 and (not rs or p1_left > 0.02):
         t0, H = search_grad(vn, p1_left, S, seed=GSEED + 100 * runs, log=log, save=save_, t0=init_t0, H=H_init)
-    else:                                              # 이어 돌기: 경사하강 몫을 이미 다 씀
+    else:                                              # 이어 돌기: 경사하강 할당분을 이미 다 씀
         t0, H = init_t0, H_init
     phase = 2
     if RESUME:

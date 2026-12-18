@@ -43,7 +43,7 @@ def n_stops():
 
 
 def sibling_header(z, info, col, ncol):
-    """같은 zip 안 다른 CSV의 머리줄 중 col이 있고 열 수가 같은 것(깨진 머리줄 대신 씀)"""
+    """같은 zip 안 다른 CSV의 헤더 행 중 col이 있고 열 수가 같은 것(깨진 헤더 행 대신 씀)"""
     for o in z.infolist():
         if o.filename == info.filename or not o.filename.lower().endswith('.csv'):
             continue
@@ -57,9 +57,9 @@ def sibling_header(z, info, col, ncol):
 
 def read_member(z, info, key, col, keep):
     """2022~2023 원자료의 세 가지 꼴을 다룸
-      ① 머리줄 글자가 '?'로 깨짐 → 같은 zip 다른 파일 머리줄(열 수가 같은 것)로 바꿈. 다만 파일이 같은 zip 다른 파일 크기의 절반보다 작으면
+      ① 헤더 행 글자가 '?'로 깨짐 → 같은 zip 다른 파일 헤더 행(열 수가 같은 것)로 바꿈. 다만 파일이 같은 zip 다른 파일 크기의 절반보다 작으면
          잘린 내보내기로 보고 건너뜀(운행 2023.01.02-01.08: 9MB, 1월 8일 하루뿐, 보통은 78MB)
-      ② 줄 끝에 열이 더 붙음(구간시간 2022-04-05~: 머리줄 31열, 줄 33열, 뒤 두 칸은 날짜) → 앞 열만 씀(머리줄 열 수로 자름)
+      ② 줄 끝에 열이 더 붙음(구간시간 2022-04-05~: 헤더 행 31열, 줄 33열, 뒤 두 칸은 날짜) → 앞 열만 씀(헤더 행 열 수로 자름)
       ③ 두 줄이 붙음(재차 2022-06: 30열 → 59열) → ②와 같이 앞 열만 씀(붙은 뒷줄 하나는 잃음)
     ②③은 C 파서가 멈추면 그 파일만 python 파서로 다시 읽음"""
     try:
@@ -97,7 +97,7 @@ _QF = re.compile(r'^"[^"]*"$|^$')
 
 
 def _clean_text(text, ncol, cnt):
-    """머리줄은 그대로, 나머지 줄은 앞 ncol열이 모두 '"…"' 또는 빈칸인 줄만 남김(넘는 열은 자름)"""
+    """헤더 행은 그대로, 나머지 줄은 앞 ncol열이 모두 '"…"' 또는 빈칸인 줄만 남김(넘는 열은 자름)"""
     lines = text.split('\n')
     out = [lines[0].rstrip('\r')]
     for ln in lines[1:]:
@@ -124,7 +124,7 @@ def _scan(z, info, col, keep, raw_fix=None, **kw):
         for ch in pd.read_csv(tx, dtype=str, chunksize=400_000, **kw):
             # 2022~2023 일부 CSV는 맨 앞에 깨진 BOM('?')이 있어 첫 열 이름이 '?"기준_날짜"'가 됨 → 열 이름 다듬기
             ch.columns = [c.lstrip('﻿?').strip('"').strip() for c in ch.columns]
-            if col not in ch.columns:                                   # ① 머리줄이 깨짐
+            if col not in ch.columns:                                   # ① 헤더 행이 깨짐
                 ref = sibling_header(z, info, col, len(ch.columns))
                 if ref is None:
                     raise KeyError(f'{info.filename}: {col} 열 없음, 같은 꼴의 다른 머리줄도 없음 ({list(ch.columns)[:4]})')

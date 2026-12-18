@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""R2(인구 v2): RL 및 진화 계획도 민감도 설정(cross와 같은 방법)으로 다시 재서, 최대 후회 결정에 넣으면 최종안이 바뀌는지
+"""R2(인구 v2): RL 및 진화 계획도 민감도 설정(cross와 같은 방법)으로 다시 평가해, 최대 후회 결정에 넣으면 최종안이 바뀌는지
 - RL 계획: out/rl_op_p2*/rl_결과.json의 예산별 'routes'(정책+진화 최고). 현행 노선 배차는 그대로(n0): rr_rl._value와 같음
-- 같은 노선 집합은 하나로 묶음(찾은 씨앗 수 및 설정 묶음을 적음)
-- 설정마다 rr_eval5_sens.setup(설정, 보정 파일)로 V와 '모든 설정에서 새 노선 배차 40분 이하'(plan_ok)를 잼: cross 단계와 같은 계산
+- 같은 노선 집합은 하나로 묶음(찾은 시드 수, 설정 묶음을 적음)
+- 설정마다 rr_eval5_sens.setup(설정, 보정 파일)로 V와 '모든 설정에서 새 노선 배차 40분 이하'(plan_ok)를 평가: cross 단계와 같은 계산
 - 기존 cross_<설정>.json의 계획(main 및 설정별 계획)과 합쳐 후회 = (V − 그 설정 및 예산에서 쓸 수 있는 계획의 최소 V) / 최소 V × 100
   → 예산마다 최대 후회 순위. decide_final.json의 최종안과 견줌(결정 규칙은 그대로: 이 표는 '넣었다면'을 보는 확인)
 - 결과: <outdir>/rl_cross<tag>.csv(설정 × 계획) 및 rl_decide<tag>.md
@@ -68,7 +68,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pat', default='rl_op_p2*', help='out/ 아래 RL 폴더 이름 틀')
     ap.add_argument('--settings', default='', help='쉼표(비우면 결정 규칙의 설정 모두)')
-    ap.add_argument('--limit', type=int, default=0, help='시험용: 예산마다 RL 득이 큰 계획 몇 개만')
+    ap.add_argument('--limit', type=int, default=0, help='시험용: 예산마다 RL 편익이 큰 계획 몇 개만')
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--outdir', default='')
     ap.add_argument('--tag', default='')
@@ -134,12 +134,12 @@ def main():
     nm_of = lambda c: f"{byc[c]['A_nm']}↔{byc[c]['B_nm']}"
     finf = os.path.join(S.D['sens'], 'decide_final.json')
     fin = json.load(open(finf, encoding='utf-8')) if os.path.exists(finf) else {}
-    L = [f'# R2 v2: RL 및 진화 계획을 민감도 설정으로 다시 잼({time.strftime("%Y-%m-%d %H:%M")})', '',
+    L = [f'# R2 v2: RL 및 진화 계획을 민감도 설정으로 다시 평가({time.strftime("%Y-%m-%d %H:%M")})', '',
          f'- 설정 {len(sets)}개: {", ".join(sets)}. RL 폴더 `{a.pat}` 결과 {len(rows)}줄 → 서로 다른 계획 {len(plans)}개'
          + (f'(결과 없는 폴더 {len(skipped)}개: {", ".join(skipped[:8])}{" …" if len(skipped) > 8 else ""})' if skipped else '') + '.',
          '- 후회 = 그 설정과 예산에서 모든 설정 배차 40분 이하인 계획(기존 cross 계획 + RL 계획) 가운데 가장 작은 V보다 큰 정도(%). '
          '결정 규칙(decide)은 바꾸지 않음: 이 표는 RL 계획을 넣었다면 최대 후회 순위가 어떻게 되는지 보는 확인.',
-         '- RL 득은 기본 설정, 같은 인구 표본점에서 찾은 값(표본 안)이라 기본 설정 이득은 위로 치우칠 수 있음.', '']
+         '- RL 편익은 기본 설정, 같은 인구 표본점에서 찾은 값(표본 안)이라 기본 설정 편익은 위로 치우칠 수 있음.', '']
     for B in sorted(R.budget.unique()):
         mb = M[(M.budget == B) & M.ok_all]
         mx = mb.groupby(['key', 'src']).regret_pct.max().rename('max_regret').reset_index()
@@ -148,7 +148,7 @@ def main():
         mx = mx.sort_values('max_regret')
         fsrc = (fin.get(str(int(B))) or {}).get('src', '')
         L += [f'## +{int(B)}대, 결정 규칙의 최종안: {fsrc or "?"}', '',
-              '| 순위 | 계획 | 출처 | 최대 후회(%) | 기본 설정 이득(%) | 찾은 씨앗 | 노선 |', '|---|---|---|---|---|---|---|']
+              '| 순위 | 계획 | 출처 | 최대 후회(%) | 기본 설정 편익(%) | 찾은 시드 | 노선 |', '|---|---|---|---|---|---|---|']
         for i, r in enumerate(mx.head(12).itertuples(), 1):
             if r.src == 'rl':
                 p = info[r.key]

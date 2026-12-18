@@ -1,29 +1,29 @@
 # -*- coding: utf-8 -*-
-"""몫 바꾸기: 최적화 효과(분)를 01~04시 대중교통 몫(%p)으로
+"""분담률 환산: 최적화 효과(분)를 01~04시 대중교통 분담률(%p)으로
 무엇을: 시간표, 거점 기다리기, 운행 늘리기, 새 노선 R2 v2, 막차계산기의 효과를 연구 문헌의 수요 탄력성 범위(낮음, 가운데 및 높음)로
-'대중교통으로 옮겨 오는 하룻밤 이동 수'와 '01~04시 대중교통 몫(%p)'으로 바꾸고, 현재 몫에서 다리 끝까지의 다리그림을 그림.
---target을 주면 그 몫까지 남는 몫(이 스크립트가 계산하지 않은 몫)도 따로 셈(주지 않으면 셈하지 않음).
+'대중교통으로 옮겨 오는 하룻밤 이동 수'와 '01~04시 대중교통 분담률(%p)'으로 바꾸고, 현재 분담률에서 다리 끝까지의 다리그림을 그림.
+--target을 주면 그 분담률까지 남는 차이(이 스크립트가 계산하지 않은 부분)도 따로 셈(주지 않으면 셈하지 않음).
 
 읽는 것(모두 결과 파일):
   02_가공데이터/심야수요_공백/요약.csv: 수단별 밤 평균 이동(500m, 정상 달, 120분 이하 및 2km 이상)
   04_실행파일_메모/결과메모/2단계_최적화_운행일/joint_validate_*.csv: 시간표 + 거점 기다리기(차량 그대로) 안 가운데 J_user가 가장 작은 것
   04_실행파일_메모/결과메모/2단계_최적화_운행일/eval_v6_<밤>_k0.25.csv: 시간표만, 운행 +40시간 및 목표 우선 확장(약 +200시간)
-  02_가공데이터/2단계_노선재설계/out/eval5_op_p2/metrics.csv: 새 노선 R2 v2(기본 설정, final 및 예산별) 일반화 시간 줄어든 몫
+  02_가공데이터/2단계_노선재설계/out/eval5_op_p2/metrics.csv: 새 노선 R2 v2(기본 설정, final 및 예산별) 일반화 시간 감소율
   01_원천데이터/국토부_교통카드/국토부_경유정류장이용량_N노선_*.csv: N버스 카드 승차(처음 한 번 → 02_가공데이터/비용_운영/N버스_밤승차_시간대.csv)
 나오는 것(같은 이름의 앞 결과는 _이전판/몫바꾸기_이전판/으로 옮겨 둠):
   03_결과물/3단계_막차계산기/data/share_bridge.json  (콘솔 '수단분담률' 탭)
   04_실행파일_메모/결과메모/2단계_최적화/몫바꾸기_다리.md 및 몫바꾸기_다리그림.png
-돌리기(numpy, pandas 및 matplotlib): PYTHONUTF8=1 python scripts/opt2/share_bridge.py [--target <몫 %>] [--r2-budget 10] [--window 01~04시]
+돌리기(numpy, pandas 및 matplotlib): PYTHONUTF8=1 python scripts/opt2/share_bridge.py [--target <분담률 %>] [--r2-budget 10] [--window 01~04시]
 
 셈(레버마다 낮음, 가운데 및 높음 세 값, 합의 범위는 레버끼리 같은 쪽으로 움직인다고 보고 그대로 더함: 넓게 잡은 범위):
   기다림이 줄어드는 레버  r = ε × (줄어든 기다림 / 현재 기다림). 기다림은 직결 이동이면 첫 기다림, 환승 1회 이동이면 첫 기다림 + 갈아탈 때 기다림
                           + 시뮬레이터에서 막차 놓침(stranded)이 줄어든 사람 수는 그대로 더함
-  새 노선 R2 v2           r = ε_GC × (줄어든 일반화 시간 몫)
+  새 노선 R2 v2           r = ε_GC × (일반화 시간 감소율)
   막차계산기              r = 실시간 도착 정보 효과(유사 사례)
-  옮겨 오는 이동 = r × 지금 N버스 이용(몫 창 시간대의 카드 승차 하루 평균: 기다림 레버는 OD의 직결과 환승 1회 비율로 나눔)
-  몫(%p) = 옮겨 오는 이동 / 모든 수단 이동 × 100 (늘어난 만큼 차량 및 택시에서 옮겨 온다고 봄)
-  탄력성은 그 서비스를 지금 쓰는 사람에게 곱함: 01~04시 OD 대중교통 이동은 04시대 일반버스 첫차 및 01시 지하철 막차 몫이 들어 있어
-  N버스 승차의 2배가 넘으므로 레버의 바탕으로 쓰지 않음(몫의 분모 및 지금 몫에만 씀).
+  옮겨 오는 이동 = r × 지금 N버스 이용(분담률 창 시간대의 카드 승차 하루 평균: 기다림 레버는 OD의 직결과 환승 1회 비율로 나눔)
+  분담률(%p) = 옮겨 오는 이동 / 모든 수단 이동 × 100 (늘어난 만큼 차량 및 택시에서 옮겨 온다고 봄)
+  탄력성은 그 서비스를 지금 쓰는 사람에게 곱함: 01~04시 OD 대중교통 이동은 04시대 일반버스 첫차 및 01시 지하철 막차 이용분이 들어 있어
+  N버스 승차의 2배가 넘으므로 레버의 바탕으로 쓰지 않음(분담률의 분모 및 지금 분담률에만 씀).
 묶음: 레버 및 대안을 합친 세 묶음(BUNDLES)의 다리 끝도 같이 냄. 비용은 fare_offset.py가 같은 묶음으로 셈.
 """
 import argparse
@@ -53,7 +53,7 @@ D_CARD = os.path.join(ROOT, '01_원천데이터', '국토부_교통카드')
 P_HOUR = os.path.join(ROOT, '02_가공데이터', '비용_운영', 'N버스_밤승차_시간대.csv')
 CARD_FROM, CARD_TO = '20251101', '20261031'          # 최근 1년(fare_offset.py와 같게)
 # 셈 방식
-# (1) 카드 '승차'를 '통행'으로: 갈아타면 승차가 두 번 잡히므로 STCIS 01~04시 환승 통행 몫 x로 승차 ÷ (1 + x) = 통행(fare_offset.py와 같은 파일)
+# (1) 카드 '승차'를 '통행'으로: 갈아타면 승차가 두 번 잡히므로 STCIS 01~04시 환승 통행 비율 x로 승차 ÷ (1 + x) = 통행(fare_offset.py와 같은 파일)
 P_STCIS = os.path.join(ROOT, '01_원천데이터', 'STCIS', 'STCIS_시군구_시간대_환승통행·수단통행_20261114.csv')
 # (2) 레버 1은 최종 안으로 고정(--auto-best면 joint_validate 안 가운데 J_user가 가장 작은 것을 스스로 고름)
 #     변화량 = 최종 안 시간표(scen_grid_final_big2_*_nights.csv, 8,000밤, ds 1.0의 안 − 현행) + 거점 기다리기(hold_holdout R1 − none), k 0.25 및 0.5 평균
@@ -67,7 +67,7 @@ FINAL = {
 }
 KS_FINAL = (0.25, 0.5)
 # (3) 새 노선 R2: 이득의 대부분이 '지금 N버스로 못 가는 OD'에서 나오므로 대상을 나눠 탄력성을 곱함(scripts/check/r2_retarget.py가 만든 표)
-#     지금 이어진 OD의 일반화 시간 변화율 × 지금 N버스 통행 + 새로 이어지는 OD의 변화율 × 그 OD의 대중교통 이동(01~03시 → 몫 창으로 늘림)
+#     지금 이어진 OD의 일반화 시간 변화율 × 지금 N버스 통행 + 새로 이어지는 OD의 변화율 × 그 OD의 대중교통 이동(01~03시 → 분담률 창으로 늘림)
 P_R2T = os.path.join(ROOT, '02_가공데이터', '2단계_노선재설계', 'out', 'eval5_op_p2', 'r2_target.json')
 NIGHT_H = ('23', '00', '01', '02', '03', '04', '05')
 
@@ -113,7 +113,7 @@ def wk(d):
 
 
 def nbus_rides(window, remake=False):
-    """N버스 카드 승차(최근 1년, 날마다) 시간대별 하루 평균 → 몫 창 시간대(예: 01~04시)와 밤 전체(23~05시) 합.
+    """N버스 카드 승차(최근 1년, 날마다) 시간대별 하루 평균 → 분담률 창 시간대(예: 01~04시)와 밤 전체(23~05시) 합.
     원자료는 한 번만 읽고 날짜 및 시간대별 합만 남김(P_HOUR)"""
     if remake or not os.path.exists(P_HOUR):
         rows = []
@@ -139,7 +139,7 @@ def nbus_rides(window, remake=False):
 
 
 def stcis_xfer():
-    """STCIS 01~04시 환승 통행 몫(서울 25개 구 합) → 통행 1건당 승차 수 bpt = 1 + 몫(환승 1번으로 봄)"""
+    """STCIS 01~04시 환승 통행 비율(서울 25개 구 합) → 통행 1건당 승차 수 bpt = 1 + 비율(환승 1번으로 봄)"""
     s = pd.read_csv(P_STCIS, encoding='utf-8-sig')
     s = s[s['시간대'] != '전체'].copy()
     s['h'] = s['시간대'].astype(int)
@@ -184,10 +184,10 @@ def r2_target(budget):
 
 
 def r2_trips(M, r, t, eps):
-    """새 노선 레버의 옮겨 오는 이동(낮음, 가운데 및 높음). t = r2_target 값(None이면 근사 셈: 전체 일반화 시간 몫 × 지금 N버스 통행)"""
+    """새 노선 레버의 옮겨 오는 이동(낮음, 가운데 및 높음). t = r2_target 값(None이면 근사 셈: 전체 일반화 시간 감소율 × 지금 N버스 통행)"""
     if t is None:
         return {lv: eps[lv] * r['gain_pct'] / 100.0 * M['use'] for lv in LV}, None
-    win = M['rides']['window'] / M['rides']['w0103']                      # 01~03시 → 몫 창(01~04시) 카드 승차 비
+    win = M['rides']['window'] / M['rides']['w0103']                      # 01~03시 → 분담률 창(01~04시) 카드 승차 비
     a = t['pct_srv_T'] / 100.0 * M['use']                                  # 지금 N버스로 가는 OD: 지금 통행에
     b = t['pct_new_T'] / 100.0 * t['newconn_T'] * win                      # 새로 이어지는 OD: 그 OD의 대중교통 이동에
     return ({lv: eps[lv] * (a + b) for lv in LV},
@@ -334,7 +334,7 @@ def main():
     use = M['use']
     W_APPLY = (f'지금 N버스 이용({a.window} 카드 승차 하루 평균 {M["use_b"]:,.0f}건 ÷ 통행 1건당 승차 {M["bpt"]:.3f}(STCIS 환승 몫) = '
                f'{use:,.0f}통행, 직결과 환승 1회 비율로 나눔)')
-    stw = lambda per: -wk({n: per[n]['dSt'] for n in NIGHTS})        # 막차 놓침이 준 몫(탄력성과 상관없이 그대로 더하는 몫)
+    stw = lambda per: -wk({n: per[n]['dSt'] for n in NIGHTS})        # 막차 놓침이 준 기여분(탄력성과 상관없이 그대로 더하는 분)
 
     levers = []
     # 1) 시간표 + 거점 기다리기(차량 그대로)
@@ -350,7 +350,7 @@ def main():
                    'what': {'첫 기다림(분)': wk({n: JB[n]['dW1'] for n in NIGHTS}), '갈아탈 때 기다림(분)': wk({n: JB[n]['dWx'] for n in NIGHTS}),
                             '막차 놓침(명/밤)': wk({n: JB[n]['dSt'] for n in NIGHTS})},
                    'basis': basis1, 'eps': 'EPS_W', 'applies': W_APPLY, 'fixed': {lv: stw(per) for lv in LV}, 'stranded': stw(per)})
-    # 2) 운행 +40시간(시간표만 안 위에 더한 몫)
+    # 2) 운행 +40시간(시간표만 안 위에 더한 증가분)
     per = tt_per(EV, 'add40', JB)
     bh = wk({nt: float(EV[nt].loc['bus_hours', 'add40'] - EV[nt].loc['bus_hours', 'tt']) for nt in NIGHTS})
     bh0 = wk({nt: float(EV[nt].loc['bus_hours', 'tt']) for nt in NIGHTS})
@@ -388,7 +388,7 @@ def main():
     after = {lv: (M['T'] + tot[lv]) / M['all'] * 100.0 for lv in LV}
     gap = None if a.target is None else {lv: max(0.0, a.target - after[lv]) for lv in LV}
 
-    # 민감도: 막차 놓침을 더하지 않음 / 통행 1건당 승차를 생활이동 OD 갈래(1 + 환승 1회 몫)로 / 새 이용이 모두 새로 생긴 이동
+    # 민감도: 막차 놓침을 더하지 않음 / 통행 1건당 승차를 생활이동 OD 갈래(1 + 환승 1회 비율)로 / 새 이용이 모두 새로 생긴 이동
     st_all = sum(L.get('stranded', 0.0) for L in levers)
     t_nst = {lv: tot[lv] - st_all for lv in LV}
     bpt_od = 1.0 + M['p_x1']
@@ -423,7 +423,7 @@ def main():
         alts.append({'id': f'r2_{int(b)}', 'name': f'새 노선 R2 v2 +{r["veh"]}대(+{int(a.r2_budget)}대 대신)', 'gain_pct': r['gain_pct'], 'trips': t,
                      'pp': {lv: t[lv] / M['all'] * 100.0 for lv in LV}})
 
-    # 묶음(레버 및 대안을 합침: 겹치는 몫은 빼지 않음)
+    # 묶음(레버 및 대안을 합침: 겹치는 부분은 빼지 않음)
     part = {L['id']: L for L in levers} | {x['id']: x for x in alts}
     bundles = []
     for bid, nm, ids in BUNDLES:
@@ -449,7 +449,7 @@ def main():
                   f'탄력성은 지금 N버스 이용을 통행으로 바꾼 값({a.window} 카드 승차 하루 평균 {M["use_b"]:,.0f}건 ÷ {M["bpt"]:.2f} = {use:,.0f}통행)에 곱했습니다. '
                   '새 노선은 지금 이어진 OD와 새로 이어지는 OD를 나눠 셉니다. '
                   f'몫의 바탕은 {a.window}, 2km 이상, 120분 이하, 정류소 500m, 정상 달 밤 평균(생활이동 OD)입니다.')}
-    if a.target is not None:                                     # 견줄 몫을 준 때만 그 값들을 더함
+    if a.target is not None:                                     # 비교할 분담률을 준 때만 그 값들을 더함
         J.update(target=a.target, need=need, gap=gap)
     for p in (OUT_JSON, OUT_MD, OUT_PNG):
         backup(p)
@@ -615,7 +615,7 @@ def draw_png(J):
     C_TOT, C_LEV, C_GAP = '#8c8c8c', '#257de0', '#f47230'
     INK, MUTE = '#191919', '#666666'
     B = J['base']['share']
-    HT = 'target' in J                                             # 견줄 몫을 준 때만 남는 몫 및 견줄 몫 막대를 그림
+    HT = 'target' in J                                             # 비교할 분담률을 준 때만 남는 차이 및 비교 분담률 막대를 그림
     names = ['현재'] + [x['name'].replace('(', '\n(') for x in J['levers']] + ['다리 끝'] + (['남는 몫\n(수요 쪽 대책)', f'{J["target"]:.0f}%'] if HT else [])
     fig, ax = plt.subplots(figsize=(11.5, 5.8), dpi=200)
     run = B

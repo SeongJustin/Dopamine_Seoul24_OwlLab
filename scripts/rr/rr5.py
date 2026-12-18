@@ -37,7 +37,7 @@ LOOP_M = 300.0                         # 같은 방향으로 300m 넘게 겹치�
 SAME_M, SAME_SHARE, DIV_MAX = 150.0, 0.8, 500.0
 CIRC_MAX = 1.25
 STEP = 25.0
-TWIN_M = 80.0                          # 반대 방향 도로선 80m 안 몫(참고 지표)
+TWIN_M = 80.0                          # 반대 방향 도로선 80m 안 비율(참고 지표)
 REV_PEN = 10.0                         # 같은 길로 되돌아올 수 없는 구간: 가는 길 비용 × 10
 
 
@@ -157,7 +157,7 @@ class Net5:
         self.use_new_pturn = False                      # 새 P턴(정류소 사이 버스 구간만으로 블록 돌기)은 찾기 어려워(표본 10%만) 쓰지 않음
 
     def _twin(self, r=TWIN_M):
-        """구간 도로선 길이 중 반대 방향(방향 차 > 135°) 다른 구간 도로선이 r 안에 있는 몫: 양방향 버스길인지"""
+        """구간 도로선 길이 중 반대 방향(방향 차 > 135°) 다른 구간 도로선이 r 안에 있는 비율: 양방향 버스길인지"""
         pts, hd, own = [], [], []
         for k, P in enumerate(self.geo):
             if len(P) < 2:
@@ -565,7 +565,7 @@ def loops(Q, t, skip, near=40.0, gap=BT_GAP):
 
 
 def same_road(Qa, ta, Qb, tb, skip):
-    """Qa 점 중 제외(skip) 밖 길이에서 'Qb 중 반대 방향(90° 넘게) 점이 SAME_M 안에 있는' 몫,
+    """Qa 점 중 제외(skip) 밖 길이에서 'Qb 중 반대 방향(90° 넘게) 점이 SAME_M 안에 있는' 비율,
     그리고 그렇지 않은 연속 길이의 최댓값. 같은 방향으로 겹치는 것(고리를 한 방향으로 두 번)은 같은 길로 치지 않음."""
     m = ~np.asarray(skip, bool)
     if m.sum() < 2:

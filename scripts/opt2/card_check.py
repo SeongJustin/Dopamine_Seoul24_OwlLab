@@ -156,7 +156,7 @@ def cmp():
     c = c.groupby(['route', 'our_seq', 'ntype', 'hour'], as_index=False)[['ride_nope', 'goff_nope', 'avg_scdtm_nope']].sum()
     c6 = c.copy()
     th = pd.read_parquet(os.path.join(D, 'stop_hour.parquet'))
-    c = c[c['hour'].isin(sorted(th['hour'].unique()))]                 # 수요와 같은 시간 창(06시는 시간 몫 표에만)
+    c = c[c['hour'].isin(sorted(th['hour'].unique()))]                 # 수요와 같은 시간 창(06시는 시간대 비중 표에만)
     md = [f'# 국토부 교통카드와 평가기 수요 견주기: 2026년 8~10월 밤(운행일 규칙), {time.strftime("%Y-%m-%d %H:%M")}', '',
           '- 카드 = 국토부 경유 정류장 이용량(승차 ride, 하차 goff)과 재차인원, 우리 순번에 맞은 정류소만. 밤 평균(같은 밤 목록).',
           '- TOPIS = 수요를 만든 승차, 재차(stop_hour.parquet). 평가기 = od_<밤 유형>.npz의 정류소별 승차 B, 하차 A(IPF 결과).',
@@ -294,8 +294,8 @@ def loadcmp():
 #       jw_sum, jw_n               재차 × 그날 그 칸을 지난 횟수(혼잡도 줄 수)의 합 및 지난 횟수 합 → 지남 무게 평균 = jw_sum ÷ jw_n
 #       cg_sum, cg_sq, cg_n       혼잡도(cgst) 합, 제곱합 및 지난 횟수
 #       jae_mean, jae_wmean 및 cg_mean  위에서 낸 평균(편의)
-#   card_load_v2_cgst_hist.parquet  달, 노선, 밤 유형, 시 및 cgst 값 → 지난 횟수(n)  (50 및 70명 넘는 몫을 내는 데 씀)
-#   card_load_v2_nights.csv     밤마다 유형, 승차 합, 재차 기록 수, 혼잡도 지난 횟수, 맞은 몫 및 쓴 것/뺀 까닭
+#   card_load_v2_cgst_hist.parquet  달, 노선, 밤 유형, 시 및 cgst 값 → 지난 횟수(n)  (50 및 70명 넘는 비율을 내는 데 씀)
+#   card_load_v2_nights.csv     밤마다 유형, 승차 합, 재차 기록 수, 혼잡도 지난 횟수, 맞은 비율 및 쓴 것/뺀 까닭
 #   card_load_v2_seqmap.parquet 달마다 맞춤표(ym, 노선, 노선 ID, 순번 및 이름 → 우리 순번)
 #   card_load_v2_night_route.parquet  밤 × 노선 합(쓴 밤만): ride, goff, jw_sum, jw_n, cg_sum 및 cg_n
 #   card_load_v2_night_cgst_hi.parquet 밤 × 노선 × cgst(80 이상) → 지난 횟수(n): 연말 같은 붐비는 밤의 꼬리

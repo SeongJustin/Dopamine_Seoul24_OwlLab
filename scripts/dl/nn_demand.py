@@ -344,7 +344,7 @@ def evaluate(P, mu, alpha=None):
 
 
 def evaluate_tt(P, m, s=None):
-    """운행시간: 중앙값(분) = expm1(m). 칸 MAE 및 MAPE, 80% 구간 포함률, 노선-시간 한 바퀴 합 오차"""
+    """운행시간: 중앙값(분) = expm1(m). 칸 MAE, MAPE, 80% 구간 포함률, 노선-시간 순환 시간 합 오차"""
     out = {}
     for sp, nm in ((1, '검증 9~10월'), (2, '시험 11월')):
         M = np.isfinite(P.Ym) & (P.split[:, None, None] == sp) & np.isfinite(m)
@@ -381,7 +381,7 @@ def load_tt(P):
 def main():
     version = arg('--version', 'expl')
     seeds = arg('--seeds', 5, int)
-    seed0 = arg('--seed0', 0, int)                     # 씨앗 시작값. 여러 실행이 씨앗 범위(seed0 … seed0+seeds-1)를 나눠 맡을 수 있음(0이면 결과 파일 이름에 _s 꼬리표 없음)
+    seed0 = arg('--seed0', 0, int)                     # 시드 시작값. 여러 실행이 시드 범위(seed0 … seed0+seeds-1)를 나눠 맡을 수 있음(0이면 결과 파일 이름에 _s 꼬리표 없음)
     epochs = arg('--epochs', 80, int)
     smoke = '--smoke' in sys.argv
     target = arg('--target', 'count')
@@ -406,7 +406,7 @@ def main():
     log(f'묶음 {groups_all}, 덧붙임 차원 {x2_of(D)}, 패널 {PAN}, 고정 변수 {P.static.shape[1]}열')
     res = {'version': version, 'made': time.strftime('%Y-%m-%d %H:%M'), 'seeds': seeds, 'seed0': seed0}
     MUs, ALs, vls = [], [], []
-    eval_only = '--eval-only' in sys.argv              # 저장한 씨앗 모형으로 예측 및 평가만(패널을 늘린 뒤 같은 시험 밤으로 다시 잴 때)
+    eval_only = '--eval-only' in sys.argv              # 저장한 시드 모형으로 예측과 평가만(패널을 늘린 뒤 같은 시험 밤으로 다시 잴 때)
     for sd in range(seed0, seed0 + seeds):
         if eval_only:
             ctx_dim = D.CAL.shape[-1] + D.W.shape[1] * D.W.shape[2] + D.WD.shape[-1]

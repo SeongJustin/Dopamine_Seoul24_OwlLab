@@ -6,7 +6,7 @@
   congetion 3 여유, 4 보통, 5 혼잡, 6 매우혼잡(0은 정보 없음이라 뺌), isFullFlag 1 = 만차
 묶음: 노선 × 밤 유형(he = 다음 날이 토, 일 또는 공휴일인 밤, wd = 그 밖의 밤. 앱 nightType과 같음) × 30분 칸(21:00부터 18칸)
 출력 칸: [여유, 보통, 혼잡, 매우혼잡, 만차, 본 밤 수], 값은 위치 관측 수(같은 차를 여러 번 볼 수 있음)
-쓰는 법: python scripts/app/build_crowd_hist.py [--out 03_결과물/3단계_막차계산기/data/crowd_hist.json]
+사용: python scripts/app/build_crowd_hist.py [--out 03_결과물/3단계_막차계산기/data/crowd_hist.json]
 """
 import argparse
 import csv

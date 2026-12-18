@@ -109,7 +109,7 @@ def _cands(R, ro, rd, mode):
 
 
 def alloc_pairs(R, S, pairs, rule):
-    """정류소 짝(o, d) → [(노선, i, j, 몫)].
+    """정류소 짝(o, d) → [(노선, i, j, 비율)].
     all, split 및 short: 노선 안 자리는 앞으로 가는 거리 (j - i) mod N 최소. all = 지나는 노선마다 다, split = 노선 수로 똑같이 나눔, short = 가장 짧은 노선만
     dir: 같은 방향 반쪽 안(j > i)에서만 붙이고 노선 수로 나눔. dirfb: dir로 붙일 노선이 없으면 split(회차나 기점을 넘는 짝)
     fwd: 순서상 j > i 인 노선만, 노선 수로 나눔"""

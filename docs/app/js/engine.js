@@ -159,7 +159,7 @@ function dayData(day) {
     const lb = (r.lastBoardByDay && r.lastBoardByDay[day]) || r.lastBoard || null;
     trips.forEach((t, j) => { for (let i = 0; i < n; i++) {
       arr[j * n + i] = t[i][0]; dep[j * n + i] = r.mode === 'abus' && !DAWN ? 2e9 : t[i][1];
-      if (lb && lb[i] != null && t[i][1] > lb[i] + (r.mode === 'bus' ? 0 : 120)) dep[j * n + i] = 2e9;   // 정류소 막차 뒤 차편은 못 탐(내리기는 됨). 일반 버스는 TOPIS 마지막 칸 끝까지만
+      if (lb && lb[i] != null && t[i][1] > lb[i] + (r.mode === 'bus' ? 0 : 120)) dep[j * n + i] = 2e9;   // 정류소 막차 시각 뒤 차편은 승차 불가(하차는 가능). 일반 버스는 TOPIS 마지막 칸 끝까지, 그 밖은 2분 여유
       // 일반 버스가 그 정류소의 TOPIS 마지막 칸 끝보다 10분 넘게 늦게 닿으면 그 시각엔 거기 서지 않는 것으로 봄: 내리기도 못 함
       if (r.mode === 'bus' && lb && lb[i] != null && lb[i] !== NOSVC_RB && t[i][0] > lb[i] + 600 && !(i === n - 1 && r.endFinal !== false)) arr[j * n + i] = 2e9;   // 노선 끝 정류소는 빼고
     } });
@@ -756,9 +756,9 @@ function planCore(q, A, B, walkOnly) {
     if (!morning) {
       info.lastSubway = latestDeparture(day, t, SERVICE_END - 3600, acc, egr, true, SERVICE_END);
       info.lastAny = latestDeparture(day, t, SERVICE_END - 3600, acc, egr, false, SERVICE_END);
-      // 지하철 막차가 이미 지났으면 마지막으로 탈 수 있던 출발 시각(6시간 안)
+      // 지하철 막차가 이미 지났으면 마지막으로 탈 수 있던 출발 시각(6시간 안). 화면에서는 쓰지 않음
       if (info.lastSubway == null) info.lastSubwayPassed = latestDeparture(day, Math.max(12 * 3600, t - 6 * 3600), t, acc, egr, true, SERVICE_END);
-      // 그 시각에 나서면 걷기만 하는 것보다 느린 경우는 따로 표시 (버스 한 정거장 + 19분 걷기 같은 길)
+      // 그 시각에 나서면 걷기만 하는 것보다 느린지(버스 한 정거장 + 19분 걷기 같은 길). 화면에서는 쓰지 않음
       if (walkOnly) {
         const slow = (m, sub) => m != null && earliest(day, m, acc, egr, sub) - m >= walkOnly.sec;
         info.lastSubwaySlow = slow(info.lastSubway, true);
@@ -783,8 +783,8 @@ function planCore(q, A, B, walkOnly) {
     if (Math.max(0, ...jo.waits.slice(1)) > 3 * 3600) continue;
     // '걷기 적게'는 가장 빠른 길보다 실제로 300m 넘게 덜 걸을 때만 보여 줌
     if (jo.lessWalk && outJ.length && jo.walkM > outJ[0].walkM - 300) continue;
-    // 앞에 둔 길보다 늦게 닿고 더 걷고 갈아타기도 같거나 많은 길은 뺌. 지하철만 쓰는 길은 버스 길에 밀려 빠지지 않게
-    // 다만 앞 길이 막차(다음 차 없음)를 타는 길이면 놓쳤을 때를 위해 뒤 길을 남김
+    // 앞에 둔 길보다 도착, 걷기 거리, 환승 수가 모두 낫지 않고 하나라도 나쁜 길(파레토 열위)은 뺌('걷기 적게' 길은 빼지 않음).
+    // 지하철만 쓰는 길은 지하철만 쓰는 길에만 밀려 빠짐. 앞 길이 막차(다음 차 없음)를 타는 길이면 놓쳤을 때를 위해 뒤 길을 남김
     const subOnly = (x) => x.modes.length === 1 && x.modes[0] === 'subway';
     const usesLast = (x) => x.legs.some((l) => l.type === 'ride' && l.next && l.next.length === 0);
     if (!jo.lessWalk && outJ.some((k) => k.arrive <= jo.arrive && k.walkM <= jo.walkM && k.transfers <= jo.transfers

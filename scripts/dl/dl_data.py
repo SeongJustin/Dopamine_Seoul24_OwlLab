@@ -162,7 +162,7 @@ class FeatureSet:
                       'calendar': P.meta['cal_names'], 'static': ['hour_idx', 'route_idx'] + P.static_names}
         if extra:                                   # 추가 변수: KT 생활인구 및 지하철(extra_v2.npz)
             z = np.load(os.path.join(PAN, f'extra_{extra}.npz'))
-            KT = z['KT']                            # [ND,V,9,2] (log 인구, 서울 밖 몫)
+            KT = z['KT']                            # [ND,V,9,2] (log 인구, 서울 밖 비율)
             if version != 'expl':
                 KT = P.same_type_mean(np.where(P.ok[:, None, None, None], KT, np.nan), 4, gap)
             ki = np.array([hw.index(h) for h in HN]); kp = np.maximum(ki - 1, 0)

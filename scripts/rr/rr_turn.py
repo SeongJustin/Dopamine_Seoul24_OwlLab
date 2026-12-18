@@ -3,7 +3,7 @@
 정류소는 방향마다 따로 있음(길 건너 정류소는 다른 점). 그래서 버스가 방향을 뒤집는 것은
 지금 다니는 노선이 실제로 뒤집는 자리에서만 가능하다고 봄:
   ① 기점 및 종점(차고지): 기존 노선 정류소 순서의 마지막 정류소에 들어와서 첫 정류소로 나감
-  ② 회차 구간: 기존 노선 순서 안에서 앞 구간과 뒤 구간의 방향이 135도 넘게 꺾이는 구간(유턴, 블록 돌기 및 회차지 포함)
+  ② 회차 구간: 기존 노선 순서 안에서 앞 구간과 뒤 구간의 방향이 135도 넘게 꺾이는 구간(유턴, 블록 돌기, 회차지 포함)
 새 노선은 ①②를 두 끝에서만 쓰고, 중간에서는 방향을 뒤집지 않게 함(rr_design.Graph에서 ② 구간을 빼고 길을 찾음).
 """
 import numpy as np, pandas as pd
@@ -34,7 +34,7 @@ def _heading(P, i, step):
 
 def reversals(seq, xy):
     """정류소 순서 seq에서 방향을 뒤집는 구간 (i, i+1) 목록: 앞 구간(i-1→i)과 뒤 구간(i+1→i+2) 방향 차이 > REV_DEG, 구간 길이 ≤ REV_MAX_M.
-    같은 정류소가 두 번 이어지면(i, i+1이 같은 점) 그 자리에서 뒤집는 것으로 봄."""
+    같은 정류소가 두 번 이어져도(i, i+1이 같은 점) 따로 처리하지 않고 같은 방향 조건(REV_DEG)으로 판정."""
     P = np.array([xy.get(int(s), (np.nan, np.nan)) for s in seq], float)
     out = []
     cth = np.cos(np.radians(REV_DEG))
@@ -96,7 +96,7 @@ def near_opts(O, x, y, r_m=1500.0, k=3, sep_m=300.0):
 
 
 def check_tour(T, tour, allowed):
-    """새 노선 한 바퀴(tour)에서 방향을 뒤집는 자리 중 allowed(정류소 순번 i: i→i+1 구간) 밖에 있는 것을 돌려줌"""
+    """새 노선 순환 경로(tour)에서 방향을 뒤집는 자리 중 allowed(정류소 순번 i: i→i+1 구간) 밖에 있는 것을 돌려줌"""
     bad = []
     for i in reversals(tour, T['xy']):
         if i not in allowed:

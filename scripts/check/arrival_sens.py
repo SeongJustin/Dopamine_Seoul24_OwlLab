@@ -3,9 +3,9 @@
 
 현행(base)과 최종 시간표(평일 jointgms10p15s16_optx_law_rb_final_wd, 휴일 전날 jointgms10p15s16_optx_law)를
 weight_sens.py와 같은 정밀 평가기(sim_v1 및 joint_validate._one, 안 묶음 모드, 거점 기다리기 없음, k 0.25)로
-같은 밤, 같은 난수로 돌리되, 승객 가운데 share(0, 0.3, 0.6)는 '계획 통과 시각 2~4분 전'에 나온다고 둠
+같은 밤, 같은 난수로 실행하되, 승객 가운데 share(0, 0.3, 0.6)는 '계획 통과 시각 2~4분 전'에 나온다고 둠
 (sim_v1 app_share: 시간표를 보고 나오는 승객. 버스가 흔들려 일찍 오면 놓칠 수 있음).
-J_user는 joint_validate._one과 같은 식(처음 대기 + 20×20분 넘김 + 60×승차 실패 + 갈아타기 벌점 + 0.2×거점 기다림).
+J_user는 joint_validate._one과 같은 식(처음 대기 + 20×20분 넘김 + 60×승차 실패 + 환승 벌점 + 0.2×거점 기다림).
 밤: 17000부터 n벌(탐색, 확인, 무게 격자(15000~16599)에 쓴 밤과 겹치지 않게).
 
 사용: python scripts/check/arrival_sens.py [--n 400] [--workers 8]

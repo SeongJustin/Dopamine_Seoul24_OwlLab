@@ -70,7 +70,7 @@ def main():
             v = np.array(per[k][key])
             return np.array([v[ii].sum() / ncell[ii].sum() for ii in I])
 
-        memo = {}   # (예측, 지표) → (붓스트랩 값, 전체 값). 한 예측이 두 짝에 나오므로 한 번만 셈
+        memo = {}   # (예측, 지표) → (부트스트랩 값, 전체 값). 한 예측이 두 짝에 나오므로 한 번만 셈
 
         def bstat(k, key):
             if (k, key) not in memo:

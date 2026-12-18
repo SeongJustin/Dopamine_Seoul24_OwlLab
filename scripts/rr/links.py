@@ -1,4 +1,4 @@
-"""ITS 표준노드링크에서 서울 둘레 링크 및 노드만 뽑기(속성 + 좌표)
+"""ITS 표준노드링크에서 서울 둘레 링크만 뽑기(속성 + 좌표)
 사용: python links.py <좌표계, 예 EPSG:5186>
 입력: 01_원천데이터/지도_도로망/ITS_전국표준노드링크_20261111.zip을 같은 폴더에 풀어 둔 MOCT_LINK.shp
 출력: data/seoul_links.pkl (rr_expwy.py가 읽음)

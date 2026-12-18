@@ -420,7 +420,7 @@ def main():
     os.makedirs(folder, exist_ok=True)
     LOGFILE = os.path.join(folder, '기록_로그.txt')
     tag = nd.strftime('%Y%m%d')
-    log(f'=== 일반 버스 막차 실측 기록 v1 {"(동작 확인)" if test else ""} 저장: {os.path.relpath(folder, BASE)} ===')
+    log(f'=== 일반 버스 막차 실측 기록 {"(동작 확인)" if test else ""} 저장: {os.path.relpath(folder, BASE)} ===')
     keep_awake(True)
     watch_console()
     night = Night(folder, tag)

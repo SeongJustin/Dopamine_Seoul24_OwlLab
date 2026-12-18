@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
 """요금 수입 및 순비용: 늘어난 승객이 내는 요금을 운행비에서 뺌
 
-무엇을: 몫 바꾸기 다리(share_bridge.json)의 레버, 대안과 비용 곡선(운행 늘린 안 위 공동 탐색 jointgcc1_add* 및 시간표만 add*)마다
+무엇을: 분담률 환산 다리(share_bridge.json)의 레버, 대안과 비용 곡선(운행 늘린 안 위 공동 탐색 jointgcc1_add* 및 시간표만 add*)마다
   늘어난 N버스 승차 × 승차 1건당 요금 수입 = 늘어난 요금 수입
   늘어난 운행비(서울시 표준운송원가 정산 방식, 아래)
   운행비 − 요금 수입 = 순비용(음수면 요금 수입이 더 큼),  요금 수입 ÷ 운행비 = 회수율
-을 낮음, 가운데 및 높음으로 냄. 최적화 목적식(승객 시간)과 다리의 몫(%p)은 바꾸지 않음: 돈 쪽만 셈.
+을 낮음, 가운데 및 높음으로 냄. 최적화 목적식(승객 시간)과 다리의 분담률(%p)은 바꾸지 않음: 돈 쪽만 셈.
 
 늘어난 승차(실제 N버스 승차 기준):
   다리는 01~04시 생활이동 '대중교통' 이동(N버스가 닿는 직결 및 환승 1회 이동, R2는 모든 대중교통 이동)에 탄력성을 곱해 옮겨 오는 이동을 셈.
   요금은 실제로 타는 사람만 내므로, 다리가 낸 늘어난 비율을 실제 N버스 밤 승차(국토부 교통카드 23~05시, 최근 1년 하루 평균)에 곱함.
 승차 1건당 요금 수입(원):
-  심야버스 교통카드 요금(2023.8.12부터) 일반 2,500, 청소년 1,600, 어린이 1,400 × 이용자 유형 몫(같은 카드 자료)
+  심야버스 교통카드 요금(2023.8.12부터) 일반 2,500, 청소년 1,600, 어린이 1,400 × 이용자 유형 비중(같은 카드 자료)
   - 우대(경로, 장애인, 국가유공자)는 낮음 및 가운데 0원, 높음은 일반 요금
-  × (1 − 정기권 몫)    기후동행카드 이용자는 더 타도 요금이 늘지 않음. 가운데 11.8%(2024.9 서울시 발표), 낮음 16.6%(2026.1 기사), 높음 0%
-  × (1 − 환승 승차 몫)  통합환승은 기본요금을 한 번만 냄 → 갈아탄 승차는 0원(STCIS 2026-11-14 01~04시 환승통행 ÷ 전수단통행)
+  × (1 − 정기권 비중)    기후동행카드 이용자는 더 타도 요금이 늘지 않음. 가운데 11.8%(2024.9 서울시 발표), 낮음 16.6%(2026.1 기사), 높음 0%
+  × (1 − 환승 승차 비중)  통합환승은 기본요금을 한 번만 냄 → 갈아탄 승차는 0원(STCIS 2026-11-14 01~04시 환승통행 ÷ 전수단통행)
 운행비(서울시 2024년도 표준운송원가 정산지침의 정산 단위):
   N버스는 차 한 대가 하룻밤 한 바퀴를 돎(현행 운행 144번 및 차량 140대). 운행을 늘리면 차와 기사 한 교대가 늚.
   늘어난 운행 대수 = 노선별 늘어난 운행 수 ÷ 그 노선 현행 차 1대당 운행 수(지침의 적용운행대수 = 적용운행회수 ÷ 대당운행가능회수)
@@ -80,7 +80,7 @@ OUT_DIR = SB.OUT_DIR
 OUT_MD = os.path.join(OUT_DIR, '요금수입_순비용.md')
 OUT_PNG = os.path.join(OUT_DIR, '요금수입_순비용_그림.png')
 OLD = os.path.join(ROOT, '_이전판', '요금수입_이전판')
-KT = 1.0   # 몫 창 이동 → 밤 전체(23~05시) 이동 배율(main에서 정함: 이동 1건당 비용의 분모를 밤 전체로)
+KT = 1.0   # 분담률 창 이동 → 밤 전체(23~05시) 이동 배율(main에서 정함: 이동 1건당 비용의 분모를 밤 전체로)
 
 NIGHTS, LV, wk = SB.NIGHTS, SB.LV, SB.wk
 NIGHT_H = ('23', '00', '01', '02', '03', '04', '05')
@@ -144,7 +144,7 @@ def backup(p):
 
 # 승차 및 요금
 def card_mix(remake=False):
-    """최근 1년 N버스 밤(23~05시) 승차: 하루 평균과 이용자 유형 몫. 원자료는 한 번만 읽고 날짜 및 유형별 합만 남김"""
+    """최근 1년 N버스 밤(23~05시) 승차: 하루 평균과 이용자 유형 비중. 원자료는 한 번만 읽고 날짜 및 유형별 합만 남김"""
     if remake or not os.path.exists(P_MIX):
         rows = []
         for f in sorted(glob.glob(os.path.join(D_CARD, '국토부_경유정류장이용량_N노선_*.csv'))):
@@ -348,7 +348,7 @@ def joint_per(tags):
 
 
 def tt_per(EV, col, Wx):
-    """share_bridge의 운행 +40시간과 같은 셈(시간표만 안 위에 더한 몫, 갈아탈 때 기다림 0)"""
+    """share_bridge의 운행 +40시간과 같은 셈(시간표만 안 위에 더한 증가분, 갈아탈 때 기다림 0)"""
     return {nt: {'dW1': float(EV[nt].loc['mean_wait', col] - EV[nt].loc['mean_wait', 'tt']), 'dWx': 0.0,
                  'W1': float(EV[nt].loc['mean_wait', 'base']), 'Wx': Wx[nt],
                  'dSt': float(EV[nt].loc['stranded', col] - EV[nt].loc['stranded', 'tt'])} for nt in NIGHTS}
@@ -432,9 +432,9 @@ def main():
     use = J['base'].get('use')
     if not use:
         sys.exit('[ERROR] share_bridge.json에 N버스 이용(base.use)이 없음: share_bridge.py를 먼저 다시 돌림')
-    K = {'served': B / use, 'T': B / use}            # 다리 이동 = 몫 창 N버스 통행 × 레버 비율 → 같은 비율을 밤 전체(23~05시) 승차에(통행 → 승차 배율 포함)
+    K = {'served': B / use, 'T': B / use}            # 다리 이동 = 분담률 창 N버스 통행 × 레버 비율 → 같은 비율을 밤 전체(23~05시) 승차에(통행 → 승차 배율 포함)
     global KT
-    KT = J['base']['rides']['night'] / J['base']['rides']['window']   # 몫 창 이동 → 밤 전체 이동(같은 비율)
+    KT = J['base']['rides']['night'] / J['base']['rides']['window']   # 분담률 창 이동 → 밤 전체 이동(같은 비율)
 
     obs = n_obs()
     nveh = int(sum(obs.values()))
@@ -453,7 +453,7 @@ def main():
            'plan_base': bh_base, 'km_base': km_base, 'pass_base': pass_base, 'fleet_mismatch': miss,
            'base_veh_rule': {nt: total(nt, 'base', 1) for nt in NIGHTS}, 'rest_rule': REST_RULE}
 
-    rev_avg = {lv: B * F[lv] for lv in LV}                          # 지금 N버스 전체(평균 요금 수입은 정기권 및 환승 정산 몫이 있어 이보다 큼)
+    rev_avg = {lv: B * F[lv] for lv in LV}                          # 지금 N버스 전체(평균 요금 수입은 정기권 및 환승 정산분이 있어 이보다 큼)
     _, rec_avg = ratio(rev_avg, {lv: nveh * U['veh_night'][lv] for lv in LV})
     avg = {'rev': rev_avg, 'rec': rec_avg, 'rec_h': rev_avg['mid'] / (bh_base * C['mid']), 'rec_std': rev_avg['mid'] / (nveh * U['std_day']),
            'seoul_2018': SEOUL_REV_2018 / SEOUL_COST_2018}

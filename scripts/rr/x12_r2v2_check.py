@@ -343,7 +343,7 @@ def cmd_oos(a):
     plans = load_plans()
     os.makedirs(XO, exist_ok=True)
     if a.mode == 'pop':
-        # 인구 표본점만 바꿈: 이 프로세스의 RR_POP 및 RR_EVAL_TAG(보정 폴더)로 잼. 바깥에서 환경을 바꿔 한 번씩 부름
+        # 인구 표본점만 바꿈: 이 프로세스의 RR_POP, RR_EVAL_TAG(보정 폴더)로 평가. 바깥에서 환경을 바꿔 한 번씩 부름
         NS, info = nights_for('base', AUG_OCT, 'h0103', use_calib_json=True)
         D = eval_plans(NS, plans, _ctx_info({'pop': rrcfg.POP, 'eval_dir': os.path.basename(ev.OUT)}, info))
         f = os.path.join(XO, f'oos_pop_{rrcfg.POP}.csv')

@@ -3,13 +3,13 @@
 막차계산기 자료(`03_결과물/3단계_막차계산기/data/transit.json.gz`: 지하철 시각표 tripsByDay 및 정류소 사이 걷기 연결 foot)로
 N버스 정류소(평가기 노선 sim.R, 좌표로 맞춤)마다 걸어서 닿는 지하철역(걷기 ≤ --walk-m)의 열차 도착(23:00~02:00)을 모으고,
 역 및 시간대별 하차(OA-12252 CardSubwayTime, 최근 --months개월 합 ÷ 날 수 ÷ 그 시간 그 역 도착 열차 수)로 열차 한 대에서 내리는 사람을 어림.
-N버스로 갈아타는 몫은 자료가 없어 x2_robust.py --feed-share(기본 0.05)로 곱하고, 역마다 가까운 N버스 (노선, 정류소) 쌍에 똑같이 나눔.
+N버스로 갈아타는 비율은 자료가 없어 x2_robust.py --feed-share(기본 0.05)로 곱하고, 역마다 가까운 N버스 (노선, 정류소) 쌍에 똑같이 나눔.
 상한: 한 정류소 및 시간대의 지하철 연계 흐름이 그 정류소 및 시간대 N버스 승차(stop_hour)의 --cap(기본 0.5)배를 넘지 않게 줄임.
 밤 유형: 평일 밤 = 평일 시각표. 휴일 전날 밤 = 금요일(평일 시각표) 및 토요일(토요일 시각표) 반씩(흐름을 0.5배씩).
 쓰기: python scripts/opt2/x3_feeders.py [--walk-m 400] [--months 3] [--share 0.05] [--cap 0.5]
-출력: <OPT2_DATA>/x3_feed_<밤>.csv (ra='SUB', label, a0(분, 0 = 24:00), rb, ib, walk(분), alight_pt(열차 한 대 하차 몫, 나눈 뒤), flow(share 및 상한 적용, 명/밤))
+출력: <OPT2_DATA>/x3_feed_<밤>.csv (ra='SUB', label, a0(분, 0 = 24:00), rb, ib, walk(분), alight_pt(열차 한 대 하차 인원, 나눈 뒤), flow(share 및 상한 적용, 명/밤))
       <OPT2_LOGS>/x3_feeders_요약.md
-참고용: 갈아타는 몫이 가정이라 결과는 민감도(share 0.02, 0.05, 0.1)로만 말함.
+참고용: 갈아타는 비율이 가정이라 결과는 민감도(share 0.02, 0.05, 0.1)로만 말함.
 """
 import os, sys, gzip, json, glob, time, argparse, calendar
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

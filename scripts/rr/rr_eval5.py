@@ -1,11 +1,11 @@
 """R2 새 노선 효과 계산(미리 정한 평가 계획대로)
 단계
-  calib: 현행 망(14노선, 실제 배차, 실제 차량)으로 노선별 01~03시 승차(대중교통 분담 수요 T만)를 카드 승차와 견주어
+  calib: 현행 망(14노선, 실제 배차, 실제 차량)으로 노선별 01~03시 승차(대중교통 수요 T만)를 카드 승차와 견주어
           밤 종류별 수요 배율 s = 카드 합 ÷ 모형 합을 정하고, 노선별 검증 표를 남김. 차량 모형 확인표도 남김.
   first: 후보(휴일전날, 평일 풀 합집합)마다, 차량 n마다 '현행 + 후보'의 한 주 가중 편익을 평가(예산 > 0 기준, 감차 이관 노선 없음)
           나눠 돌릴 때 --shard i/n (결과 out/eval5/first_<i>of<n>.csv)
-  celf : 예산(+0/+10/+20/+40대)마다 지연 탐욕법(CELF)로 고르기. 기준 둘('편익', '편익 ÷ 차량')을 다 돌려 나은 쪽.
-          단계마다 우선순위 위 TOPK개는 지금 상태에서 다시 평가(편익이 줄어드는 성질이 깨질 수 있어서).
+  celf : 예산(+0/+10/+20/+40대)마다 지연 탐욕법(CELF)로 고르기. 기준 둘('편익', '편익 ÷ 차량')을 둘 다 계산해 celf.csv에 남김.
+          단계마다 우선순위 위 TOPK개는 지금 상태에서 다시 평가(한계 편익 체감 성질이 깨질 수 있어서).
 목적: 한 주 = 평일 5밤 + 휴일전날 2밤. 각 밤 J = Σ 수요 × 일반화 시간(rr_net.evaluate, 밤 인구 표본점) × 밤 종류 배율 s.
 차량 모형: 현행 노선 r은 실제 차량 n_r(실시간 N버스 기록 11/27~11/30 밤마다 본 차량 수, 합 140)과 실제 배차 h_r로
   회차 대기 L_r = n_r × h_r − 순환 시간_r 을 정하고, 차량을 바꾸면 h = (순환 시간 + L_r) ÷ n. 새 노선은 L = 현행 노선 L_r의 중앙값(회차 대기 보정),
@@ -32,9 +32,9 @@ def opt(name, default):
 
 NIGHTS = {'휴일전날': 2.0, '평일': 5.0}                    # 한 주 가중
 N_OBS = {'N13': 12, 'N15': 13, 'N16': 12, 'N26': 10, 'N30': 4, 'N31': 8, 'N37': 8, 'N51': 8,
-         'N61': 16, 'N62': 12, 'N64': 8, 'N72': 9, 'N73': 8, 'N75': 12}   # 11/27~11/30 밤마다 본 차량 수(140~141대)
+         'N61': 16, 'N62': 12, 'N64': 8, 'N72': 9, 'N73': 8, 'N75': 12}   # 11/27~11/30 밤마다 본 차량 수(합 140대)
 H_MAX = 40.0
-# '+0' 기증 한도(미리 정한 규칙: '카드 01~03시 최대 재차가 높은 노선은 빼지 않음'):
+# '+0' 감차 이관 한도(미리 정한 규칙: '카드 01~03시 최대 재차가 높은 노선은 빼지 않음'):
 # 현행 노선 r에서 차를 빼서 n대가 되면 01~02시 최대 대당 재차가 PEAK[r] × n0 ÷ n 으로 는다고 보고, 이것이 PAX_CAP(기본 정원 50명 =
 # 좌석 24 + 입석 26)을 넘지 않는 데까지만 뺌. PEAK = 03_결과물/5_노선별_차내혼잡_재차인원_분석.xlsx '시간대별_피크'의 01 및 02시 대당 재차 최대
 # (STCIS 토요일 밤 하루). 민감도: RR_PAX=24(좌석만, 서서 가는 사람 없게)
@@ -42,14 +42,14 @@ PAX_CAP = float(os.environ.get('RR_PAX', '50'))
 PEAK_0103 = {'N13': 48.0, 'N15': 45.4545, 'N16': 27.0, 'N26': 46.2264, 'N30': 38.9706, 'N31': 40.0, 'N37': 30.5556, 'N51': 41.791,
              'N61': 12.2517, 'N62': 18.8742, 'N64': 26.9231, 'N72': 53.0, 'N73': 38.0, 'N75': 25.0}
 DONOR_RULE = f'pax{PAX_CAP:g}'
-# 한 예산에 더할 새 노선 수 상한 30: 예산, 멈춤 문턱(V의 0.1%) 및 '+0' 기증 한도가 먼저 걸리게 넉넉히 둠.
+# 한 예산에 더할 새 노선 수 상한 30: 예산, 멈춤 문턱(V의 0.1%), '+0' 감차 이관 한도가 먼저 걸리게 넉넉히 둠.
 # 작업자에게는 환경변수 RR_MAXR로 넘김
 MAXR = int(os.environ.get('RR_MAXR', '30'))
 RUN_RULE = f'{DONOR_RULE}-maxr{MAXR}'
 N_OPTS = [2, 3, 4, 6, 8]
 ALPHA = float(opt('--alpha', os.environ.get('RR_ALPHA', '0.1')))   # RR_ALPHA로 택시, 차 이동의 무게(기본 0.1)를 바꿈: rr_eval5_sens(인자를 못 받음)용, 결과는 다른 RR_EVAL_TAG 폴더에
 TOPK = int(opt('--topk', 30))
-MIN_GAIN = float(os.environ.get('RR_MINGAIN', '0.001'))     # 한 걸음 편익이 V의 0.1% 아래면 멈춤
+MIN_GAIN = float(os.environ.get('RR_MINGAIN', '0.001'))     # 한 단계 편익이 V의 0.1% 아래면 멈춤
 TAG = os.environ.get('RR_EVAL_TAG', '')
 OUT = os.path.join(rrcfg.RRO, 'eval5_test' if os.environ.get('RR_EVAL_TEST') else ('eval5_' + TAG if TAG else 'eval5'))
 CODE_VER = 'v5.1-ffdedup'   # calib, first, celf가 같은 코드판인지 확인하는 표시(ffdedup = 반딧불이 정류소 중복 없앰)
@@ -110,7 +110,7 @@ def load_pool():
 
 
 FF_ON = os.environ.get('RR_FF', '1') == '1'
-FF_HW = 24.0      # 반딧불이01 01~03시 배차(분). 12/1~2 실제 되짚기 출발 00:57, 01:23, 01:47, 02:13(간격 26, 24, 26분): 24분을 씀
+FF_HW = 24.0      # 반딧불이01 01~03시 배차(분). 12/1~2 실측 출발 00:57, 01:23, 01:47, 02:13(간격 26, 24, 26분): 24분을 씀
 FF_HW_EVAL = float(os.environ.get('RR_FF_HW', FF_HW))   # 평가(J)에서만 쓰는 반딧불이 배차(분). 보정(calib)은 지금 배차 FF_HW 그대로. 기본은 FF_HW와 같음
 
 
@@ -139,9 +139,9 @@ class Night:
         self.cur = rn.current_routes(self.h_act)
         self.names = [r['name'] for r in self.cur]
         net = rn.Net(self.data, self.cur)
-        self.cyc = net.cycle - rn.LAYOVER                     # 달리는 한 바퀴(분)
+        self.cyc = net.cycle - rn.LAYOVER                     # 달리는 순환 시간(분)
         self.n0 = np.array([N_OBS[n] for n in self.names], float)
-        self.n_min = np.array([min(N_OBS[n], max(2, math.ceil(PEAK_0103[n] * N_OBS[n] / PAX_CAP - 1e-9))) for n in self.names], float)  # 기증 한도
+        self.n_min = np.array([min(N_OBS[n], max(2, math.ceil(PEAK_0103[n] * N_OBS[n] / PAX_CAP - 1e-9))) for n in self.names], float)  # 감차 이관 한도
         self.L = self.n0 * np.array([self.h_act[n] for n in self.names]) - self.cyc
         self.L_new = float(opt('--lnew', os.environ.get('RR_LNEW', np.median(self.L))))  # 새 노선 회차 대기: 현행 회차 대기 중앙값(기본), 민감도는 --lnew 10 또는 RR_LNEW=10
         self.s = 1.0
@@ -180,7 +180,7 @@ def calib_core(make_night=None, pts='pop', walk_max=None):
     for nt in NIGHTS:
         t0 = time.time()
         N = Night(nt) if make_night is None else make_night(nt)
-        d0 = rn.Data(nt, K=6, alpha=0.0, pts=pts)               # 카드와 같은 무리(대중교통 몫 T만)
+        d0 = rn.Data(nt, K=6, alpha=0.0, pts=pts)               # 카드와 같은 무리(대중교통 수요 T만)
         if walk_max is not None:
             d0.ps = d0.ps[d0.ps.d_m <= walk_max].reset_index(drop=True)
         net = rn.Net(d0, N.cur + N.ff)                          # 평가와 같은 망(반딧불이01 포함)
@@ -222,7 +222,7 @@ def first():
     NS = nights_scaled()
     rows, V0 = first_core(NS, mine)
     pd.DataFrame(rows).to_csv(os.path.join(OUT, f'first_{i}of{n}.csv'), index=False, encoding='utf-8-sig')
-    print('done', len(mine), 'candidates', 'V0', round(V0))
+    print('끝: 후보', len(mine), '개, V0', round(V0))
 
 
 def first_core(NS, mine):
@@ -245,7 +245,7 @@ def first_core(NS, mine):
 
 def donor_seq(NS, n_cur, add, kmax=8):
     """'+0': 지금 망(현행 + 이미 더한 노선)에서 현행 노선 차를 한 대씩 '빼서 가장 덜 손해 보는' 곳에서 kmax대까지 차례로 뺀 상태 목록.
-    한 대 뺄 때마다 모든 노선의 손해를 다시 잼. 후보는 n대가 필요하면 n번째 상태를 씀(후보 없이 잰 손해: 근사)"""
+    한 대 뺄 때마다 모든 노선의 손해를 다시 평가. 후보는 n대가 필요하면 n번째 상태를 씀(후보 없이 잰 손해: 근사)"""
     n = {nt: n_cur[nt].copy() for nt in NIGHTS}
     Vb = V(NS, n, add)
     seq = []
@@ -288,7 +288,7 @@ def _stale():
 
 def celf():
     if _stale():
-        # 옛 코드판 first 파일은 old<시각>_ 이름으로 비켜 둠
+        # 코드 버전이 다른 first 파일은 old<시각>_ 이름으로 비켜 둠
         print(f'celf: calib, first가 지금 코드판({CODE_VER})이 아니라서 calib → first부터 다시 계산함', flush=True)
         stamp = time.strftime('%H%M%S')
         for f in [f for f in os.listdir(OUT) if f.startswith('first_')]:
@@ -318,7 +318,7 @@ def celf_core(NS, F, byc, budgets, maxr, verbose=True, crits=('gain', 'gain_per_
                 seq = donor_seq(NS, n_cur, add) if B == 0 else None
 
                 def fresh(cid, nv):
-                    """지금 상태에서 후보(cid, n대)의 이득 및 점수. 못 넣으면 None"""
+                    """지금 상태에서 후보(cid, n대)의 편익과 점수. 못 넣으면 None"""
                     if any(a[0]['cid'] == cid for a in add):
                         return None
                     if B > 0 and used + nv > B:
@@ -331,7 +331,7 @@ def celf_core(NS, F, byc, budgets, maxr, verbose=True, crits=('gain', 'gain_per_
                         nc = seq[nv - 1]
                     g = Vs - V(NS, nc, add + [(byc[cid], nv)])
                     return (g if crit == 'gain' else g / nv), g, nc
-                # TOPK 다시 평가(머리말), 그 뒤는 맨 위가 이번 단계 값일 때까지 보통 CELF
+                # 위 TOPK개는 다시 평가, 그 뒤는 보통 CELF
                 cache = {}
                 top = [heapq.heappop(heap) for _ in range(min(TOPK, len(heap)))]
                 for _, cid, nv, _ in top:

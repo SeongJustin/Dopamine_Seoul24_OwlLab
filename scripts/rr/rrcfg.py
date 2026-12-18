@@ -9,7 +9,7 @@ RRD = os.path.join(BASE, 'data')
 RRO = os.path.join(BASE, 'out')
 os.makedirs(RRO, exist_ok=True)
 
-# 생활인구 판(환경변수 RR_POP). 비우면 기본 v1 인구판(11월 6일, pop250_night.parquet와 그것으로 만든 파일).
+# 생활인구 판(환경변수 RR_POP). 비우면 기본 v1 인구판(11월 중 6일, pop250_night.parquet와 그것으로 만든 파일).
 #   RR_POP=v2(8/1~10/30 밤 전부, OD와 같은 기간), v2_y12 및 v2_dec25(견고성)이면 인구로 만든 파일 이름 뒤에 _<판>을 붙여 읽고 씀:
 #   data/pop250_night_<판>.parquet → (pop_points) data/dong_pts_pop_<판>, pt_stop_pop_<판> 및 pop_cells_dong_<판>.parquet
 #   → (rr_gap) out/od_gap_pop_<판>.csv → (rr_r2_pool5) out/pool5_<판>/ → (rr_eval5, rr_eval5_sens 및 rr_rl) 새 RR_EVAL_TAG(예: op_p2)

@@ -1,16 +1,16 @@
 """R2 새 노선: 보정 및 첫 평가 뒤의 고르기와 확인 계산을 여러 CPU로 한 번에
 
 작업마다 결과 파일을 남기고, 다시 돌리면 이미 있는 결과는 건너뜀(규칙이 바뀌면 run_rule.txt가 달라 멈춤).
-  celf     : 예산(+0/+10/+20/+40) × 기준(이득, 이득÷차량) 고르기(rr_eval5.celf_core) → celf_par.csv
+  celf     : 예산(+0/+10/+20/+40) × 기준(편익, 편익÷차량) 고르기(rr_eval5.celf_core) → celf_par.csv
   비교(base): 같은 차량을 '현행 노선에만' 쓰는 계획. rebal0(+0 옮기기), boost B(더하기 + 옮기기), planrebal B(고른 계획 + 옮기기)
-  mix B    : 새 노선과 현행 +1대를 한 대당 이득으로 섞어 고르기(비교용)
+  mix B    : 새 노선과 현행 +1대를 한 대당 편익으로 섞어 고르기(비교용)
   sens     : 미리 정한 민감도 8가지와 결정 규칙. 마지막 후보 묶음만 설정마다 보정 → 첫 평가 → 고르기
-  cross    : 설정마다 모든 계획을 다시 잼(후회 표). 그 설정의 차량 모형에서 새 노선 배차가 40분을 넘는 계획은 '못 씀'으로 표시
+  cross    : 설정마다 모든 계획을 다시 평가(후회 표). 그 설정의 차량 모형에서 새 노선 배차가 40분을 넘는 계획은 '못 씀'으로 표시
   decide   : 예산마다 최종 계획 하나(기본 계획의 노선이 모두 2/3 이상 설정에서 남으면 기본 계획, 아니면 모든 설정에서 쓸 수 있는 계획 중 최대 후회가 가장 작은 것)
   alt      : 가정을 바꾸면 '새 노선 대 같은 차를 현행에만'이 어떻게 되는지. 가정마다 후보 전체 첫 평가 → 고르기(+10/+20/+40)
               와 현행만 더하기를 그 가정에서 다시 함. 가정: 걷기 대안, 상한 90분, 시간표형 기다림, 걷기 대안 + 시간표형
-  metrics  : 계획마다(최종, 기본, 현행만 및 가정별 다시 고른 것) 가정 7가지에서 한 주 이득, 하룻밤 새로 N버스로 이어지는 이동 수, 이미 타던 이동의
-              시간 단축, 거리대별 이득 몫 → metrics.csv
+  metrics  : 계획마다(최종, 기본, 현행만, 가정별 다시 고른 것) 가정 7가지에서 한 주 편익, 하룻밤 새로 N버스로 연결되는 통행 수, 이미 타던 통행의
+              시간 단축, 거리대별 편익 비율 → metrics.csv
 사용: python rr_eval5_sens.py all [--workers 14]   (작업자에게 넘길 값은 환경변수로: RR_MAXR, RR_PAX, RR_BUDGETS, RR_EVAL_TAG …)
 """
 import os, sys, json, time, math, heapq, traceback, contextlib, hashlib
@@ -119,7 +119,7 @@ def main_inputs():
 
 
 def best_plans(C):
-    """예산마다 총 이득이 큰 기준의 계획 → {B: {'crit', 'gain', 'add': [(cid, n)], 'n_cur': {노선: n}}}"""
+    """예산마다 총 편익이 큰 기준의 계획 → {B: {'crit', 'gain', 'add': [(cid, n)], 'n_cur': {노선: n}}}"""
     out = {}
     if C is None or not len(C):
         return out
@@ -153,7 +153,7 @@ def rebalance(NS, n_cur, add, max_moves=20):
                 nn = {nt: n[nt].copy() for nt in NIGHTS}; ok = True
                 for nt in NIGHTS:
                     nn[nt][i] -= 1; nn[nt][j] += 1
-                    if nn[nt][i] < NS[nt].n_min[i] or NS[nt].h_cur(nn[nt])[i] > ev.H_MAX + 5.0:   # 기증 한도(정원)는 '+0'과 같게
+                    if nn[nt][i] < NS[nt].n_min[i] or NS[nt].h_cur(nn[nt])[i] > ev.H_MAX + 5.0:   # 감차 이관 한도(정원)는 '+0'과 같게
                         ok = False
                 if not ok:
                     continue
@@ -186,7 +186,7 @@ def boost(NS, n_cur, add, B):
 
 
 def mix_greedy(NS, F, byc, B, topk=30):
-    """새 노선(후보, n대)의 한 대당 이득과 현행 노선 +1대 이득을 견주어 큰 쪽을 B대까지(탐욕법, 새 노선은 CELF처럼 위 topk 다시 잼)"""
+    """새 노선(후보, n대)의 한 대당 편익과 현행 노선 +1대 편익을 견주어 큰 쪽을 B대까지(탐욕법, 새 노선은 CELF처럼 위 topk 다시 평가)"""
     n_cur = {nt: NS[nt].n0.copy() for nt in NIGHTS}
     add, used, rows = [], 0, []
     Vs = ev.V(NS, n_cur, add)
@@ -489,7 +489,7 @@ def detail_eval(N, n_cur, add):
 
 
 def plan_metrics(NS, byc, P, label, B, A, cache0):
-    """한 계획을 한 가정에서: 한 주 이득(인 × 분, 배율 적용), 하룻밤 새로 N버스로 이어지는 이동, 이미 버스로 가던 이동의 단축, 거리대별 이득 몫"""
+    """한 계획을 한 가정에서: 한 주 편익(인 × 분, 배율 적용), 하룻밤 새로 N버스로 연결되는 통행, 이미 버스로 가던 통행의 단축, 거리대별 편익 비율"""
     add = [(byc[c], int(n)) for c, n in P['add']]
     r = {'setting': A, 'plan': label, 'budget': B, 'routes': ' + '.join(f'{c}({n})' for c, n in P['add']),
          'vehicles_new': int(sum(n for _, n in P['add']))}
@@ -518,19 +518,19 @@ def plan_metrics(NS, byc, P, label, B, A, cache0):
         tot['k5_10'] += wt * float(g[(dist >= 5) & (dist < 10)].sum()); tot['ge10'] += wt * float(g[dist >= 10].sum())
         gsum = float(g.sum()); v0n = float((e0['PC'].astype(np.float64) * wp).sum())
         tot['V0_bs'] += wt * v0n * fb; tot['gain_bs'] += wt * gsum * fb
-        r[f'gain_{nt}'] = gsum                                                      # 하룻밤 이득(인 × 분, 이 가정의 배율)
-        r[f'newconn_{nt}'] = round(float((wp * (~bus0 & bus1)).sum()), 1)          # 하룻밤 새로 N버스로 이어지는 이동(배율 적용)
+        r[f'gain_{nt}'] = gsum                                                      # 하룻밤 편익(인 × 분, 이 가정의 배율)
+        r[f'newconn_{nt}'] = round(float((wp * (~bus0 & bus1)).sum()), 1)          # 하룻밤 새로 N버스로 연결되는 통행(배율 적용)
         r[f'lostconn_{nt}'] = round(float((wp * (bus0 & ~bus1)).sum()), 1)
         r[f'newroute_board_{nt}'] = round(float(b1[k0:].sum() * N.s), 1) if add else 0.0     # 새 노선 승차(하룻밤, k0 = 현행 + 반딧불이 수)
         r[f'newconn_{nt}_bs'] = round(r[f'newconn_{nt}'] * fb, 1)               # 같은 것을 기본 배율로
         r[f'lostconn_{nt}_bs'] = round(r[f'lostconn_{nt}'] * fb, 1)
         r[f'newroute_board_{nt}_bs'] = round(r[f'newroute_board_{nt}'] * fb, 1)
-        r[f'bus_share0_{nt}'] = round(float((wp * bus0).sum() / (wp.sum() * K * K)), 4)          # 현행 망에서 버스로 닿는 점 쌍 몫(수요 가중)
-        r[f'bus_shareT0_{nt}'] = round(float(((d.od_T / (K * K))[:, None, None] * bus0).sum() / d.od_T.sum()), 4)   # 같은 것을 대중교통 몫(T)만으로
+        r[f'bus_share0_{nt}'] = round(float((wp * bus0).sum() / (wp.sum() * K * K)), 4)          # 현행 망에서 버스로 닿는 점 쌍 비율(수요 가중)
+        r[f'bus_shareT0_{nt}'] = round(float(((d.od_T / (K * K))[:, None, None] * bus0).sum() / d.od_T.sum()), 4)   # 같은 것을 대중교통 분담 수요(T)만으로
         r[f'bus_shareT1_{nt}'] = round(float(((d.od_T / (K * K))[:, None, None] * bus1).sum() / d.od_T.sum()), 4)   # 계획 뒤
         r[f's_{nt}'] = N.s; r[f's_ratio_{nt}'] = round(N.s / sb[nt], 4)
         r[f'demand_{nt}'] = round(float(d.od_w.sum() * N.s), 1)                  # 이 배율이 뜻하는 하룻밤 01~03시 수요(T + αC)
-        r[f'demand_T_{nt}'] = round(float(d.od_T.sum() * N.s), 1)                # 그중 대중교통 몫
+        r[f'demand_T_{nt}'] = round(float(d.od_T.sum() * N.s), 1)                # 그중 대중교통 분담 수요
     r.update({'V0_wk_bs': tot['V0_bs'], 'gain_wk_bs': tot['gain_bs'], 'gain_ph_wk_bs': tot['gain_bs'] / 60.0})
     r.update({'V0_wk': tot['V0'], 'gain_wk': tot['gain'], 'gain_pct': tot['gain'] / tot['V0'] * 100 if tot['V0'] else 0.0,
               'gain_ph_wk': tot['gain'] / 60.0, 'share_newconn': tot['gain_newconn'] / tot['gain'] if tot['gain'] else 0.0,
@@ -581,7 +581,7 @@ def merge_metrics():
 
 
 def merge_alt():
-    """가정마다(그 가정에서 다시 고른) 새 노선 계획 대 현행만 더하기: 예산별 한 주 이득과 비"""
+    """가정마다(그 가정에서 다시 고른) 새 노선 계획 대 현행만 더하기: 예산별 한 주 편익과 비"""
     rows = []
     for A in ['base'] + ALT_SET:
         plans = best_plans(pd.read_csv(os.path.join(ev.OUT, 'celf_par.csv'))) if A == 'base' else alt_plans(A)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """택시 수요 알림(시연) 자료: 03_결과물/3단계_막차계산기/data/taxi_sim.json.gz 만들기(화면은 data/taxi_sim.json으로 부르고 serve.py가 풀어 보냄)
 사용: python scripts/app/build_taxi_sim.py [--out <파일>]      (shapely, pandas 및 pyarrow 필요, 몇 초)
-화면은 taxi.html과 js/taxi.js. 화면이 이 자료로 '가상 하룻밤'(요청과 빈 차)을 만들어 돌림(난수 고정).
+화면은 taxi.html과 js/taxi.js. 화면이 이 자료로 '가상 하룻밤'(요청과 빈 차)을 만들어 실행함(난수 고정).
 
 넣는 것(모두 이미 만든 가공 자료에서 가져오고 원자료는 넣지 않음)
 1) 동: data/console.json의 행정동 427곳(통계청 SGIS 경계, vuski/admdongkor CC BY 4.0)

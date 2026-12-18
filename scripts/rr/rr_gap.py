@@ -1,6 +1,6 @@
 """지금 N버스 망으로 못 가는 밤 수요(동→동) 재기 (밤 인구 가중 표본점)
 - 망 평가기(rr_net)로 현행 14개 노선(배차 = out/validate_<밤>.csv의 현행 01~03시 간격)을 평가해 동 쌍마다 일반화 시간 GT를 구함
-- un = 수요 w(대중교통 + 0.1 × 차량) 중 GT가 벌점 상한(CAP)에 닿은(표본점 쌍 모두 못 가는) 몫
+- un = 못 가는 수요량: GT가 벌점 상한(CAP)에 닿은(표본점 쌍 모두 못 가는) 동 쌍은 수요 w(대중교통 + 0.1 × 차량), 아니면 0
 - 표본점: pts='pop'(밤 인구 가중, 기본) 또는 'unif'(동 안 고르게 뿌린 점): 둘 다 만들어 비교
 결과: out/od_gap_<pop|unif>.csv (o, d, w, T, C, GT, un, o_nm, d_nm, night_type)
 인구판: RR_POP(예: v2)이 있으면 pop 표본점을 그 인구판으로 읽고 결과를 out/od_gap_pop_<판>.csv에 씀(기본 v1 파일은 그대로 둠).
@@ -34,7 +34,7 @@ for nt in ('휴일전날', '평일'):
     df['o_nm'] = df.o.map(nm); df['d_nm'] = df.d.map(nm); df['night_type'] = nt
     out.append(df)
     top = df.groupby('o').un.sum().add(df.groupby('d').un.sum(), fill_value=0).sort_values(ascending=False).head(8)
-    print(nt, PTS, f"J {ev['J']:,.0f} 평균 GT {ev['mean_GT']:.2f} 갈 수 있는 몫 {ev['served'] * 100:.1f}% | 못 가는 수요 {un.sum():,.0f} / {data.od_w.sum():,.0f}")
+    print(nt, PTS, f"J {ev['J']:,.0f} 평균 GT {ev['mean_GT']:.2f} 갈 수 있는 비율 {ev['served'] * 100:.1f}% | 못 가는 수요 {un.sum():,.0f} / {data.od_w.sum():,.0f}")
     print('  못 가는 수요 상위 동:', ', '.join(f'{nm.get(k, k)} {v:.0f}' for k, v in top.items()))
 pd.concat(out).to_csv(OUTF, index=False, encoding='utf-8-sig')
 print('저장', OUTF, '| 인구', rrcfg.POP or 'v1')

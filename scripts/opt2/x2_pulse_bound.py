@@ -2,7 +2,7 @@
 모형(결정적: 변동 없음, 구간 시간 = Net(speed=True) 중앙값):
   변수 δ_k: 운행 k의 출발 옮김(분, −Δ~+Δ). 운행이 옮겨지면 그 운행의 모든 정류소 시각이 같이 옮겨진다고 봄(시간대가 바뀌어 구간 시간이 달라지는 것은 무시).
   갈아타기 사건 e = (내리는 노선 ra, 정류소 ia 및 운행 ka, 타는 노선 rb 및 정류소 ib, 걷기 w, 밤 흐름 f_e):
-     xfer_<밤>.csv(걷기 ≤ 10분 및 다른 노선)의 시간대별 흐름을 그 시간대에 ia를 지나는 ra 운행에 똑같이 나눔. 흐름이 큰 정류소 쌍부터 --cover(기본 0.8) 몫까지.
+     xfer_<밤>.csv(걷기 ≤ 10분 및 다른 노선)의 시간대별 흐름을 그 시간대에 ia를 지나는 ra 운행에 똑같이 나눔. 흐름이 큰 정류소 쌍부터 --cover(기본 0.8) 비율까지.
   승객은 '걸어서 닿은 뒤 처음 오는 rb 운행'을 탐: 후보 운행 c마다 y_ec ∈ {0,1}, Σ_c y_ec + y_e0 = 1(y_e0 = 이어지는 운행 없음 → 대기 cap 40분),
      wait_e ≥ (d_c + δ_c) − (a_e + δ_ka) − w − M(1 − y_ec),  (d_c + δ_c) − (a_e + δ_ka) − w ≥ −M(1 − y_ec)  → 최소화가 첫 운행을 고름.
   비용: 평가기와 같은 갈아타기 벌점 c_x(w) = w(10분까지), 10 + 10(e^{(w−10)/10} − 1)(넘으면, 40분에서 멈춤)을 접선 여러 개로(볼록).
@@ -52,7 +52,7 @@ def stop_times(net, plan):
 
 
 def build_events(X, st, cover):
-    """흐름 큰 정류소 쌍부터 cover 몫까지 → 사건 목록: (ra, ka, a0, rb, ib, w, f)"""
+    """흐름 큰 정류소 쌍부터 cover 비율까지 → 사건 목록: (ra, ka, a0, rb, ib, w, f)"""
     g = X.groupby(['ra', 'ia', 'rb', 'ib', 'walk']).flow.sum().sort_values(ascending=False)
     keep = g[(g.cumsum() / g.sum()).shift(fill_value=0.0) < cover].index
     Xk = X.set_index(['ra', 'ia', 'rb', 'ib', 'walk']).loc[keep].reset_index()
@@ -91,7 +91,7 @@ def det_cost(ev, st, shift=None, buffer=0.0):
 
 def run_bounds(st, basep, delta, tol_last=10.0):
     """운행별 옮김 범위(공동 탐색과 같은 규칙): 노선 및 기점마다 첫차는 그대로, 막차는 현행 막차 ~ 현행 + tol_last분 안, N30 및 운행 하나뿐인 기점은 움직이지 않음.
-    첫차 및 막차도 ±Δ로 움직이게 두면 막차가 앞당겨져 못 탄 승객이 크게 늘기 때문(정밀 평가기에서 밤 15명이 178명으로)."""
+    첫차 및 막차도 ±Δ로 움직이게 두면 막차가 앞당겨져 승차 실패한 승객이 크게 늘기 때문(정밀 평가기에서 밤 15명이 178명으로)."""
     bnd = {}
     for rt, (rr, at) in st.items():
         bb = basep.get(rt, [])

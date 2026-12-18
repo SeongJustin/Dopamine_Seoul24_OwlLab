@@ -1,8 +1,8 @@
 """공동 최적화(시간표 + 거점 기다리기) 결과를 CPU 정밀 평가기(sim_v1: 정원, 갈아타기 및 기다리기 포함)로 확인
 견주는 안: ① 현행(기다리기 없음) ② 시작 안(기다리기 없음) ③ 공동 최적화 시간표(기다리기 없음) ④ 공동 최적화 시간표 + 거점별 기다리기
-난수: 6000번대(탐색 및 최종 평가와 따로), 출발 변동 std(현행은 남은 몫), k = 0.25, 0.5.
-지표: 처음 대기(바깥) 평균 및 20분 초과, 갈아탈 때 바깥 대기 평균, 10분 초과 및 20분 초과, 못 탄 승객(갈아타다 못 탄 승객 포함),
-      기다린 버스 분 및 그동안 차 안 승객 분, 사용자 목적식 값(처음 대기 + 20분 초과×20 + 못 탄×60 + Σ c_x(갈아탈 때 대기) + 0.2 × 차 안 지연).
+난수: 6000번대(탐색 및 최종 평가와 따로), 출발 변동 std(현행은 잔여 변동분), k = 0.25, 0.5.
+지표: 처음 대기(바깥) 평균 및 20분 초과, 갈아탈 때 바깥 대기 평균, 10분 초과 및 20분 초과, 승차 실패한 승객(갈아타다 승차 실패한 승객 포함),
+      기다린 버스 분 및 그동안 차 안 승객 분, 사용자 목적식 값(처음 대기 + 20분 초과×20 + 승차 실패×60 + Σ c_x(갈아탈 때 대기) + 0.2 × 차 안 지연).
       계획 기준 항(탐색 목적식과 같은 셈): 혼잡(정원 50명 넘은 승객×분), 만차(70명) 및 배차간격 고르기 → J_full = J_user + 혼잡 + 10×만차 + W_EVEN×고르기.
 사용: python joint_validate.py <평일|휴일전날|he|wd> [시작 안=tt] [난수 벌 수=40] [작업자 수=0(CPU−1)] [k 목록=0.25,0.5] [결과 이름=joint]
   결과 이름: joint(국소 탐색 vec_joint) 또는 jointg(경사하강 vec_grad): scen_v6_<이름>_<시작 안>_<밤>.json 및 holds_<이름>_…를 확인
@@ -98,7 +98,7 @@ def _one(args):
         okq = ~q['stranded']; wq = q.loc[okq, 'wait'].to_numpy()
         rr.append({'route': rt, 'mean_wait': float(wq.mean()) if len(wq) else np.nan, 'p_gt20': float((wq > 20).mean()) if len(wq) else np.nan,
                    'stranded': int(q['stranded'].sum()), 'passed': int((q['passed'] > 0).sum()) if 'passed' in q else 0,
-                   # 노선별 손님 불편 = J_user의 처음 대기 몫(대기 합 + 20분 넘김 20 + 못 탐 60)과 승객 수
+                   # 노선별 손님 불편 = J_user의 처음 대기 성분(대기 합 + 20분 넘김 20 + 못 탐 60)과 승객 수
                    'cost': float(wq.sum() + 20.0 * (wq > 20).sum() + 60.0 * q['stranded'].sum()), 'n': int(len(q))})
     kk['routes'] = rr
     return kk
@@ -150,7 +150,7 @@ if __name__ == '__main__':
     sfx = ('' if TAG == 'joint' else f'_{TAG}') + os.environ.get('OPT2_JV_SFX', '')   # OPT2_JV_SFX(예 _n800): 같은 안을 밤 수를 바꿔 다시 잴 때 앞 결과를 덮어쓰지 않게
     M.to_csv(os.path.join(L, f'joint_validate{sfx}_{start}_{nt}.csv'), encoding='utf-8-sig')
     O.to_csv(os.path.join(L, f'joint_validate_diff{sfx}_{start}_{nt}.csv'), index=False, encoding='utf-8-sig')
-    # 노선별 공통 난수 짝 차이(결과 − 시작 안): 처음 대기 평균, 20분 초과, 못 탄 및 꽉 찬 차 지나침, 나빠짐 표시(차이 > 2 × 표준오차이고 0.05분 / 0.5%p / 1명 넘음)
+    # 노선별 공통 난수 짝 차이(결과 − 시작 안): 처음 대기 평균, 20분 초과, 승차 실패 및 꽉 찬 차 지나침, 나빠짐 표시(차이 > 2 × 표준오차이고 0.05분 / 0.5%p / 1명 넘음)
     rows_r = []
     for k in KS:
         for nm in ('joint', 'joint_hold'):

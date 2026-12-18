@@ -199,7 +199,7 @@ def summary(tag, ds, k):
 def route_flags(R, ds, k, name, ref):
     """노선별 같은 짝 차이(name − ref): {노선: (나빠진 항목, Δ처음 대기, se)}.
     'cost' = 노선 손님 불편(처음 대기 합 + 20분 넘김 20 + 못 탐 60) 차이를 기준 안 승객 수로 나눈 1인당 값이
-    max(2 × se, 0.05분)를 넘으면 나빠짐: 못 탄 손님을 줄이며 대기가 조금 는 노선은 나빠짐으로 보지 않음(맞바꿈)"""
+    max(2 × se, 0.05분)를 넘으면 나빠짐: 승차 실패한 손님을 줄이며 대기가 조금 는 노선은 나빠짐으로 보지 않음(맞바꿈)"""
     cols = RCOLS + [c for c in ('cost', 'n') if c in R.columns]
     s = R[np.isclose(R['ds'], ds) & np.isclose(R['k'], k)]
     x = s[s['name'] == key(name)].set_index(['route', 'seed'])[cols]

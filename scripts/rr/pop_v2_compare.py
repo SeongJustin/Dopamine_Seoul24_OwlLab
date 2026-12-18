@@ -1,11 +1,11 @@
-"""생활인구 밤 인구 v1(11월 6일), v2(8/1~10/30 밤 전부), 견고성 판(v2_y12 및 v2_dec25)을 견줌
+"""생활인구 밤 인구 v1(11월 중 6일), v2(8/1~10/30 밤 전부), 견고성 판(v2_y12, v2_dec25)을 견줌
 
 하는 일
-  1) 격자 인구 상관: 격자(cell)마다 행정동 몫을 더한 밤 인구(휴일 전날, 평일, 두 밤 평균)로 피어슨(그대로, log1p) 및 스피어만 상관.
+  1) 격자 인구 상관: 격자(cell)마다 행정동별 값을 더한 밤 인구(휴일 전날, 평일, 두 밤 평균)로 피어슨(그대로, log1p) 및 스피어만 상관.
      한쪽에만 있는 격자는 0명으로 둠.
-  2) 동 사이로 옮겨 간 인구 몫: 동마다 인구 몫 s_d(동 합 ÷ 서울 합)를 두 판에서 구해 ½ Σ|s_d(가) − s_d(나)| (= 분포를 맞추려면 옮겨야
-     하는 인구 몫, 상이 지수). 동은 R2가 쓰는 것과 같은 공간 동(격자 가운데가 든 행정동, pop_cells_dong[_<판>].parquet)과,
-     자료 안 행정동 코드(adm8) 두 가지로 셈. 몫이 가장 많이 는 동과 준 동도 찍음.
+  2) 동 사이로 옮겨 간 인구 비율: 동마다 인구 비율 s_d(동 합 ÷ 서울 합)를 두 판에서 구해 ½ Σ|s_d(가) − s_d(나)| (= 분포를 맞추려면 옮겨야
+     하는 인구 비율, 상이 지수). 동은 R2가 쓰는 것과 같은 공간 동(격자 가운데가 든 행정동, pop_cells_dong[_<판>].parquet)과,
+     자료 안 행정동 코드(adm8) 두 가지로 셈. 비율이 가장 많이 는 동과 준 동도 찍음.
   3) 평가기 표본점(dong_pts_pop[_<판>]): 동마다 앞 6점(평가기 K = 6)이 옮겨 간 거리.
 입력: 02_가공데이터/2단계_노선재설계/data/pop250_night[_<판>].parquet, pop_cells_dong[_<판>].parquet, dong_pts_pop[_<판>].parquet
 출력: 화면(마크다운 표). 파일은 쓰지 않음.
@@ -47,10 +47,10 @@ def compare(va, vb, names):
     A, B = load(va), load(vb)
     L = [f'### {va} 대 {vb}', '',
          f"- 서울 밤 인구 합(만 명): 휴일 전날 {A['tot'].pop_he / 1e4:.1f} → {B['tot'].pop_he / 1e4:.1f}, 평일 {A['tot'].pop_wd / 1e4:.1f} → {B['tot'].pop_wd / 1e4:.1f}",
-         f"- 격자 수: {len(A['cells'])} → {len(B['cells'])} (한쪽에만 있는 격자 {len(A['cells'].index.symmetric_difference(B['cells'].index))}개, 그 인구 몫 "
+         f"- 격자 수: {len(A['cells'])} → {len(B['cells'])} (한쪽에만 있는 격자 {len(A['cells'].index.symmetric_difference(B['cells'].index))}개, 그 인구 비율 "
          f"{(A['cells'].reindex(A['cells'].index.difference(B['cells'].index))['pop'].sum() / A['cells']['pop'].sum() * 100):.2f}%, "
          f"{(B['cells'].reindex(B['cells'].index.difference(A['cells'].index))['pop'].sum() / B['cells']['pop'].sum() * 100):.2f}%)", '',
-         '| 밤 | 격자 피어슨 | 격자 피어슨(log1p) | 격자 스피어만 | 동 사이 옮겨 간 몫(공간 동) | 동 사이 옮겨 간 몫(자료 행정동 코드) | 격자 사이 옮겨 간 몫 |',
+         '| 밤 | 격자 피어슨 | 격자 피어슨(log1p) | 격자 스피어만 | 동 사이 옮겨 간 비율(공간 동) | 동 사이 옮겨 간 비율(자료 행정동 코드) | 격자 사이 옮겨 간 비율 |',
          '|---|---|---|---|---|---|---|']
     big = None
     for col, nm in (('pop_he', '휴일 전날'), ('pop_wd', '평일'), ('pop', '두 밤 평균')):
@@ -65,8 +65,8 @@ def compare(va, vb, names):
             big = dissim(A['dong'], B['dong'], col)[1]
     if big is not None:
         up = big.sort_values(ascending=False).head(5); dn = big.sort_values().head(5)
-        L += ['', '- 몫이 가장 늘어난 동(두 밤 평균, %p): ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in up.items()),
-              '- 몫이 가장 줄어든 동: ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in dn.items())]
+        L += ['', '- 비율이 가장 늘어난 동(두 밤 평균, %p): ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in up.items()),
+              '- 비율이 가장 줄어든 동: ' + ', '.join(f"{names.get(k, k)} {v * 100:+.3f}" for k, v in dn.items())]
     if A['pts'] is not None and B['pts'] is not None:
         M = A['pts'].merge(B['pts'], on=['dong', 'k'], suffixes=('_a', '_b'))
         M = M[M.k < 6]

@@ -5,7 +5,7 @@
     정류소 및 시별 차 안 인원과 카드를 2026-08~10 밤(수요를 맞춘 때)에서 견준다.
 카드 쪽: 02_가공데이터/카드검증/card_load_v2_cells.parquet(card_check.py agg2: 2년 730일, 달, 노선, 우리 순번, 밤 유형 및 시)
 평가기 쪽: sim.simulate를 고치지 않고 부름(eval_v6와 같은 설정: Net(speed=True), 노선별 난수, 정차 0, 승객 창 = 현행,
-    출발 변동 dep_jitter_v4(현행은 남은 몫), lead 30분, k = 0.25). 차 안 인원은 cap 자리에 Rec(아래)를 넣어 받음:
+    출발 변동 dep_jitter_v4(현행은 잔여 변동분), lead 30분, k = 0.25). 차 안 인원은 cap 자리에 Rec(아래)를 넣어 받음:
     simulate는 정류소를 떠날 때마다 max(int(load) - cap, 0)을 세므로 int - Rec가 Rec.__rsub__(load)를 부름. 50을 빼 돌려주므로
     평가 결과(crowd_pax_min 등)는 cap=50과 같고(시험: rec_check), record_pass=True의 통과 표와 한 줄씩 짝이 맞음(길이 확인).
     떠날 때 인원 = 그 정류소에서 내리고 탄 뒤, 닿을 때 인원 = 같은 차 앞 정류소에서 떠날 때 인원(첫 정류소 0).
@@ -377,7 +377,7 @@ def cmp_all():
 
 
 def month_view(c, nights, used, h, cap):
-    """달 × 밤 유형: 밤 승차, 차 안 인원, 지난 횟수 및 50명 넘는 몫(2026-08~10 대비)"""
+    """달 × 밤 유형: 밤 승차, 차 안 인원, 지난 횟수 및 50명 넘는 비율(2026-08~10 대비)"""
     g = c.groupby(['ym', 'ntype'])[SUMS].sum()
     n = used.groupby(['ym', 'ntype']).size().rename('nights')
     g = g.join(n)
@@ -728,7 +728,7 @@ def write_md(R_o, R_r, R_h, R_p, CR, CRR, KP, MO, cap, nn, ns, smeta, nights, DE
 
 def cgst_study():
     """(원자료가 있어야 함) cgst의 뜻을 자료로 봄(매달 1일과 15일 파일, 48일):
-    1) 재차는 정수인가 2) 한 번만 지난 칸(혼잡도 1줄)에서 C = 100 × 재차 ÷ cgst(그 통과의 사람 수 그대로)의 분포 및 47과 맞는 몫(반올림 폭 안)
+    1) 재차는 정수인가 2) 한 번만 지난 칸(혼잡도 1줄)에서 C = 100 × 재차 ÷ cgst(그 통과의 사람 수 그대로)의 분포 및 47과 맞는 비율(반올림 폭 안)
     3) 달마다 100 × Σ재차×통과 ÷ Σcgst 4) 자체 점검: Σ재차×통과 ÷ Σ(승차 - 하차 누적)(노선 ID 및 날마다, 순번 1에서 빈 차)"""
     import datetime as dt
     D_CARD = os.path.join(ROOT, '01_원천데이터', '국토부_교통카드')

@@ -2,7 +2,7 @@
 
 eval5_op(RR_EVAL_TAG=op, 운행일 자료, 인구 v1)의 calib.json 배율로 밤 종류마다
   J(n0, 새 노선 없음), J(내준 뒤 n, 새 노선 없음), J(내준 뒤 n, 새 노선 더함)
-을 잼 → 내준 손해(rr_net) = J(n) − J(n0), 새 노선 이득 = J(n) − J(n, 새 노선), 순이득 = J(n0) − J(n, 새 노선).
+을 평가 → 내준 손해(rr_net) = J(n) − J(n0), 새 노선 편익 = J(n) − J(n, 새 노선), 순편익 = J(n0) − J(n, 새 노선).
 rr_net의 J = 01~03시 동 OD 수요 × 일반화 시간((걷기 + 기다림(배차의 절반)) × 1.5 + 차 안 + 갈아타기 벌점) × 배율 s. 단위는 사람 × 분(가중).
 사용: (OPT2_DATA=02_가공데이터/2단계_최적화_운행일 RR_EVAL_TAG=op) python scripts/rr/x6_rrnet_loss.py [--budget 0] [--crit gain_per_veh]
 출력: <OPT2_LOGS>/x6_rrnet_loss.md(뒤에 이어 씀)
@@ -35,7 +35,7 @@ def main():
     lines = [f'## {time.strftime("%Y-%m-%d %H:%M")} R2 budget {budget:g}, {crit}: {new_str}', '',
              '- 차를 내준 노선: ' + ', '.join(f'{n} {int(n0["평일"][i])} → {int(nd["평일"][i])}' for i, n in enumerate(names) if nd['평일'][i] < n0['평일'][i]),
              '- R2 평가기(rr_net, eval5_op 배율), 01~03시 OD, 사람×분(가중). 같은 손해를 정밀 평가기로 잰 값은 `scen_grid_x6_<wd|he>.md`(x6d − x6c).', '',
-             '| 밤 | J 현행 | J 내준 뒤(새 노선 없음) | 내준 손해 | J 내준 뒤 + 새 노선 | 새 노선 이득 | 순이득(현행 − 내준 뒤 + 새 노선) | 노선별 내준 손해 |',
+             '| 밤 | J 현행 | J 내준 뒤(새 노선 없음) | 내준 손해 | J 내준 뒤 + 새 노선 | 새 노선 편익 | 순편익(현행 − 내준 뒤 + 새 노선) | 노선별 내준 손해 |',
              '|---|---|---|---|---|---|---|---|']
     for nt in ev.NIGHTS:
         N = NS[nt]
@@ -47,7 +47,7 @@ def main():
                 per.append(f'{n} {N.J(one, []) - J0:+.0f}')
         lines.append(f'| {nt} | {J0:.0f} | {Jd:.0f} | {Jd - J0:+.0f} | {Ja:.0f} | {Jd - Ja:+.0f} | {J0 - Ja:+.0f} | {", ".join(per)} |')
         print(lines[-1], flush=True)
-    lines += ['', '노선별 내준 손해 = 그 노선만 줄였을 때(다른 노선 그대로). 참고용 분석입니다.', '', '']
+    lines += ['', '노선별 내준 손해 = 그 노선만 줄였을 때(다른 노선 그대로).', '', '']
     logs = os.environ.get('OPT2_LOGS', '.')
     os.makedirs(logs, exist_ok=True)
     with open(os.path.join(logs, 'x6_rrnet_loss.md'), 'a', encoding='utf-8') as f:

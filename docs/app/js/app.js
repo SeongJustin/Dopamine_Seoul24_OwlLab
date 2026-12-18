@@ -43,7 +43,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 // ---------------- 시각 ----------------
 const pad = (n) => String(n).padStart(2, '0');
 const hm = (sec) => { const m = Math.round(sec / 60); return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`; };
-// 나서는, 타는 시각은 내림, 닿는, 내리는 시각은 올림(23:31:30 출발을 23:32로 보여 늦지 않게)
+// 출발과 승차 시각은 내림, 도착과 하차 시각은 올림(23:31:30 출발은 23:31, 도착은 23:32로 표시해 늦지 않게)
 const hmD = (sec) => hm(Math.floor(sec / 60) * 60);
 const hmA = (sec) => hm(Math.ceil(sec / 60) * 60);
 const dur = (sec) => I.dur(sec);   // 한국어: '12분', '1시간 5분'(js/i18n.js)
@@ -571,7 +571,7 @@ function render() {
   const js = r.journeys;
   let h = '';
   const best = js[0];
-  const li0 = r.info || {};
+  const li0 = r.info || {};   // 쓰지 않음
   curND = r.usedPrev && sv.alt ? sv.alt.sdate : sv.sdate;
   curNT = nightType(curND);
   const ahead = (x) => x != null && x > sv.t;   // 이미 지난 마감에는 달지 않음
@@ -588,15 +588,15 @@ function render() {
     const xb = S.x.cards[topBikeI()];
     h += `<div class="hero"><p class="k">${I.t('h_depk', { now: sv.now, t: hm(sv.t), rec: true })}</p><p class="big">${I.t('h_depbig', { arr: hmA(xb.arrive), dep: hmD(xb.leave), nb: nb('leave') })}</p></div>`;
   } else if (best) {
-    const lines = [];
-    const li = r.info;
+    const lines = [];   // 쓰지 않음(늘 빈 목록)
+    const li = r.info;   // 쓰지 않음
     const wmax = Math.max(0, ...best.waits);
     h += `<div class="hero"><p class="k">${I.t('h_depk', { now: sv.now, t: hm(sv.t), wf: walkFirst || S.mm.taxi })}</p><p class="big">${I.t('h_depbig', { arr: hmA(best.arrive), dep: hmD(best.leave), nb: nb('leave') })}</p>`
       + (walkFirst ? `<p class="line">${I.t('h_walkfirst', { t: hmA(walkArr), d: dur(r.walkOnly.sec), m: r.walkOnly.m.toLocaleString() })}</p>` : '')
       + lines.map((x) => `<p class="line">${x}</p>`).join('')
       + (wmax >= 30 * 60 ? `<p class="line warn">${I.t('h_wait', { d: dur(wmax) })}</p>` : '') + '</div>';
   } else {
-    // 경로가 없어도 지하철 막차가 이미 지났으면 그 시각을 알림
+    // 경로 없음 안내, 걷기만 가능한 경우(r.walkOnly)는 걷기 경고
     h += `<div class="hero"><p class="k">${I.t('h_nonek', { now: sv.now, t: hm(sv.t) })}</p>${r.walkOnly ? `<p class="line warn">${I.t('h_nonewalk')}</p>` : ''}</div>`;
   }
   $('#summary').innerHTML = h;

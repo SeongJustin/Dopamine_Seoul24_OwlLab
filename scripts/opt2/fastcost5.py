@@ -2,16 +2,16 @@
 승객 도착(평가기 sim.simulate와 같은 가정):
   정류소 i의 창 [f − lead, l − 3]. f, l = '현행' 시간표의 첫 통과와 마지막 통과(wfirst, wlast)로 고정 → 시간표를 바꿔도 승객은 지금 시각대로 나옴.
   lead = 첫차 전 도착 폭(opt_v6는 30분과 10분 두 가정을 평균).
-  시간대 k의 승차 λ_k 명은 그 시간대와 창이 겹치는 [a, b]에 고르게 옴(겹치는 몫이 짧아도 한 시간 몫을 모두: '눌러 담기').
+  시간대 k의 승차 λ_k 명은 그 시간대와 창이 겹치는 [a, b]에 고르게 옴(겹치는 부분이 짧아도 한 시간 분량을 모두: '눌러 담기').
   시간대가 창보다 뒤면(시작 ≥ l − 3) [l − 13, l − 3]에, 앞이면 [f − 10, f]에 고르게 옴.
-  온 사람은 다음 통과에 탐(정원은 혼잡 항에서만 셈). 안의 마지막 통과 뒤에 온 승객은 못 탄 승객(stranded).
+  온 사람은 다음 통과에 탐(정원은 혼잡 항에서만 셈). 안의 마지막 통과 뒤에 온 승객은 승차 실패한 승객(stranded).
 운행 시간대 묶기(넘은 분 × wspan, 기준 bfirst 및 blast = 현행): 첫 통과 늦추기 및 막차 당기기(안쪽)는 tol_in, 첫차 앞당기기는 tol_out_first,
   막차 늦추기는 tol까지 허용.
 혼잡 = 정원 cap 넘은 승객 × 구간 분, 만차 = crush 넘은 승객 × 구간 분. 차량 수(fleet > 0일 때): 넘친 차 × 분 × wfleet + 1,000.
 마지막 도착이 end_max + 30분을 넘으면 (마지막 도착 − end_max) × 1,000.
-J = 대기 + w20 × 20분 초과 × 20 + wcap × 혼잡 + wcrush × 만차 + w_strand × 못 탄 승객 + 벌점
+J = 대기 + w20 × 20분 초과 × 20 + wcap × 혼잡 + wcrush × 만차 + w_strand × 승차 실패한 승객 + 벌점
 돌려줌: (J, wait_pm, pax, over20, crowd_pm, crush_pm, maxload, pen_total, max_conc, pen_span, pen_fleet, stranded)
-  pax는 못 탄 승객을 포함: 평균 대기 및 20분 초과 비율은 탄 승객(pax − stranded)으로 나눔(opt_v6, 평가기 kpi와 같음).
+  pax는 승차 실패한 승객을 포함: 평균 대기 및 20분 초과 비율은 탄 승객(pax − stranded)으로 나눔(opt_v6, 평가기 kpi와 같음).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -133,7 +133,7 @@ def cost(med, lam, P, N, s0s, t0s, w20, wcap, wcrush, cap, crush, fleet, end_max
                 prev = t
                 if prev >= s_b:
                     break
-            if prev < s_b:                                   # 마지막 통과 뒤에 온 승객 = 못 탄 승객
+            if prev < s_b:                                   # 마지막 통과 뒤에 온 승객 = 승차 실패한 승객
                 u = s_a if s_a > prev else prev
                 strand += dens * (s_b - u)
     crowd = 0.0; crushv = 0.0; maxload = 0.0

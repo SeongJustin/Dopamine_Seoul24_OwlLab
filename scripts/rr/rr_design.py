@@ -1,9 +1,9 @@
 """노선 재설계: 배차 간격 정하기와 망 비교 틀
 - alloc_headways: 차량 수 F 안에서 노선별 배차 간격을 제곱근 규칙으로 정함
     기다림 비용 Σ_r w × B_r × h_r/2 를 Σ_r CT_r/h_r = F 아래에서 최소 → h_r ∝ √(CT_r / B_r)
-    (B_r = 노선 승차, CT_r = 한 바퀴 + 쉬는 시간). h는 [H_MIN, H_MAX]로 자름.
+    (B_r = 노선 승차, CT_r = 순환 시간 + 회차 대기). h는 [H_MIN, H_MAX]로 자름.
 - solve: 배차 간격 → 평가 → 노선 승차 → 배차 간격 … 을 몇 번 되풀이(감쇠)해 맞춤
-- graph: 버스가 실제로 다니는 구간(마을버스만 다니는 구간 뺌)으로 방향 그래프, 정류소 사이 최단 시간 길
+- Graph: 버스가 실제로 다니는 구간(마을버스만 다니는 구간 뺌)으로 방향 그래프, 정류소 사이 최단 시간 길
 """
 import numpy as np
 import scipy.sparse as sp
@@ -30,7 +30,7 @@ def alloc_headways(cycle, board, fleet, hmin=H_MIN, hmax=H_MAX):
 
 
 def solve(net, fleet, iters=4, damp=0.5, h0=None, weight=None):
-    """배차 간격과 배정을 번갈아 맞춤. 돌려줌: (마지막 평가, 배차 간격, 노선 승차)"""
+    """배차 간격과 배정을 번갈아 맞춤. 돌려줌: (마지막 평가 ev, 배차 간격 h, 노선 승차 board, route_flows의 split)"""
     h = np.array(h0 if h0 is not None else [r.get('headway', 30.0) for r in net.routes], float)
     ev = None
     for it in range(iters):
@@ -160,7 +160,7 @@ CIRC_MAX = 1.25   # 국토부 2016 인·면허업무처리요령 개정안: 노�
 
 
 def route_between(G, T, oa, ob, near_m=120.0, pen=20.0, min_share=0.5, circ_max=CIRC_MAX):
-    """왕복 노선: 끝 A(oa, 차고지 = 기점 및 종점)에서 출발 → 끝 B(ob)에서 기존 노선처럼 방향을 바꿈 → 같은 길로 돌아와 A에서 쉼.
+    """왕복 노선: 끝 A(oa, 차고지 = 기점 및 종점)에서 출발 → 끝 B(ob)에서 기존 노선처럼 방향을 바꿈 → 같은 길로 돌아와 A에서 회차 대기.
     oa, ob: rr_turn 회차 자리(arr = 들어오는 정류소, dep = 나가는 정류소).
     조건: ① 두 방향 같은 길 비율 ≥ min_share ② 두 끝 말고는 방향을 뒤집지 않음(rr_turn.check_tour)
          ③ 굴곡도(방향마다: 따라간 길이 ÷ 최단 버스 길 거리) ≤ circ_max

@@ -857,7 +857,7 @@
     const chg = !!(CS.cancel || CS.scale !== 1 || R.cond.month !== 'base'), HV = chg ? '같은 조건 현행' : '현행';
     const cards = [
       [`${fmt(rnd(P.mean_wait, 2), 2)}<small>분</small>`, inErr(dW, ew) || tinyW(dW) ? 0 : dW, '첫 승차 대기', dd(dW, 2, '분') + (inErr(dW, ew) ? ER : '')],   // 이름은 개선안 비교와 같게
-      [`${fmt(rnd(P.p_wait_gt20 * 100, 1), 1)}<small>%</small>`, d20, '환승 후 20분 초과 대기', dd(d20, 1, '%p')],   // 개선안 비교, 성과지표 탭과 같은 이름 및 같은 값
+      [`${fmt(rnd(P.p_wait_gt20 * 100, 1), 1)}<small>%</small>`, d20, '20분 초과 대기', dd(d20, 1, '%p')],   // 첫 승차 대기 기준(환승 대기는 개선안 비교 탭의 '환승 후 20분 초과')
       [`${fmt(P.stranded, 0)}<small>명</small>`, inErr(dS, es) ? 0 : dS, '미승차', dd(dS, 0, '명') + (inErr(dS, es) ? ER : ''), false],
     ];
     const dimS = apx && es >= P.stranded;   // 추정 오차가 값보다 크면 판정 줄을 내지 않음
@@ -897,7 +897,7 @@
     $('#cKpi').innerHTML = cards.map(([v, d, kx, dt, dim, ex], i) => `<div class="kpi${dim ? ' dim' : ''}"><div class="v">${v}</div><div class="k">${kx}<br><b class="${cls(d)}">${dt}</b>${ex || ''}</div></div>`).join('');
     // 이 탭의 계산 기준(탭마다 현행 값이 다른 까닭)
     const gb = (M.cond.nt[R.cond.nt].grid[R.cond.month] || M.cond.nt[R.cond.nt].grid.base);
-    $('#cBasis').textContent = `기준: 2026-08~10, 수요 ×1.00, 결행 0%의 환승 후 20분 초과 대기, 미승차, 환승 대기는 개선안 비교 탭 값과 같음. 수요, 결행, 기준월을 바꾸면 출발이 고르지 않은 날을 가정한 모의 운행(${fmt(gb.n)}회 평균)에서 잰 변화율을 곱함(20분 초과는 첫 승차 기준 변화율).`;
+    $('#cBasis').textContent = `기준: 2026-08~10, 수요 ×1.00, 결행 0%의 20분 초과 대기, 미승차, 환승 대기는 개선안 비교 탭 값과 같음. 수요, 결행, 기준월을 바꾸면 출발이 고르지 않은 날을 가정한 모의 운행(${fmt(gb.n)}회 평균)에서 잰 변화율을 곱함(20분 초과는 첫 승차 기준 변화율).`;
     const rowsT = [
       ['환승 대기(분)', B.xfer_mean_wait, P.xfer_mean_wait, 2, 1],
       ['만차 통과(회)', B.passed_by_full, P.passed_by_full, 0, 1],   // 한 사람이 여러 번 셀 수 있어 미승차보다 큼

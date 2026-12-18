@@ -1,6 +1,6 @@
 """평가기 표본점을 밤 인구 가중으로 만들기
 
-동 다각형 안에 고르게 뿌린 점은 산, 공원 및 캠퍼스에 떨어져 '못 가는 수요'를 가짜로 만듦. 그래서 서울 생활인구 250m 격자(내국인, 01 및 02시, 11/21 및 22 = 휴일 전날 밤, 11/24~27 = 평일 밤 평균; pop/pop250_night.parquet)의
+동 다각형 안에 고르게 뿌린 점은 산, 공원, 캠퍼스에 떨어져 '못 가는 수요'를 가짜로 만듦. 그래서 서울 생활인구 250m 격자(내국인, 01 및 02시, 11/21 및 22 = 휴일 전날 밤, 11/24~27 = 평일 밤 평균; pop/pop250_night.parquet)의
 격자 가운데를 동 다각형으로 나눠, 동마다 밤 인구 누적 분포에서 황금비 수열 u_k = frac(0.5 + 0.618034 × k)로 30점을 고름
 (앞 K개만 써도 인구 분포를 고르게 대표). 같은 격자가 여러 번 뽑히면 격자 안에서 정해진 작은 거리(≤ 90m)만큼 옮겨 겹치지 않게 함.
 밤 인구 격자가 없는 동은 동 안에 고르게 뿌린 점을 씀.
@@ -80,7 +80,7 @@ C['pop'] = (C.pop_he + C.pop_wd) / 2.0
 tr = Transformer.from_crs('EPSG:5179', 'EPSG:5186', always_xy=True)
 C['x'], C['y'] = tr.transform(C.x.values, C.y.values)
 J = sjoin_within(C)
-print('격자', len(C), '동에 들어간 격자', int(J.cd.notna().sum()), '| 행정동코드와 같은 몫', round(float((J.cd == J.adm8).mean()), 3))
+print('격자', len(C), '동에 들어간 격자', int(J.cd.notna().sum()), '| 행정동코드와 같은 비율', round(float((J.cd == J.adm8).mean()), 3))
 # 동별 밤 인구 격자(거점 대표 정류소 및 거점 덮음용): 좌표는 rr5.py와 같은 경위도 × MXY(m)
 _CS = math.cos(math.radians(37.55))
 J2 = J[J.cd.notna()][['cell', 'cd', 'lon', 'lat', 'pop_he', 'pop_wd', 'pop']].copy()
@@ -112,7 +112,7 @@ for cd in sorted(old.dong.unique()):
 DP = pd.DataFrame(rows, columns=['dong', 'k', 'x', 'y'])
 DP.attrs['source'] = SOURCE
 DP.to_parquet(OUT_PTS, index=False)
-print('동', DP.dong.nunique(), '| 밤 인구로 고른 동', n_pop, '| 이전 판 점을 쓴 동', n_old)
+print('동', DP.dong.nunique(), '| 밤 인구로 고른 동', n_pop, '| 밤 인구가 없어 동 안에 고르게 뿌린 점을 쓴 동', n_old)
 S = pd.read_parquet(os.path.join(RRD, 'stops.parquet'))
 S = S[S.rtypes.fillna('') != '마을'].reset_index(drop=True)
 XY = pd.read_parquet(os.path.join(RRD, 'stops_xy.parquet')).set_index('node_id')
@@ -128,7 +128,7 @@ PS = pd.DataFrame({'pt': pi, 'node_id': si, 'd_m': dd})
 PS.attrs['source'] = SOURCE
 PS.to_parquet(OUT_PS, index=False)
 cov = PS.groupby('pt').d_m.min().reindex(range(len(DP)))
-print('표본점', len(DP), '| 800m 안 정류소 없는 점', int(cov.isna().sum()), '(이전 판', end=' ')
+print('표본점', len(DP), '| 800m 안 정류소 없는 점', int(cov.isna().sum()), '(동 안에 고르게 뿌린 점', end=' ')
 PS0 = pd.read_parquet(os.path.join(RRD, 'pt_stop.parquet'))
-print(int(len(old) - PS0.pt.nunique()), ') | 가장 가까운 정류소 중앙값 m', round(float(cov.median())), '(이전 판', round(float(PS0.groupby('pt').d_m.min().median())), ')')
+print(int(len(old) - PS0.pt.nunique()), ') | 가장 가까운 정류소 중앙값 m', round(float(cov.median())), '(동 안에 고르게 뿌린 점', round(float(PS0.groupby('pt').d_m.min().median())), ')')
 print('저장', os.path.basename(OUT_CELLS), os.path.basename(OUT_PTS), os.path.basename(OUT_PS), '|', SOURCE)

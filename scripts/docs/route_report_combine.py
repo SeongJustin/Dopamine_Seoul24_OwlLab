@@ -3,7 +3,7 @@
 
 사용(아무 Python, 프로젝트 맨 위 기준 경로는 이 파일 위치로 찾음):
   python scripts/docs/route_report_combine.py            # 03_결과물/노선리포트/N○○_노선분석.md → 노선별_분석_리포트.md
-  python scripts/docs/route_report_combine.py --src <폴더> # 노선별 md가 다른 폴더에 있을 때(예: route_report.py --all 을 다시 돌린 뒤)
+  python scripts/docs/route_report_combine.py --src <폴더> # 노선별 md가 다른 폴더에 있을 때(예: route_report.py --all 을 다시 실행한 뒤)
 그다음 PDF: python scripts/docs/build_report.py 03_결과물/노선리포트/노선별_분석_리포트.md
 
 - 노선 순서(N13 … N75)대로 한 장씩. 각 노선 md의 '## 부록 A. 근거 파일', '## 부록 B. 셈 방법, 권고 규칙, 한계'는
