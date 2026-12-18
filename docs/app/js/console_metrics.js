@@ -887,7 +887,7 @@
     if (CS.add) {
       const P0 = evalA({ ...cond, add: 0 }).plan, a0 = dif(P0.mean_wait, P.mean_wait, 2), s0 = dif(P0.stranded, P.stranded, 0);
       const nz = (x, e) => (apx && Math.abs(x) <= e ? ER : '');
-      const nzT = (x) => (x > 0 ? ' title="증편해도 늘어난 값: 모의 운행 흔들림(오차 범위)"' : '');
+      const nzT = (x) => (x > 0 ? ' title="증편해도 늘어난 값: 모의 운행 변동(오차 범위)"' : '');
       cards[0][3] += `<br><small${nzT(a0)}>증편 효과 ${dd(a0, 2, '분')}${nz(a0, ew)}</small>`; cards[2][3] += `<br><small${nzT(s0)}>증편 효과 ${dd(s0, 0, '명')}${nz(s0, es)}</small>`;
     }
     // 추정 오차가 값보다 크면 흐리게 하고 그 뜻을 밝힘

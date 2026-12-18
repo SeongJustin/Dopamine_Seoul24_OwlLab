@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""올빼미랩 콘솔 '노선 추가안' 탭 자료: data/console_plans.json 만들기
+"""올빼미랩 콘솔 '개선안 비교' 탭 자료: data/console_plans.json 만들기
 사용: python build_console_plans.py <프로젝트 폴더> <out.json>   (1분 안쪽)
 - 안 비교(밤 유형별): 정밀 평가기 sim_v1의 밤별 값(결과메모/2단계_최적화_운행일)을 수요 × 1, k 0.25로 평균, 차이는 같은 밤 대응 표본 차이.
   현행, 시간표만 및 공동 탐색 최종 안: scen_grid_final_he_fix 및 final_wd_rb(밤 51000~51799, 800벌)

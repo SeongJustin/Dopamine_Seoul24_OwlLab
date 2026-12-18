@@ -1,4 +1,4 @@
-// 위쪽 '← 돌아가기' 단추(taxi, event, live, boundary.html). 윈도우 앱에는 브라우저 뒤로 가기 단추가 없어서 둠.
+// 위쪽 '← 돌아가기' 단추(taxi, live, boundary.html). 윈도우 앱에는 브라우저 뒤로 가기 단추가 없어서 둠.
 //   열어 준 쪽(console.html 또는 막차계산기 index.html)으로 돌아감. 어디서 왔는지 모르면 <script data-home="console|calc">를 따름
 (() => {
   const me = document.currentScript;

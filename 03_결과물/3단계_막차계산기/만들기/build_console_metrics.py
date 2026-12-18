@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""올빼미랩 콘솔 '성과 지표' 및 '현장 조건' 탭 자료: data/console_metrics.json 및 data/did_demo.csv 만들기
+"""올빼미랩 콘솔 '성과지표' 및 '운영 여건' 탭 자료: data/console_metrics.json 및 data/did_demo.csv 만들기
 사용: python build_console_metrics.py [<프로젝트 폴더>] [<out.json>]
 성과 지표(지표마다 지금 값, 목표, 측정 방법 및 근거 파일):
 - 30분 넘게 비는 역: 02_가공데이터/막차계산기/토요일공백_일반버스포함_요약.json(check_regular_bus_gap.py: TOPIS 정류장 및 노선별

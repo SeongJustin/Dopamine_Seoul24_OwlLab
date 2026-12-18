@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""올빼미랩 콘솔 '변경 신고 검토' 자료: 03_결과물/3단계_막차계산기/data/console_permit.json 만들기
+"""올빼미랩 콘솔 '사업계획변경' 탭 자료: 03_결과물/3단계_막차계산기/data/console_permit.json 만들기
 사용: python scripts/app/build_console_permit.py            (1초 안팎, 표준 라이브러리만)
 
 무엇: 바꾼 시간표가 사업계획 변경 '신고'로 될지 '인가'가 필요할지 가늠하는 참고 표.

@@ -1,4 +1,4 @@
-/* 올빼미랩 콘솔: 탭 묶음, 탭 머리(질문, 이렇게 써요, 계산 기준), 처음 화면, 화면 안내, 변경 신고 검토 (console.css 뒤에 읽음) */
+/* 올빼미랩 콘솔: 탭 묶음, 탭 머리(질문, 이렇게 써요, 계산 기준), 처음 화면, 화면 안내, 사업계획변경 (console.css 뒤에 읽음) */
 :root{--g1:#1757ab;--g2:#0b7a5a;--g3:#7a3fb0}
 
 /* ---------- 머리: 탭 세 묶음(묶음 이름은 버튼 위 작은 글씨) ---------- */
@@ -84,7 +84,7 @@
 .tour-pop .tb .btn{min-height:34px;font-size:13.5px}
 .tour-pop .tl{border:0;background:none;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;padding:6px 2px;text-decoration:underline}
 
-/* ---------- 변경 신고 검토 ---------- */
+/* ---------- 사업계획변경 ---------- */
 #permitBody{display:flex;flex-direction:column;gap:10px}
 #permitBody .lbl{width:74px}
 .pm-est{display:inline-block;background:#fff4e5;color:#8a4b00;border:1px solid #f0c98d;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:700}

@@ -46,7 +46,7 @@
 ```
 docs/               시연 사이트(첫 화면 index.html, 웹 앱 app/, 콘솔 사용설명서 media/)
 scripts/            데이터 수집, 분석, 최적화
-  opt2/             시간표 및 거점 대기 최적화, 정밀 평가기(sim.py, eval_v6.py)
+  opt2/             시간표 및 거점 대기 최적화, 평가기(sim.py, eval_v6.py)
   rr/               신규 노선(R2) 설계
   dl/               수요 예측(시공간 그래프 신경망)
   app/ policy/ taxi/ check/ docs/
