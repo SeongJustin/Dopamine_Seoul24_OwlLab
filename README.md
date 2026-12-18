@@ -2,12 +2,12 @@
 
 > 서울 시민의 막차 뒤 귀가 경로를 산출하고, 그 수요를 교통망 최적화로 환류하는 서비스
 
-### 시연: **https://seongjustin.github.io/Owl-Lab/**
+### 시연: **https://seongjustin.github.io/OwlLab/**
 
 | 서비스 | 이용 주체 | 주요 기능 |
 |---|---|---|
-| [막차계산기](https://seongjustin.github.io/Owl-Lab/app/) | 시민 | 막차 전 권장 출발 시각 산출과 출발 알림, 막차 후 N버스, 반딧불이버스, 따릉이, 택시를 결합한 복합 귀가 경로 안내 |
-| [올빼미랩 콘솔](https://seongjustin.github.io/Owl-Lab/app/console.html) | 서울시, 운송사업자 | 심야 통행 수요 기반 서비스 공백 진단, 시간표 조정, 거점 대기, 노선 신설안의 승객 대기 시간 및 운행비용 비교 |
+| [막차계산기](https://seongjustin.github.io/OwlLab/app/) | 시민 | 막차 전 권장 출발 시각 산출과 출발 알림, 막차 후 N버스, 반딧불이버스, 따릉이, 택시를 결합한 복합 귀가 경로 안내 |
+| [올빼미랩 콘솔](https://seongjustin.github.io/OwlLab/app/console.html) | 서울시, 운송사업자 | 심야 통행 수요 기반 서비스 공백 진단, 시간표 조정, 거점 대기, 노선 신설안의 승객 대기 시간 및 운행비용 비교 |
 
 ## 문제 정의
 
