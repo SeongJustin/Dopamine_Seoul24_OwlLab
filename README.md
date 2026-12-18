@@ -53,7 +53,7 @@ scripts/            수집, 분석, 최적화 코드
   opt2/             시간표 및 거점 대기 최적화, 정밀 평가기(sim.py, eval_v6.py)
   rr/               새 노선(R2) 설계
   dl/               수요 예측(시공간 그래프 신경망)
-  app/ policy/ taxi/ review1217/ docs/
+  app/ policy/ taxi/ check/ docs/
                     GTFS, 정책 실험, 택시와 따릉이, 결과 점검, 보고서 만들기
 03_결과물/3단계_막차계산기/만들기/
                     막차계산기와 콘솔 자료 만들기

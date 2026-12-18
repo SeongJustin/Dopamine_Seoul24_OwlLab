@@ -66,7 +66,7 @@ FINAL = {
                        0.5: 'hold_holdout_goal_휴일전날_goal_휴일전날_cem_warm_st_base+nov+dlnn_s1_h5_on_jointgms10p15s16_optx_law_k0.5_n1600_s71000_diff.csv'}},
 }
 KS_FINAL = (0.25, 0.5)
-# (3) 새 노선 R2: 이득의 대부분이 '지금 N버스로 못 가는 OD'에서 나오므로 대상을 나눠 탄력성을 곱함(scripts/review1217/main_r2_retarget.py가 만든 표)
+# (3) 새 노선 R2: 이득의 대부분이 '지금 N버스로 못 가는 OD'에서 나오므로 대상을 나눠 탄력성을 곱함(scripts/check/r2_retarget.py가 만든 표)
 #     지금 이어진 OD의 일반화 시간 변화율 × 지금 N버스 통행 + 새로 이어지는 OD의 변화율 × 그 OD의 대중교통 이동(01~03시 → 몫 창으로 늘림)
 P_R2T = os.path.join(ROOT, '02_가공데이터', '2단계_노선재설계', 'out', 'eval5_op_p2', 'r2_target.json')
 NIGHT_H = ('23', '00', '01', '02', '03', '04', '05')

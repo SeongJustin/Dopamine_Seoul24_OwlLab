@@ -8,8 +8,8 @@ weight_sens.py와 같은 정밀 평가기(sim_v1 및 joint_validate._one, 안 �
 J_user는 joint_validate._one과 같은 식(처음 대기 + 20×20분 넘김 + 60×못 탐 + 갈아타기 벌점 + 0.2×거점 기다림).
 밤: 17000부터 n벌(탐색, 확인, 무게 격자(15000~16599)에 쓴 밤과 겹치지 않게).
 
-사용: python scripts/review1217/arrival_sens.py [--n 400] [--workers 8]
-나오는 것: 04_실행파일_메모/결과메모/검토반영_20261217/도착가정_시험.json, .md, _nights.csv
+사용: python scripts/check/arrival_sens.py [--n 400] [--workers 8]
+나오는 것: 04_실행파일_메모/결과메모/결과점검/도착가정_시험.json, .md, _nights.csv
 """
 import os, sys, json, time
 from multiprocessing import Pool
@@ -23,7 +23,7 @@ os.environ.setdefault('OPT2_LOGS', os.path.join(ROOT, '04_실행파일_메모', 
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'opt2'))
 import scen_grid_eval as sge   # noqa: E402
 
-OUT = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '검토반영_20261217')
+OUT = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '결과점검')
 PLANS = {'평일': 'jointgms10p15s16_optx_law_rb_final_wd', '휴일전날': 'jointgms10p15s16_optx_law'}
 SHARES = (0.0, 0.3, 0.6)
 K = 0.25
@@ -94,7 +94,7 @@ def main():
                       f"{r['n20_base']:,.0f} → {r['n20_plan']:,.0f} ({r['d_n20']:+.0f} ± {r['d_n20_se']:.0f}) | {wb} |")
             print(nt, f'share {sh:g}', f"ΔJ {r['dJ_pct']:+.2f}% ± {r['dJ_pct_se']:.2f}, 20분 넘김 {r['d_n20']:+.0f}명, 대기 {wb}", flush=True)
     res['seconds'] = round(time.time() - t0)
-    md += ['', f'- 걸린 시간 {res["seconds"]}초. 만든 코드 `scripts/review1217/arrival_sens.py`.']
+    md += ['', f'- 걸린 시간 {res["seconds"]}초. 만든 코드 `scripts/check/arrival_sens.py`.']
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(os.path.join(OUT, '도착가정_시험.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(os.path.join(OUT, '도착가정_시험.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')

@@ -9,9 +9,9 @@ R2 이득(주간 일반화 시간 −2.30%)의 86%는 지금 N버스로 갈 수 
   - 새로 이어지는 OD(현행 ×, 계획 ○)의 대중교통 이동(T)과 차 및 택시 이동(C)의 수와 일반화 시간 변화율 → 그 OD의 대중교통 이동에 탄력성
   - 견줌: 새로 이어지는 OD의 대중교통 몫이 지금 N버스로 가는 OD의 몫만큼 오른다고 볼 때 옮겨 오는 이동
   - metrics.csv의 newconn(T + 0.1×C, 배율)과 같은 값이 나오는지 맞춰 봄
-나오는 것: 04_실행파일_메모/결과메모/검토반영_20261217/R2_대상맞춤.json, 02_가공데이터/2단계_노선재설계/out/eval5_op_p2/r2_target.json(share_bridge.py가 읽음)
+나오는 것: 04_실행파일_메모/결과메모/결과점검/R2_대상맞춤.json, 02_가공데이터/2단계_노선재설계/out/eval5_op_p2/r2_target.json(share_bridge.py가 읽음)
 예산 +10, +20, +40대(decide_final.json)
-사용: python scripts/review1217/main_r2_retarget.py   (몇 분)
+사용: python scripts/check/r2_retarget.py   (몇 분)
 """
 import json
 import os
@@ -28,7 +28,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import rr_eval5_sens as S  # noqa: E402
 
-OUT = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '검토반영_20261217')
+OUT = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '결과점검')
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -78,7 +78,7 @@ def main():
     pool, byc, F = S.main_inputs()
     dec = json.load(open(os.path.join(S.D['sens'], 'decide_final.json'), encoding='utf-8'))
     m = pd.read_csv(os.path.join(S.ev.OUT, 'metrics.csv'), encoding='utf-8-sig')
-    out = {'made': time.strftime('%Y-%m-%d %H:%M'), 'code': 'scripts/review1217/main_r2_retarget.py',
+    out = {'made': time.strftime('%Y-%m-%d %H:%M'), 'code': 'scripts/check/r2_retarget.py',
            'note': '기본 설정(본 계산), decide_final.json 안, T = 대중교통 이동, C = 차 및 택시 이동(실제 수, α 무게 없음), 배율 calib.json, 01~03시 하룻밤',
            'budgets': {}}
     for B in ('10', '20', '40'):

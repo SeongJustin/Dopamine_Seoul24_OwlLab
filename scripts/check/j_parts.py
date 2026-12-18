@@ -2,13 +2,13 @@
 """최종 시간표의 승객 비용 J 감소를 성분으로 나누고, 20분 넘게 기다린 사람 수 감소(하룻밤)도 셈.
 읽는 것: 04_실행파일_메모/결과메모/2단계_최적화_운행일/weight_sens_*_n1600_final_*_nights.csv (weight_sens.py가 남긴 밤별 J 성분, 1,600밤, k 0.25)
 J_user = c_first + 20×c_n20 + 60×c_st + 갈아타기 벌점(c_x100) + W_ONB×c_holdpax  (joint_validate.py와 같은 식)
-나오는 것: 04_실행파일_메모/결과메모/검토반영_20261217/J_성분.json, 화면 출력
+나오는 것: 04_실행파일_메모/결과메모/결과점검/J_성분.json, 화면 출력
 """
 import json, os
 import numpy as np, pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 D = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '2단계_최적화_운행일')
-OUT = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '검토반영_20261217')
+OUT = os.path.join(ROOT, '04_실행파일_메모', '결과메모', '결과점검')
 CASES = {'평일': ('weight_sens_평일_n1600_final_wd_nights.csv', 'jointgms10p15s16_optx_law_rb_final_wd'),
          '휴일전날': ('weight_sens_휴일전날_n1600_final_he_fix_nights.csv', 'jointgms10p15s16_optx_law')}
 res = {}

@@ -8,7 +8,7 @@ R2 평가기(rr_eval5.Night)는 새 노선 배차를 h_new = (달리는 한 바�
   FIXED10: 10분(L_new가 늘 더 길어 그대로), 회귀 확인용
 계획은 decide_final.json의 예산별 최종 안(+10, +20, +40). 이득은 x12_r2v2_check.eval_plans(본 계산과 같은 평가기 및 보정 배율).
 쓰기: python scripts/rr/r2_rest_rule.py [--budgets 10,40] [--out <json>]
-출력: --out(기본 04_실행파일_메모/결과메모/2단계_최적화/법정휴식_20261218/r2_rest_rule.json) + 화면 표
+출력: --out(기본 04_실행파일_메모/결과메모/2단계_최적화/법정휴식/r2_rest_rule.json) + 화면 표
 """
 import os, sys, json, time, argparse
 
@@ -41,7 +41,7 @@ def rule_rest(rule, cyc):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--budgets', default='10,40')
-    ap.add_argument('--out', default=os.path.join(ROOT, '04_실행파일_메모', '결과메모', '2단계_최적화', '법정휴식_20261218', 'r2_rest_rule.json'))
+    ap.add_argument('--out', default=os.path.join(ROOT, '04_실행파일_메모', '결과메모', '2단계_최적화', '법정휴식', 'r2_rest_rule.json'))
     a = ap.parse_args()
     t0 = time.time()
     dec = json.load(open(os.path.join(ev.OUT, 'sens', 'decide_final.json'), encoding='utf-8'))

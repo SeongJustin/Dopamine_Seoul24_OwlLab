@@ -9,8 +9,8 @@
      `3_정류장별_야간_환승대기인원.xlsx`의 노드×시간대 시트로 보정식을 다시 풂
   C. 1,743 대 1,143(상관 0.94, 환승시간 13.4분): 모형 값은 3번 xlsx에서, 실측 값은 가공 자료
      `02_가공데이터/실측_TOPIS/환승_N_월별_정류장쌍_22-05시.csv`(OA-21221을 scripts/extract_topis.py와 agg_trnsf.py로 줄인 것)에서 다시 셈
-사용: python scripts/review1217/c2_stage1_transfer.py
-출력: 04_실행파일_메모/결과메모/검토반영_20261217/C2_1단계환승_재현.md, .json
+사용: python scripts/check/stage1_transfer.py
+출력: 04_실행파일_메모/결과메모/결과점검/1단계환승_재현.md, .json
 """
 import os, json, time
 import numpy as np
@@ -19,7 +19,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, '..', '..'))
 R1 = os.path.join(PROJ, '03_결과물')
-OUT = os.path.join(PROJ, '04_실행파일_메모', '결과메모', '검토반영_20261217')
+OUT = os.path.join(PROJ, '04_실행파일_메모', '결과메모', '결과점검')
 F_WAIT_CSV = os.path.join(R1, '2_환승대기시간표_전체.csv')
 F_WAIT_X = os.path.join(R1, '2_환승노드_다음버스_대기시간표.xlsx')
 F_VOL_X = os.path.join(R1, '3_정류장별_야간_환승대기인원.xlsx')
@@ -309,7 +309,7 @@ def part_c(res):
 def write_md(res):
     A, B, C, N = res['A'], res['B'], res['C'], res['NODES']
     L = ['# 1단계 환승 진단 숫자 다시 셈', '',
-         f'스크립트 `scripts/review1217/c2_stage1_transfer.py`, {time.strftime("%Y-%m-%d %H:%M")}, 읽기만 함.', '',
+         f'스크립트 `scripts/check/stage1_transfer.py`, {time.strftime("%Y-%m-%d %H:%M")}, 읽기만 함.', '',
          '## A. 환승 대기 요약 (출처 표 `03_결과물/2_환승대기시간표_전체.csv`)', '',
          '| 항목 | 다시 셈 | 앞서 적은 값 |', '|---|---|---|',
          f'| 전체 행(하차 회차 × 다른 노선 방향) | {A["rows_all"]:,} | 46,769 (README) |',
@@ -358,7 +358,7 @@ def write_md(res):
          f'| 노드 밖(N정류장끼리, 같은 노드 아님) N↔N 실측 | {C["measured_other_location_N_to_N_per_night"]:.2f}명/밤 | 1,046.76(시간대 시트), 약 1,047 |',
          f'| 시트 노드별 실측: 시트 값과 가장 큰 차 | {C["node_level_max_abs_diff_vs_sheet"]} | - |',
          f'| 밤 표에 있는 2026-08-01~10-31 밤 수 | {C["nights_in_night_table"]} | 92 |', '']
-    open(os.path.join(OUT, 'C2_1단계환승_재현.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    open(os.path.join(OUT, '1단계환승_재현.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 
 def main():
@@ -369,7 +369,7 @@ def main():
     part_nodes(res); print(f'N {time.time() - t0:.0f}s', flush=True)
     part_b(res); print(f'B {time.time() - t0:.0f}s', flush=True)
     part_c(res); print(f'C {time.time() - t0:.0f}s', flush=True)
-    json.dump(res, open(os.path.join(OUT, 'C2_1단계환승_재현.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
+    json.dump(res, open(os.path.join(OUT, '1단계환승_재현.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
     write_md(res)
     print(json.dumps(res, ensure_ascii=False, indent=1, default=str)[:6000])
 

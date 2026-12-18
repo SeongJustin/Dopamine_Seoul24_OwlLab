@@ -843,7 +843,7 @@
   function bikeExport() {
     const B = LD.bike, P = B.par, today = ymd();
     const head = `# 따릉이 대여소 신설 후보 ${B.cands.length}곳, 01~04시 2km 이상 통행의 출발 및 도착(8~10월 밤 평균) 중 N버스 정류소 ${P.farN}m, 대여소 ${P.nearB}m 초과, 접근 시간 단축 순(걸어서 정류소까지 대비 새 대여소까지 걷기 + 자전거 + 빌리고 반납 ${P.over}분, 도보 ${P.walk}m/분, 자전거 ${P.bike}m/분, 길 = 직선 × ${P.detour}, 자전거 ${P.maxBike / 1000}km 이내, 후보 주변 ${P.nearB}m의 출발 및 도착 합계: 행정동 경계를 넘음). 거리는 직선. ARS는 5자리(앞자리 0 포함). 출처: 서울특별시·KT, 서울시 통신데이터(생활이동, 생활인구), 따릉이 대여소 = 서울특별시 공공데이터(공공자전거 대여소 정보)`;
-    const out = [csvLine([head]), csvLine(['순위', '후보', '행정동코드', '행정동', '위도', '경도', '접근 시간 단축 합계(분/밤)', `후보 주변 ${P.nearB}m 출발 · 도착(회/밤)`, '가장 가까운 기존 대여소', '기존 대여소 거리(m)', 'N버스 정류소', 'ARS', '정류소 거리(m)', `정류소 ${P.pairB}m 안 대여소`, '정류소 쪽 대여소 거리(m)', '정류소 쪽도 신설', '한강 건너 정류소'])];
+    const out = [csvLine([head]), csvLine(['순위', '후보', '행정동코드', '행정동', '위도', '경도', '접근 시간 단축 합계(분/밤)', `후보 주변 ${P.nearB}m 출발 및 도착(회/밤)`, '가장 가까운 기존 대여소', '기존 대여소 거리(m)', 'N버스 정류소', 'ARS', '정류소 거리(m)', `정류소 ${P.pairB}m 안 대여소`, '정류소 쪽 대여소 거리(m)', '정류소 쪽도 신설', '한강 건너 정류소'])];
     B.cands.forEach((c, i) => out.push(csvLine([i + 1, candNm(i), c.dong, dname(c.dong), c.y, c.x, c.gain, c.n, bnm(c.bName), c.bD, c.stop, c.ars, c.stopD, c.pair ? bnm(c.pairName) : '', c.pair ? c.pairD : '', c.pair ? '' : 'Y', crossHan(c) ? 'Y' : ''])));
     saveFile(`따릉이대여소후보_${today}.csv`, '﻿' + out.join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
   }
@@ -968,7 +968,7 @@
     const list = T.safeAll ? rows.slice().sort((a, b) => (a.rank == null ? 1e9 : a.rank) - (b.rank == null ? 1e9 : b.rank)) : safeList(rows), today = ymd();
     const cell = (v, s) => (s === 0 ? '자료 없음' : v);
     const head = `# ${T.safeAll ? '안전 취약 순위, N버스 정류소 전체(순위 순, 지수가 없으면 순위 빈칸)' : '안전 취약 정류소'}, N버스 01~04시 하차(2025.11~2026.10 밤 평균), 시설은 정류소 250m 이내. 방범시설 지수는 CCTV, 보안등, 비상벨 수의 N버스 정류소 안 백분위 평균(자치구 자료 없는 시설은 빼고), 순위 = 하차 백분위 × (1 − 지수 백분위), 우선 = 하차 상위 20%이면서 지수 하위 30%, 일부 구역 시설(화면 ≈) = 250m 안 일부 구역만 자료가 있어 그 구역만 센 수(지수 계산 때는 넓이로 환산). ARS는 5자리(앞자리 0 포함). 출처: 서울특별시 공공데이터(정류장별 시간대별 승하차, 안심귀갓길 안전시설물), 행정안전부 CCTV 표준데이터, LOCALDATA 안전비상벨, 자치구 보안등`;
-    const out = [csvLine([head]), csvLine(['순위', '정류소', 'ARS', '시군구', '행정동', 'N버스 노선', '01~04시 하차(명/밤)', '공공 CCTV(대)', '보안등(개)', '비상벨(개)', '안심귀갓길(곳)', '방범시설 지수 백분위(0~100, 낮을수록 적음)', '우선 정류소', '차고지 · 종점 · 환승', '일부 구역 시설(≈)'])];
+    const out = [csvLine([head]), csvLine(['순위', '정류소', 'ARS', '시군구', '행정동', 'N버스 노선', '01~04시 하차(명/밤)', '공공 CCTV(대)', '보안등(개)', '비상벨(개)', '안심귀갓길(곳)', '방범시설 지수 백분위(0~100, 낮을수록 적음)', '우선 정류소', '차고지, 종점, 환승 여부', '일부 구역 시설(≈)'])];
     for (const r of list) out.push(csvLine([r.rank, r.nm, r.ars, r.gu, r.dong, r.rt, r.n, cell(r.cctv, r.sC), cell(r.light, r.sL), cell(r.bell, r.sB), r.anshim || 0,
       r.spct == null ? '' : Math.round(r.spct * 1000) / 10, r.prio ? 'Y' : '', r.depot ? depTags(r.nm).join(' ') : '', [['CCTV', r.sC], ['보안등', r.sL], ['비상벨', r.sB]].filter(([, x]) => x === 2).map(([k]) => k).join(' ')]));
     saveFile(`안전취약정류소_${T.safeAll ? '전체정류소' : '취약정류소'}_${today}.csv`, '﻿' + out.join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
