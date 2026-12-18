@@ -195,7 +195,7 @@ def build(a):
         res[nt] = {rt: m / len(L) for rt, m in M.items()}
         info[nt] = {'nights': len(L), 'per_night_total': round(float(sum(m.sum() for m in res[nt].values())), 1),
                     'unmatched_per_night': round(lost / len(L), 1), 'raw_per_night': round(float(g.sum()) / len(L), 1)}
-        log(f'{nt}: 하룻밤 노선 행렬 합 {info[nt]["per_night_total"]:,}, 노선에 못 붙은 몫 {info[nt]["unmatched_per_night"]:,}, 원래 합 {info[nt]["raw_per_night"]:,}')
+        log(f'{nt}: 하룻밤 노선 행렬 합 {info[nt]["per_night_total"]:,}, 노선에 못 붙은 양 {info[nt]["unmatched_per_night"]:,}, 원래 합 {info[nt]["raw_per_night"]:,}')
     if a.compare:
         for nt in res:
             old = np.load(os.path.join(MAIN, f'od_card_aug_oct_{nt}.npz'))

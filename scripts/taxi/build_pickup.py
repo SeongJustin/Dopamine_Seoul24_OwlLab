@@ -12,7 +12,7 @@
     노드가 링크 선에서 3m 안이면(차도 가운데 줄 위나 좁은 길) 방향을 따지지 않음.
     반대 차로는 걷는 길(횡단보도)로 건너가 그쪽 노드에서 타므로 따로 두지 않음.
   - 하차점도 같은 표를 씀(오른쪽에 내림).
-출력: 02_가공데이터/택시_따릉이/car_graph/pickup.parquet  walk_node, edge(edges.parquet 행 번호), t(링크 시작에서 비율 0~1), dist_m
+출력: 02_가공데이터/택시_따릉이/car_graph/pickup.parquet  walk_node, edge(edges.parquet 행 번호), t(링크 시작부터의 길이 비율 0~1), dist_m
       같은 폴더 _README_pickup.txt
 """
 import gzip, json, os, struct, time

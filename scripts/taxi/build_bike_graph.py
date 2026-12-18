@@ -3,7 +3,7 @@
 
 자료: 01_원천데이터/지도_도로망/geofabrik_south-korea-261127.osm.pbf(이미 받은 것), 서울 + 둘레 상자 안 길만.
 길 종류(kind)
-  1 자전거길 탐(15km/h): highway=cycleway, 또는 bicycle=yes 또는 designated인 보도, 보행자길, path, track
+  1 자전거길 탐(15km/h): highway=cycleway, 또는 bicycle=yes, designated 또는 permissive인 보도, 보행자길, path, track, bridleway
   2 차도 탐(13km/h): tertiary(+ _link), unclassified, residential, living_street, road, service
   5 큰길 차도 탐(11km/h: 밤에도 차가 빨라 이면도로와 자전거길을 먼저 고르도록 느리게 잡음): primary, secondary(+ _link)
       일방통행(oneway=yes 또는 -1)은 지킴. 단 oneway:bicycle=no 이거나 cycleway=opposite*이면 양방향.
@@ -16,7 +16,7 @@
 자동차전용 겹침 빼기: 차도(2, 5) 길 가운데 표준노드링크의 자동차전용(REST_VEH=5), 도시고속도로(ROAD_RANK 101, 102),
   연결로(CONNECT=1) 링크와 12m 안에서 나란히(방향 코사인 0.9 이상) 겹치는 점이 절반 이상인 길은 뺌(10m 간격 점). 자전거길(1)은 한강 자전거길이
   도시고속도로 옆을 지나므로 이 검사를 하지 않음. 남은 겹침 길이를 _README에 적음.
-신호: highway=traffic_signals 또는 crossing=traffic_signals 노드. 탐(1, 2) 간선은 지나는 신호 노드마다 30초(앱에서 셈).
+신호: highway=traffic_signals 또는 crossing=traffic_signals 노드. 탐(1, 2, 5) 간선이 신호 노드에 들어갈 때 30초(export_bike_v7.py에서 셈).
 그래프: 길이 만나는 노드, 길 끝, 신호 노드만 남기고 사이 노드는 줄여 길이로 합침. 서로 오갈 수 있는 가장 큰 강연결 요소만 남김.
 출력: 02_가공데이터/택시_따릉이/bike_graph/
   nodes.parquet  idx, osm_id, lon, lat, sig(신호 노드 0/1)

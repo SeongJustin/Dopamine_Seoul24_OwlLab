@@ -3,7 +3,7 @@
 왜: 보통 밤 평균만으로는 '수요가 늘면?', '나쁜 밤(비, 행사)에도 나아지나?'에 답할 수 없어 격자 및 꼬리 값을 냄.
 안: base = 현행, start = 시작 안(scen_v6_<start>), joint = 공동 탐색 시간표(scen_v6_<tag>_<start>), joint_hold = joint + 거점 기다리기(holds_<tag>_<start>)
     joint_validate._init, _one을 그대로 씀(같은 평가 및 같은 J_user, 노선별 표는 버림).
-격자: 수요 × --ds(기본 0.8, 1, 1.2, sim_v1 demand_scale) × --ks(기본 0.25, 0.5). 밤 --seed0(기본 13000, 다른 확인에 안 쓴 밤)부터 --n벌, 안끼리 공통 난수 짝.
+격자: 수요 × --ds(기본 0.8, 1, 1.2, sim_v1 demand_scale) × --ks(기본 0.25, 0.5). 밤 --seed0(기본 13000, 다른 확인에 안 쓴 밤)부터 --n벌, 안끼리 공통 난수 대응.
 사용: python scen_grid_eval.py <wd|he> [시작 안 tt] [꼬리표 jointgsop] [--n 400] [--seed0 13000] [--ds 0.8,1,1.2] [--ks 0.25,0.5] [--workers 0] [--tag 이름]
       [--plans tt,goal,goal_ext,...]  안 묶음 모드: 현행과 scen_v6_<안>_<밤> 여러 개를 같은 격자에서 견줌(거점 기다리기 없음)
 출력: <OPT2_LOGS>/scen_grid_<이름>.md, _summary.csv 및 _nights.csv(밤마다 값: 나중에 다른 꼬리 지표를 다시 셀 수 있게)
@@ -80,11 +80,11 @@ def main():
     os.makedirs(L, exist_ok=True)
     routes = '--routes' in sys.argv
     if routes:
-        os.environ['OPT2_SG_ROUTES'] = '1'                      # 일꾼(spawn)이 물려받음
+        os.environ['OPT2_SG_ROUTES'] = '1'                      # 작업 프로세스(spawn)가 물려받음
     seeds = list(range(seed0, seed0 + ns))
     t0 = time.time()
     print(f'=== 시나리오 격자, 나쁜 밤 평가, {nt}, ' + (f'안 묶음 {plans}, ' if plans else f'시작 안 {start}, 꼬리표 {tag}, ') + f' 수요 × {dss}, k {ks}, 밤 {seed0}~{seed0 + ns - 1}, 일꾼 {workers}', flush=True)
-    _init(nt, start, ks[0], tag, 1.0, tuple(plans))                 # 미리 점검: 입력 파일이 없으면 여기서 바로 실패(일꾼 안에서 실패하면 Pool이 멈춤)
+    _init(nt, start, ks[0], tag, 1.0, tuple(plans))                 # 미리 점검: 입력 파일이 없으면 여기서 바로 실패(작업 프로세스 안에서 실패하면 Pool이 멈춤)
     rows = []
     for ds in dss:
         for k in ks:
@@ -93,7 +93,7 @@ def main():
                 for r in pool.imap_unordered(_one, [(nm, sd) for nm in names for sd in seeds], chunksize=1):
                     r.update(ds=ds, k=k); rows.append(r)
             print(f'  {time.strftime("%H:%M:%S")} 수요 × {ds:g}, k {k:g}: {len(names) * ns}번 {time.time() - t1:.0f}초', flush=True)
-    if routes:      # 노선별 처음 대기 평균, 20분 넘김, 못 탐 및 꽉 차 지나침(밤마다): final_rank의 노선 보호 확인에 씀
+    if routes:      # 노선별 처음 대기 평균, 20분 넘김, 승차 실패 및 만차 통과(밤마다): final_rank의 노선 보호 확인에 씀
         rt_rows = [dict(x, ds=r['ds'], k=r['k'], name=r['name'], seed=r['seed']) for r in rows for x in (r.pop('_routes', None) or [])]
         rcols = ['ds', 'k', 'name', 'seed', 'route', 'mean_wait', 'p_gt20', 'stranded', 'passed'] + [c for c in ('cost', 'n') if rt_rows and c in rt_rows[0]]
         pd.DataFrame(rt_rows)[rcols].to_csv(
@@ -107,11 +107,11 @@ def main():
     md = [f'# 시나리오 격자, 나쁜 밤 평가(정밀 평가기 sim_v1): {nt}, ' + (f'안 묶음 {", ".join(plans)}(거점 기다리기 없음)' if plans else f'시작 안 {start}, {tag}'), '',
           f'- 밤 {seed0}~{seed0 + ns - 1}({ns}벌, 안끼리 같은 짝), 격자 수요 × {", ".join(f"{d:g}" for d in dss)}, k {", ".join(f"{k:g}" for k in ks)}, '
           f'{time.strftime("%Y-%m-%d %H:%M")}, {time.time() - t0:.0f}초',
-          '- J_user = 처음 대기 + 20분 넘김 벌점 + 못 탐 벌점 + 갈아타기 대기(10분부터 늘어나는 벌점) + 차 안 지연(joint_validate와 같음, 계획 항은 뺌). '
-          'CVaR10 = 그 안의 J_user가 가장 나빴던 10% 밤의 평균. "현행 나쁜 10%" = 현행 J_user가 가장 나빴던 10% 밤에서의 같은 짝 차이.', '',
+          '- J_user = 처음 대기 + 20분 넘김 벌점 + 승차 실패 벌점 + 갈아타기 대기(10분부터 늘어나는 벌점) + 차 안 지연(joint_validate와 같음, 계획 항은 뺌). '
+          'CVaR10 = 그 안의 J_user가 가장 나빴던 10% 밤의 평균. "현행 나쁜 10%" = 현행 J_user가 가장 나빴던 10% 밤에서의 공통 난수 대응 차이.', '',
           '- "현행 나쁜 10%"는 현행 값으로 밤을 골라 차이가 커 보이는 치우침이 있음 → "둘 평균 나쁜 10%"(현행과 그 안의 평균으로 고른 밤)도 함께 적음. '
           '나쁜 밤 비교는 CVaR 차이나 둘 평균 쪽을 씀.', '',
-          '| 수요 × | k | 현행 J_user | 안 | ΔJ_user ± se(− 현행) | Δ% | Δ처음 대기(분) | Δ20분 넘김(%p) | Δ못 탄(명) | CVaR10 현행 → 안 | 현행 나쁜 10% 밤 ΔJ ± se | 둘 평균 나쁜 10% 밤 ΔJ ± se |',
+          '| 수요 × | k | 현행 J_user | 안 | ΔJ_user ± se(− 현행) | Δ% | Δ처음 대기(분) | Δ20분 넘김(%p) | Δ승차 실패(명) | CVaR10 현행 → 안 | 현행 나쁜 10% 밤 ΔJ ± se | 둘 평균 나쁜 10% 밤 ΔJ ± se |',
           '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for ds in dss:
         for k in ks:

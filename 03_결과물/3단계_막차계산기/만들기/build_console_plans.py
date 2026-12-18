@@ -338,7 +338,7 @@ for p in seeds:
     R = json.load(open(p, encoding='utf-8'))
     sets.add(tuple(sorted((r['cid'], r['n']) for r in R['results']['20.0']['routes'])))
 if len(sets) != 1:
-    sys.exit(f'[멈춤] ff12 +20 씨앗마다 노선이 다름: {sets}')
+    sys.exit(f'[ERROR] ff12 +20 시드마다 노선이 다름: {sets}')
 SRC['f6_routes'] = rel(os.path.dirname(os.path.dirname(seeds[0]))) + '/rl_op_xg320p64k128_ff12_seed1~%d/rl_결과.json' % len(seeds)
 f6r = []
 for c, n in sorted(sets.pop(), key=lambda x: -x[1]):
@@ -355,7 +355,7 @@ for c, n in sorted(sets.pop(), key=lambda x: -x[1]):
     f6r.append(info)
 nl = sum(r['linked'] for r in f6r)
 if f6.get('ff12', {}).get('20') and f6['ff12']['20']['linked'] != nl * f6['ff12']['20']['seeds']:
-    print(f"[경고] 연계 노선 수가 반딧불이 연계 표와 다름: 지도 {nl} × 씨앗 {f6['ff12']['20']['seeds']} ≠ {f6['ff12']['20']['linked']}")
+    print(f"[경고] 연계 노선 수가 반딧불이 연계 표와 다름: 지도 {nl} × 시드 {f6['ff12']['20']['seeds']} ≠ {f6['ff12']['20']['linked']}")
 print('반딧불이 연계 ff12 +20', ', '.join(f"{r['cid']}({r['n']}){'*' if r['linked'] else ''}" for r in f6r), '| 환승 지점', sum(len(r['xfer']) for r in f6r))
 
 out = {'made': time.strftime('%Y-%m-%d %H:%M'), 'label': '시연용 계산값',

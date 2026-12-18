@@ -416,14 +416,14 @@ def build_window(pn, po, R, n0, n1, tag, types_, out_dir, label, hol_src, rule='
     bad = {rt: (v['board']['mismatch'], v['load']['mismatch'], v['load_not_in_board'], v['board_share_mismatch'])
            for rt, v in sc.items() if seq_flag(v)}
     log('정류장 순서 확인: ' + ('모든 노선 routes.json과 같음(승차 0인 끝 정류소 ID 차이 빼고)' if not bad else
-                          ' / '.join(f'{rt} 승차 어긋남 {a}, 재차 어긋남 {b}, 재차만 있는 순서 {c}, 어긋난 칸 승차 몫 {d}' for rt, (a, b, c, d) in bad.items())))
+                          ' / '.join(f'{rt} 승차 어긋남 {a}, 재차 어긋남 {b}, 재차만 있는 순서 {c}, 어긋난 칸 승차 비율 {d}' for rt, (a, b, c, d) in bad.items())))
     rinfo = {}
     if do_remap:
         board, runs, load, rinfo = remap(pn, R, board, runs, load)
         if rinfo:
             log('노선 모양이 다른 노선을 지금 노선 순서로 옮김: ' + ' / '.join(
                 f"{rt} 옛 모양 날짜 {v['old_geometry_dates']}/{v['dates']}, 옮긴 승차 줄 {v['moved_rows']}, 노선 밖 정류소 승차를 같은 자리로 옮긴 몫 "
-                f"{v['board_share_moved_off_route']}, 뺀 몫 {v['board_share_dropped']}, 닻 아닌 자리 재차 {v['filled_load_rows']}줄 순서 {v['filled_seqs'][:8]}, 간격 "
+                f"{v['board_share_moved_off_route']}, 뺀 비율 {v['board_share_dropped']}, 기준 정류소가 아닌 자리 재차 {v['filled_load_rows']}줄 순서 {v['filled_seqs'][:8]}, 간격 "
                 + ', '.join(f"{g['cur_from']}→{g['cur_to']}(옛 {g['old_segs']}, 지금 {g['cur_segs']})" for g in v['gaps'][:3]) for rt, v in rinfo.items()))
     if rule == 'opb':
         H, meta = stop_hour_b(pn, po, runs, board, load, n0, n1)

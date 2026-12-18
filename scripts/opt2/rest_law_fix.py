@@ -6,9 +6,9 @@
   LAW_OW  편도 해석(반대쪽 끝에서도 쉼): 같은 기점의 다음 출발 전 쉼 = 두 반쪽 법정 쉼의 합(N30은 10 + 10 = 20분).
   R15, R30  15 및 30분 일괄(민감도).  FIXED10은 고칠 것이 없음(상한과 같은 셈).
 차량 상한 = 그 안 자신이 10분 쉼으로 쓰는 대수(기점별): 차를 늘리지 않고 규정만 맞춤.
-고칠 노선 = 규칙 쉼으로 센 기점별 필요 대수가 그 상한보다 많은 노선(지금은 N30: 한 바퀴 2시간 20분 안팎, 4대 및 8회).
+고칠 노선 = 규칙 쉼으로 센 기점별 필요 대수가 그 상한보다 많은 노선(예: N30: 한 바퀴 2시간 20분 안팎, 4대 및 8회).
 방법: 그 노선만 opt_v6 목적식(RouteCost, 차량 수 벌점의 다음 바퀴 전 쉼 = 그 안 운행의 규칙 쉼 최댓값)으로 다시 담금질(opt_v6.anneal 및 repair).
-  시작은 안의 운행 그대로 + 늦추기 및 당기기 탐욕 둘(차를 상한 안에서 쓰게 출발을 늦추거나 당김), 씨앗 여럿 중 규칙을 지키고 J가 가장 작은 것.
+  시작은 안의 운행 그대로 + 늦추기 및 당기기 탐욕 둘(차를 상한 안에서 쓰게 출발을 늦추거나 당김), 시드 여럿 중 규칙을 지키고 J가 가장 작은 것.
   (탐욕만 쓰면 N30 평일 막차가 4.8분 늦어지며 노선 J +7,068이라 담금질을 씀)
 옮긴 노선의 J는 같은 목적식(쉼만 규칙으로)으로 전후를 셈(전 = 10분 쉼으로 센 그 안의 J).
 
@@ -85,7 +85,7 @@ def fix_route(o, r, rt, runs, base_rt, rule, seeds=4, iters=6000):
         return runs, [], None, None, None
     turn_rule = float(rfc.rests(r, runs, rule).max())
     rc = o.RouteCost(r, rt, base_rt, rule='FIXED10')
-    j0 = rc(runs)                                          # 지금 셈(10분 쉼)
+    j0 = rc(runs)                                          # 현행 셈(10분 쉼)
     rc.turn = turn_rule                                    # 담금질 및 뒤 J는 규칙 쉼으로
     starts = [('그대로', list(runs))]
     for fn in (delay_fix, advance_fix):
@@ -101,7 +101,7 @@ def fix_route(o, r, rt, runs, base_rt, rule, seeds=4, iters=6000):
             ok = all(need(r, grp(c, s0), rule) <= caps[s0] for s0 in groups)
             d = rc(c, detail=True)
             if ok and d['pen'] <= o.SPAN_FEAS and (best is None or d['J'] < best[0]):
-                best = (d['J'], c, f'{how} → 담금질(씨앗 {sd})')
+                best = (d['J'], c, f'{how} → 담금질(시드 {sd})')
     if best is None:
         raise SystemExit(f'{rt}: 규칙 {rule} 쉼 {turn_rule:g}분, 상한 {caps} 안에서 실행 가능한 안을 못 찾음')
     j1, new, how = best
