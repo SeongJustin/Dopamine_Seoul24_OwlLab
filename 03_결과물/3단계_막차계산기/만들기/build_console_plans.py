@@ -118,7 +118,7 @@ for nt, (kr, label, ftag, fin, hs) in NT.items():
         dict(id='tt', name='시간표만', sub='운행 수 그대로, 출발 시각만', g='final', money={'cost': {'lo': 0, 'mid': 0, 'hi': 0}}, **G1['tt']),
         dict(id='joint', name='공동 탐색 최종 안', sub='시간표 s16' + (f" ({', '.join(rb)}은 현행 시간표로 되돌림)" if rb else ''), g='final',
              plan=fin, money={'cost': {'lo': 0, 'mid': 0, 'hi': 0}}, **j),
-        dict(id='hold', name='+ 거점 기다리기', sub=f"최종 안에 거점 {len(hj['hubs'])}곳 기다리기(R1)", g='final+hold', money=money('joint'), **jh),
+        dict(id='hold', name='+ 거점 대기', sub=f"최종 안에 거점 {len(hj['hubs'])}곳 기다리기(R1)", g='final+hold', money=money('joint'), **jh),
     ]
     for a in CC:
         rows.append(dict(id=f'cc{a}', name=f'운행 +{a}시간', sub='공동 탐색(시간표 함께)', g='cc1', plan=f'jointgcc1_add{a}', money=money(f'cc{a}'),
