@@ -48,12 +48,12 @@
 | 공공데이터포털 15154041 | [국토교통부 최빈환승정류장 (월별): API 수집](https://www.data.go.kr/data/15154041/openapi.do) | 2024-11 (월간) |
 | 공공데이터포털 15098251 | [서울교통공사 열차운행시각표](https://www.data.go.kr/data/15098251/fileData.do) | 2026-09-01 |
 | OA-15486 | [서울시 문화행사 정보(culturalEventInfo API 전체)](https://data.seoul.go.kr/dataList/OA-15486/S/1/datasetView.do) | 2026-12-09 기준 19,848건, 2026-12-15 기준 19,878건 |
-| 공공데이터포털 15142057 | [국토교통부 노선별 경유 정류장별 이용량: API 수집](https://www.data.go.kr/data/15142057/openapi.do) | 2026-10-03 \~ 2026-10-31 |
+| 공공데이터포털 15142057 | [국토교통부 노선별 경유 정류장별 이용량: API 수집](https://www.data.go.kr/data/15142057/openapi.do) | 2024-11 \~ 2026-10 |
 | KRIC | [철도산업정보센터 역별 열차시각표](https://data.kric.go.kr): 이용 조건(제3자 제공 금지) 때문에 쓰지 않음 | 2026-11-01 \~ 2026-11-30 |
 | OA-20921 | [서울시 시내버스 노선별 일별 운행거리 및 운행건수](https://data.seoul.go.kr/dataList/OA-20921/F/1/datasetView.do) | 2018-03 \~ 2025-02-28 |
 | safetydata.go.kr DSSP-IF-00083 | [공통POI 보안등(전국 950,629행 중 서울 131,919행)](https://www.safetydata.go.kr) | 서울 25개 구 중 일부 구만 많음(관악 31,506, 강서 24,504, 송파 21,398 등. 강남, 서초, 노원 등은 거의 없음) |
-| 공공데이터포털 15142068 | [국토교통부 노선별 혼잡도: API 수집](https://www.data.go.kr/data/15142068/openapi.do) | 2026-10-03 \~ 2026-10-31 |
-| 공공데이터포털 15142063 | [국토교통부 노선별 차내 재차인원: API 수집](https://www.data.go.kr/data/15142063/openapi.do) | 2026-10-10 \~ 2026-10-31 |
+| 공공데이터포털 15142068 | [국토교통부 노선별 혼잡도: API 수집](https://www.data.go.kr/data/15142068/openapi.do) | 2024-11 \~ 2026-10 |
+| 공공데이터포털 15142063 | [국토교통부 노선별 차내 재차인원: API 수집](https://www.data.go.kr/data/15142063/openapi.do) | 2024-11 \~ 2026-10 |
 | 공공데이터포털 15013094 | [행정안전부 CCTV정보 표준데이터 (서울분, LOCALDATA 파일)](https://www.data.go.kr/data/15013094/standard.do) | 2026-11-28 |
 | TAAS 오픈API(opendata.koroad.or.kr) | [도로교통공단 사고다발지역 및 사고위험지역(서울 25개 구 × 연도)](https://opendata.koroad.or.kr) | - |
 | 공공데이터포털 15057210 | [기상청 지상(종관, ASOS) 시간자료: API 수집](https://www.data.go.kr/data/15057210/openapi.do) | 2022-01-01 \~ 2026-12-17 |
@@ -88,7 +88,7 @@
 | OA-15178 | [서울시 안심지킴이집 정보](https://data.seoul.go.kr/dataList/OA-15178/F/1/datasetView.do) | 2018-05 \~ 2019-10 |
 | OA-22396 | [서울시 버스전용차로 위치 (SHP)](https://data.seoul.go.kr/dataList/OA-22396/F/1/datasetView.do) | 2026-02-13 |
 | OA-15061 | [서울시 교통소통 표준링크 매핑정보 (TOPIS 서비스링크 ↔ 표준링크)](https://data.seoul.go.kr/dataList/OA-15061/F/1/datasetView.do) | 2025-03-06 |
-| data.go.kr 15077036 | [경찰청_전국 지구대 파출소 주소 현황(2025-12-31, cp949, 주소만. 좌표는 juso 좌표 API로)](https://www.data.go.kr/data/15077036/fileData.do) | - |
+| 공공데이터포털 15077036 | [경찰청_전국 지구대 파출소 주소 현황(2025-12-31, cp949, 주소만. 좌표는 juso 좌표 API로)](https://www.data.go.kr/data/15077036/fileData.do) | - |
 | 생활안전지도 WMS IF_0083\~0087 | [범죄주의구간 5층 등급을 N버스 정류소 1,490곳 지점 값으로(화소 판독)](https://www.safemap.go.kr) | 2025 경찰청 밀도분석 |
 | OA-23001 | [서울시 스마트폴 설치현황](https://data.seoul.go.kr/dataList/OA-23001/F/1/datasetView.do) | 2025-12 |
 | OA-21234 | [서울시 행정동 마스터 정보 (TOPIS)](https://data.seoul.go.kr/dataList/OA-21234/F/1/datasetView.do) | - |
@@ -105,7 +105,7 @@
 | OA-21211 | [서울시 지하철 출입구 리프트 위치정보 (막차계산기 계단 없음)](https://data.seoul.go.kr/dataList/OA-21211/F/1/datasetView.do) | 2026-11-29 |
 | 공공데이터포털 15155697 | [전국버스차고지표준데이터 (서울 자료 없음)](https://www.data.go.kr/data/15155697/fileData.do) | 2026-10-07 |
 | 공공데이터포털 15000314 | [서울시 버스도착정보조회 서비스: 노선별 정류소 첫차, 막차 (낮 수집)](https://www.data.go.kr/data/15000314/openapi.do) | - |
-| 공공데이터포털 15012690 | [한국천문연구원 특일 정보: API 수집](https://www.data.go.kr/data/15012690/openapi.do) | 2022 \~ 2024 |
+| 공공데이터포털 15012690 | [한국천문연구원 특일 정보: API 수집](https://www.data.go.kr/data/15012690/openapi.do) | 2022 \~ 2027 |
 | OA-15120 | [서울시 시내버스업체 정보 (업체명, 주소, 위치)](https://data.seoul.go.kr/dataList/OA-15120/F/1/datasetView.do) | 2022-11-15 |
 | 공공데이터포털 15158559 | [서울시설공단 버스 공영차고지 현황: API 수집](https://www.data.go.kr/data/15158559/openapi.do) | 2026-11-26 |
 | OA-2724 | [서울시 버스정보 안내 단말기(BIT) 설치 현황](https://data.seoul.go.kr/dataList/OA-2724/F/1/datasetView.do) | - |

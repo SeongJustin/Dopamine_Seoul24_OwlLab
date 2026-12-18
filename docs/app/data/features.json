@@ -1,1 +1,1 @@
-{"v":1,"geo":false,"crowd_fc":false,"recs":true,"note":"public build (tools/build_repo.py): no '내 위치' button, no geolocation; no N-bus crowd forecast; recs = suggested times to head home (false to turn off)"}
+{"v":1,"geo":false,"crowd_fc":false,"recs":true,"note":"geo: '내 위치' 단추와 위치 조회, crowd_fc: N버스 혼잡 예측, recs: 추천 귀가 시각(false면 끔)"}
